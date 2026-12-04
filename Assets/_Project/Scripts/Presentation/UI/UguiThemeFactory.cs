@@ -19,7 +19,7 @@ namespace CrownlessWarband.Presentation.UI
         public static readonly Color ShieldBlue = new Color(0.24f, 0.65f, 0.98f, 1f);
         public static readonly Color EnergyGold = new Color(0.98f, 0.78f, 0.18f, 1f);
         public static readonly Color TextPrimary = new Color(0.95f, 0.96f, 0.98f, 1f);
-        public static readonly Color TextMuted = new Color(0.64f, 0.69f, 0.78f, 1f);
+        public static readonly Color TextMuted = new Color(0.84f, 0.89f, 0.96f, 1f);
 
         private static Font _cachedFont;
         private static TMP_FontAsset _cachedTmpFont;
@@ -27,6 +27,31 @@ namespace CrownlessWarband.Presentation.UI
         private static Sprite _roundedPanelSprite;
         private static Sprite _roundedOutlineSprite;
         private static Sprite _circleSprite;
+        private static Sprite _modalFrameSprite;
+        private static Sprite _headerBarSprite;
+        private static Sprite _footerBarSprite;
+        private static Sprite _neutralButtonSprite;
+        private static Sprite _goldButtonSprite;
+        private static Sprite _characterCardSprite;
+        private static Sprite _skillOrbSprite;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSpriteCaches()
+        {
+            _cachedFont = null;
+            _cachedTmpFont = null;
+            _cachedTmpFallbackFont = null;
+            _roundedPanelSprite = null;
+            _roundedOutlineSprite = null;
+            _circleSprite = null;
+            _modalFrameSprite = null;
+            _headerBarSprite = null;
+            _footerBarSprite = null;
+            _neutralButtonSprite = null;
+            _goldButtonSprite = null;
+            _characterCardSprite = null;
+            _skillOrbSprite = null;
+        }
 
         public static Font GetDefaultFont()
         {
@@ -35,7 +60,15 @@ namespace CrownlessWarband.Presentation.UI
                 return _cachedFont;
             }
 
-            _cachedFont = Resources.Load<Font>("Fonts/PaytoneOne-Regular");
+            _cachedFont = Resources.Load<Font>("Fonts/Tektur-Bold");
+            if (_cachedFont == null)
+            {
+                _cachedFont = Resources.Load<Font>("Fonts/Tektur-SemiBold");
+            }
+            if (_cachedFont == null)
+            {
+                _cachedFont = Resources.Load<Font>("Fonts/PaytoneOne-Regular");
+            }
             if (_cachedFont == null)
             {
                 _cachedFont = Resources.Load<Font>("Fonts/LilitaOne-Regular");
@@ -59,13 +92,21 @@ namespace CrownlessWarband.Presentation.UI
                 return _cachedTmpFont;
             }
 
-            Font lilitaFont = Resources.Load<Font>("Fonts/LilitaOne-Regular");
-            Font paytoneFont = Resources.Load<Font>("Fonts/PaytoneOne-Regular");
+            Font primaryFont = Resources.Load<Font>("Fonts/Tektur-Bold");
+            if (primaryFont == null)
+            {
+                primaryFont = Resources.Load<Font>("Fonts/LilitaOne-Regular");
+            }
+            Font fallbackFont = Resources.Load<Font>("Fonts/Tektur-SemiBold");
+            if (fallbackFont == null)
+            {
+                fallbackFont = Resources.Load<Font>("Fonts/PaytoneOne-Regular");
+            }
 
-            if (paytoneFont != null)
+            if (fallbackFont != null)
             {
                 _cachedTmpFallbackFont = TMP_FontAsset.CreateFontAsset(
-                    paytoneFont,
+                    fallbackFont,
                     90,
                     9,
                     GlyphRenderMode.SDFAA,
@@ -75,15 +116,15 @@ namespace CrownlessWarband.Presentation.UI
                     true);
                 if (_cachedTmpFallbackFont != null)
                 {
-                    _cachedTmpFallbackFont.name = "PaytoneOne-Regular SDF Fallback";
+                    _cachedTmpFallbackFont.name = $"{fallbackFont.name} SDF Fallback";
                     ConfigureTmpMaterial(_cachedTmpFallbackFont.material);
                 }
             }
 
-            if (lilitaFont != null)
+            if (primaryFont != null)
             {
                 _cachedTmpFont = TMP_FontAsset.CreateFontAsset(
-                    lilitaFont,
+                    primaryFont,
                     90,
                     9,
                     GlyphRenderMode.SDFAA,
@@ -93,7 +134,7 @@ namespace CrownlessWarband.Presentation.UI
                     true);
                 if (_cachedTmpFont != null)
                 {
-                    _cachedTmpFont.name = "LilitaOne-Regular SDF";
+                    _cachedTmpFont.name = $"{primaryFont.name} SDF";
                     ConfigureTmpMaterial(_cachedTmpFont.material);
                     if (_cachedTmpFallbackFont != null)
                     {
@@ -313,6 +354,73 @@ namespace CrownlessWarband.Presentation.UI
             return _circleSprite;
         }
 
+        public static Sprite GetModalFrameSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _modalFrameSprite, "UI/Theme/UI_Modal_Frame", new Vector4(36f, 36f, 36f, 36f), GetRoundedPanelSprite);
+        }
+
+        public static Sprite GetHeaderBarSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _headerBarSprite, "UI/Theme/UI_Header_Bar", new Vector4(52f, 20f, 52f, 18f), GetRoundedPanelSprite);
+        }
+
+        public static Sprite GetFooterBarSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _footerBarSprite, "UI/Theme/UI_Footer_Bar", new Vector4(24f, 22f, 24f, 18f), GetRoundedPanelSprite);
+        }
+
+        public static Sprite GetNeutralButtonSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _neutralButtonSprite, "UI/Theme/UI_Button_Neutral", new Vector4(20f, 18f, 20f, 18f), GetRoundedPanelSprite);
+        }
+
+        public static Sprite GetGoldButtonSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _goldButtonSprite, "UI/Theme/UI_Button_Gold", new Vector4(35f, 22f, 33f, 18f), GetRoundedPanelSprite);
+        }
+
+        public static Sprite GetCharacterCardSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _characterCardSprite, "UI/Theme/UI_Character_Card", new Vector4(24f, 26f, 24f, 24f), GetRoundedPanelSprite);
+        }
+
+        public static Sprite GetSkillOrbSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _skillOrbSprite, "UI/Theme/UI_Skill_Orb", Vector4.zero, GetCircleSprite);
+        }
+
+        private static Sprite LoadOrCreateThemeSprite(
+            ref Sprite cacheField,
+            string resourcePath,
+            Vector4 border,
+            Func<Sprite> fallbackFactory)
+        {
+            if (cacheField != null)
+            {
+                return cacheField;
+            }
+
+            Texture2D tex = Resources.Load<Texture2D>(resourcePath);
+            if (tex == null || tex.width <= 0 || tex.height <= 0)
+            {
+                return fallbackFactory != null ? fallbackFactory() : null;
+            }
+
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+
+            cacheField = Sprite.Create(
+                tex,
+                new Rect(0f, 0f, tex.width, tex.height),
+                new Vector2(0.5f, 0.5f),
+                100f,
+                0u,
+                SpriteMeshType.FullRect,
+                border);
+            cacheField.name = $"{tex.name}_ThemeSprite";
+            return cacheField;
+        }
+
         public static RectTransform CreateRect(string name, Transform parent)
         {
             GameObject go = new GameObject(string.IsNullOrEmpty(name) ? "Rect" : name, typeof(RectTransform));
@@ -323,6 +431,30 @@ namespace CrownlessWarband.Presentation.UI
             }
             rt.localScale = Vector3.one;
             return rt;
+        }
+
+        public static UnityEngine.UI.Image CreateThemedPanel(
+            string name,
+            Transform parent,
+            Sprite sprite,
+            Color tint,
+            bool sliced = true)
+        {
+            RectTransform rt = CreateRect(name, parent);
+            UnityEngine.UI.Image image = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            image.color = tint;
+            if (sprite != null)
+            {
+                image.sprite = sprite;
+                image.type = (sliced && sprite.border != Vector4.zero)
+                    ? UnityEngine.UI.Image.Type.Sliced
+                    : UnityEngine.UI.Image.Type.Simple;
+                if (image.type == UnityEngine.UI.Image.Type.Sliced)
+                {
+                    image.pixelsPerUnitMultiplier = 1f;
+                }
+            }
+            return image;
         }
 
         public static UnityEngine.UI.Image CreatePanel(string name, Transform parent, Color color, bool rounded = true)
@@ -404,18 +536,33 @@ namespace CrownlessWarband.Presentation.UI
             float fontSize = 16f,
             bool isCircle = false)
         {
+            Sprite btnSprite = isCircle ? GetSkillOrbSprite() : GetNeutralButtonSprite();
+            return CreateThemedButton(name, parent, label, btnSprite, bgColor, fontSize, isCircle);
+        }
+
+        public static UnityEngine.UI.Button CreateThemedButton(
+            string name,
+            Transform parent,
+            string label,
+            Sprite sprite,
+            Color bgColor,
+            float fontSize = 16f,
+            bool isCircle = false)
+        {
             RectTransform rt = CreateRect(name, parent);
             UnityEngine.UI.Image bgImage = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
             bgImage.color = Color.white;
-            if (isCircle)
+            Sprite chosenSprite = sprite != null ? sprite : (isCircle ? GetCircleSprite() : GetRoundedPanelSprite());
+            bgImage.sprite = chosenSprite;
+            if (isCircle || chosenSprite.border == Vector4.zero)
             {
-                bgImage.sprite = GetCircleSprite();
                 bgImage.type = UnityEngine.UI.Image.Type.Simple;
+                bgImage.preserveAspect = isCircle;
             }
             else
             {
-                bgImage.sprite = GetRoundedPanelSprite();
                 bgImage.type = UnityEngine.UI.Image.Type.Sliced;
+                bgImage.pixelsPerUnitMultiplier = 1f;
             }
 
             UnityEngine.UI.Button button = rt.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -429,7 +576,7 @@ namespace CrownlessWarband.Presentation.UI
 
             UnityEngine.UI.ColorBlock colors = button.colors;
             colors.normalColor = bgColor;
-            colors.highlightedColor = Color.Lerp(bgColor, Color.white, 0.18f);
+            colors.highlightedColor = Color.Lerp(bgColor, Color.white, 0.20f);
             colors.pressedColor = Color.Lerp(bgColor, Color.black, 0.22f);
             colors.selectedColor = bgColor;
             colors.disabledColor = new Color(bgColor.r * 0.45f, bgColor.g * 0.45f, bgColor.b * 0.45f, bgColor.a * 0.6f);
@@ -448,8 +595,8 @@ namespace CrownlessWarband.Presentation.UI
             RectTransform labelRt = labelText.rectTransform;
             labelRt.anchorMin = Vector2.zero;
             labelRt.anchorMax = Vector2.one;
-            labelRt.offsetMin = new Vector2(8f, 4f);
-            labelRt.offsetMax = new Vector2(-8f, -4f);
+            labelRt.offsetMin = new Vector2(10f, 4f);
+            labelRt.offsetMax = new Vector2(-10f, -4f);
 
             return button;
         }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Medic_SO
   m_EditorClassIdentifier: CrownlessWarband.Data::CrownlessWarband.Data.UnitDataSO
   CharacterId: p_medic
-  UnitName: Medic
+  UnitName: Rumy
   DefaultTeam: 0
   Role: 4
   DefaultRow: 2

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Vanguard_SO
   m_EditorClassIdentifier: CrownlessWarband.Data::CrownlessWarband.Data.UnitDataSO
   CharacterId: p_vanguard
-  UnitName: Vanguard
+  UnitName: Roy
   DefaultTeam: 0
   Role: 1
   DefaultRow: 0

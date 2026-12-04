@@ -1,0 +1,1430 @@
+fileFormatVersion: 2
+guid: 1ed5b435010e83a4eb0fc6a41547c689
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3400135763754247930
+    second: VFX_Impact_HeavyCrit_0
+  - first:
+      213: 7701992555535650061
+    second: VFX_Impact_HeavyCrit_1
+  - first:
+      213: -859885254115803514
+    second: VFX_Impact_HeavyCrit_2
+  - first:
+      213: -1680775145815849433
+    second: VFX_Impact_HeavyCrit_3
+  - first:
+      213: 1778345507255314953
+    second: VFX_Impact_HeavyCrit_4
+  - first:
+      213: 2756950920238661071
+    second: VFX_Impact_HeavyCrit_5
+  - first:
+      213: -7656412607672814178
+    second: VFX_Impact_HeavyCrit_6
+  - first:
+      213: -3765656670060613703
+    second: VFX_Impact_HeavyCrit_7
+  - first:
+      213: -3046937872418108630
+    second: VFX_Impact_HeavyCrit_8
+  - first:
+      213: -3051280003626996705
+    second: VFX_Impact_HeavyCrit_9
+  - first:
+      213: -9130827272902258925
+    second: VFX_Impact_HeavyCrit_10
+  - first:
+      213: -3326054826564440002
+    second: VFX_Impact_HeavyCrit_11
+  - first:
+      213: 3595154211624018720
+    second: VFX_Impact_HeavyCrit_12
+  - first:
+      213: 6920427708723537143
+    second: VFX_Impact_HeavyCrit_13
+  - first:
+      213: 6802189847472548618
+    second: VFX_Impact_HeavyCrit_14
+  - first:
+      213: 5189341792459994383
+    second: VFX_Impact_HeavyCrit_15
+  - first:
+      213: -417263905091924219
+    second: VFX_Impact_HeavyCrit_16
+  - first:
+      213: 820138984578483154
+    second: VFX_Impact_HeavyCrit_17
+  - first:
+      213: -421973234141953256
+    second: VFX_Impact_HeavyCrit_18
+  - first:
+      213: -7081875752092516681
+    second: VFX_Impact_HeavyCrit_19
+  - first:
+      213: -6110635753387614982
+    second: VFX_Impact_HeavyCrit_20
+  - first:
+      213: -7327133181351644285
+    second: VFX_Impact_HeavyCrit_21
+  - first:
+      213: -541529005168872094
+    second: VFX_Impact_HeavyCrit_22
+  - first:
+      213: -6414481422062077318
+    second: VFX_Impact_HeavyCrit_23
+  - first:
+      213: -423504601104334439
+    second: VFX_Impact_HeavyCrit_24
+  - first:
+      213: 1356180382870353031
+    second: VFX_Impact_HeavyCrit_25
+  - first:
+      213: 2076478391502803356
+    second: VFX_Impact_HeavyCrit_26
+  - first:
+      213: -802220348921728967
+    second: VFX_Impact_HeavyCrit_27
+  - first:
+      213: -3241505891351427301
+    second: VFX_Impact_HeavyCrit_28
+  - first:
+      213: -2470250027921721602
+    second: VFX_Impact_HeavyCrit_29
+  - first:
+      213: -4744062554818742690
+    second: VFX_Impact_HeavyCrit_30
+  - first:
+      213: 8531979604290651295
+    second: VFX_Impact_HeavyCrit_31
+  - first:
+      213: -2567901457194742385
+    second: VFX_Impact_HeavyCrit_32
+  - first:
+      213: 5797311767085288420
+    second: VFX_Impact_HeavyCrit_33
+  - first:
+      213: 1345445444302941444
+    second: VFX_Impact_HeavyCrit_34
+  - first:
+      213: -8864837533994166639
+    second: VFX_Impact_HeavyCrit_35
+  - first:
+      213: -8667179620718760270
+    second: VFX_Impact_HeavyCrit_36
+  - first:
+      213: -3479615507467197267
+    second: VFX_Impact_HeavyCrit_37
+  - first:
+      213: -3537467733927196945
+    second: VFX_Impact_HeavyCrit_38
+  - first:
+      213: -7506612272788802502
+    second: VFX_Impact_HeavyCrit_39
+  - first:
+      213: 3306241630301185561
+    second: VFX_Impact_HeavyCrit_40
+  - first:
+      213: 303523075511131693
+    second: VFX_Impact_HeavyCrit_41
+  - first:
+      213: 7982281334238377858
+    second: VFX_Impact_HeavyCrit_42
+  - first:
+      213: 3957121350941059339
+    second: VFX_Impact_HeavyCrit_43
+  - first:
+      213: -4318627878756016970
+    second: VFX_Impact_HeavyCrit_44
+  - first:
+      213: 5627225154564678737
+    second: VFX_Impact_HeavyCrit_45
+  - first:
+      213: 2237752684628257574
+    second: VFX_Impact_HeavyCrit_46
+  - first:
+      213: 3039119885367481217
+    second: VFX_Impact_HeavyCrit_47
+  - first:
+      213: 4818616336464458462
+    second: VFX_Impact_HeavyCrit_48
+  - first:
+      213: -8007571270000261896
+    second: VFX_Impact_HeavyCrit_49
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 146
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 609935d998a40d0d0800000000000000
+      internalID: -3400135763754247930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_1
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 0
+        width: 142
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0dc76f1c69f2ea60800000000000000
+      internalID: 7701992555535650061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_2
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 1
+        width: 134
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68eb4d0dae21114f0800000000000000
+      internalID: -859885254115803514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_3
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 2
+        width: 126
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7264756f8efaca8e0800000000000000
+      internalID: -1680775145815849433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_4
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 3
+        width: 114
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90a6dd711d3fda810800000000000000
+      internalID: 1778345507255314953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_5
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 6
+        width: 119
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcdf2084148a24620800000000000000
+      internalID: 2756950920238661071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_6
+      rect:
+        serializedVersion: 2
+        x: 1025
+        y: 16
+        width: 107
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95f6d97c45feb590800000000000000
+      internalID: -7656412607672814178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_7
+      rect:
+        serializedVersion: 2
+        x: 1383
+        y: 98
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bfe4fab533bdbbc0800000000000000
+      internalID: -3765656670060613703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_8
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 103
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2b85ddf52a17b5d0800000000000000
+      internalID: -3046937872418108630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_9
+      rect:
+        serializedVersion: 2
+        x: 1218
+        y: 92
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1c6f89c00da7a5d0800000000000000
+      internalID: -3051280003626996705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_10
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 82
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31f4635f8f8c84180800000000000000
+      internalID: -9130827272902258925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_11
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 83
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e303727e1ca77d1d0800000000000000
+      internalID: -3326054826564440002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_12
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 79
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 023699025bd84e130800000000000000
+      internalID: 3595154211624018720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_13
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 70
+        width: 31
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f4ac38c55c4a0060800000000000000
+      internalID: 6920427708723537143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_14
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 35
+        width: 57
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0bae5170ab366e50800000000000000
+      internalID: 6802189847472548618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_15
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 81
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f05baadadde340840800000000000000
+      internalID: 5189341792459994383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_16
+      rect:
+        serializedVersion: 2
+        x: 1427
+        y: 77
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50f476760b4953af0800000000000000
+      internalID: -417263905091924219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_17
+      rect:
+        serializedVersion: 2
+        x: 1547
+        y: 85
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d3004aaf08b16b00800000000000000
+      internalID: 820138984578483154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_18
+      rect:
+        serializedVersion: 2
+        x: 1597
+        y: 80
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8130f3a4499d42af0800000000000000
+      internalID: -421973234141953256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_19
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 72
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7beb21d568f18bd90800000000000000
+      internalID: -7081875752092516681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_20
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 75
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afc97876829a23ba0800000000000000
+      internalID: -6110635753387614982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_21
+      rect:
+        serializedVersion: 2
+        x: 1303
+        y: 77
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 383be8f313bc05a90800000000000000
+      internalID: -7327133181351644285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_22
+      rect:
+        serializedVersion: 2
+        x: 1393
+        y: 74
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 265b65b2d3a1c78f0800000000000000
+      internalID: -541529005168872094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_23
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 76
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7ab5abc12f2bf6a0800000000000000
+      internalID: -6414481422062077318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_24
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 61
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 991ce622fc86f1af0800000000000000
+      internalID: -423504601104334439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_25
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 68
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78437547fde12d210800000000000000
+      internalID: 1356180382870353031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_26
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 60
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c919c4d681221dc10800000000000000
+      internalID: 2076478391502803356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_27
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 57
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9303eeec7d0fdd4f0800000000000000
+      internalID: -802220348921728967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_28
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 47
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1789a8e09bd303d0800000000000000
+      internalID: -3241505891351427301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_29
+      rect:
+        serializedVersion: 2
+        x: 1329
+        y: 53
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef6b35300b8e7bdd0800000000000000
+      internalID: -2470250027921721602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_30
+      rect:
+        serializedVersion: 2
+        x: 1386
+        y: 45
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e56fbc3dd34b92eb0800000000000000
+      internalID: -4744062554818742690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_31
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 29
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f944f98ee3ea76670800000000000000
+      internalID: 8531979604290651295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_32
+      rect:
+        serializedVersion: 2
+        x: 1123
+        y: 37
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8d03b1ea3bfc5cd0800000000000000
+      internalID: -2567901457194742385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_33
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 40
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eb8f413650347050800000000000000
+      internalID: 5797311767085288420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_34
+      rect:
+        serializedVersion: 2
+        x: 1184
+        y: 42
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40d285cc08bfba210800000000000000
+      internalID: 1345445444302941444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_35
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 28
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1965ab21b35c9f480800000000000000
+      internalID: -8864837533994166639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_36
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 34
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bead8e3e0ef7b780800000000000000
+      internalID: -8667179620718760270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_37
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 27
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da42a7ab12ce5bfc0800000000000000
+      internalID: -3479615507467197267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_38
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 33
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe60dda96d368eec0800000000000000
+      internalID: -3537467733927196945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_39
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 28
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a34f5ddd8e723d790800000000000000
+      internalID: -7506612272788802502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_40
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 27
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 916e5bbde3122ed20800000000000000
+      internalID: 3306241630301185561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_41
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 31
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2e99f801a4563400800000000000000
+      internalID: 303523075511131693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_42
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 30
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2877280e492c6ce60800000000000000
+      internalID: 7982281334238377858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_43
+      rect:
+        serializedVersion: 2
+        x: 1151
+        y: 29
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b09a4f727e48ae630800000000000000
+      internalID: 3957121350941059339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_44
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 28
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bc16a943d62114c0800000000000000
+      internalID: -4318627878756016970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_45
+      rect:
+        serializedVersion: 2
+        x: 1272
+        y: 27
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15468f8b67be71e40800000000000000
+      internalID: 5627225154564678737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_46
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 28
+        width: 15
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62ba176e5381e0f10800000000000000
+      internalID: 2237752684628257574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_47
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 30
+        width: 14
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 183972d0f6f1d2a20800000000000000
+      internalID: 3039119885367481217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_48
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 27
+        width: 52
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed2bbd3270a2fd240800000000000000
+      internalID: 4818616336464458462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Impact_HeavyCrit_49
+      rect:
+        serializedVersion: 2
+        x: 1609
+        y: 28
+        width: 55
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f4c20a1b546fd090800000000000000
+      internalID: -8007571270000261896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Impact_HeavyCrit_0: -3400135763754247930
+      VFX_Impact_HeavyCrit_1: 7701992555535650061
+      VFX_Impact_HeavyCrit_10: -9130827272902258925
+      VFX_Impact_HeavyCrit_11: -3326054826564440002
+      VFX_Impact_HeavyCrit_12: 3595154211624018720
+      VFX_Impact_HeavyCrit_13: 6920427708723537143
+      VFX_Impact_HeavyCrit_14: 6802189847472548618
+      VFX_Impact_HeavyCrit_15: 5189341792459994383
+      VFX_Impact_HeavyCrit_16: -417263905091924219
+      VFX_Impact_HeavyCrit_17: 820138984578483154
+      VFX_Impact_HeavyCrit_18: -421973234141953256
+      VFX_Impact_HeavyCrit_19: -7081875752092516681
+      VFX_Impact_HeavyCrit_2: -859885254115803514
+      VFX_Impact_HeavyCrit_20: -6110635753387614982
+      VFX_Impact_HeavyCrit_21: -7327133181351644285
+      VFX_Impact_HeavyCrit_22: -541529005168872094
+      VFX_Impact_HeavyCrit_23: -6414481422062077318
+      VFX_Impact_HeavyCrit_24: -423504601104334439
+      VFX_Impact_HeavyCrit_25: 1356180382870353031
+      VFX_Impact_HeavyCrit_26: 2076478391502803356
+      VFX_Impact_HeavyCrit_27: -802220348921728967
+      VFX_Impact_HeavyCrit_28: -3241505891351427301
+      VFX_Impact_HeavyCrit_29: -2470250027921721602
+      VFX_Impact_HeavyCrit_3: -1680775145815849433
+      VFX_Impact_HeavyCrit_30: -4744062554818742690
+      VFX_Impact_HeavyCrit_31: 8531979604290651295
+      VFX_Impact_HeavyCrit_32: -2567901457194742385
+      VFX_Impact_HeavyCrit_33: 5797311767085288420
+      VFX_Impact_HeavyCrit_34: 1345445444302941444
+      VFX_Impact_HeavyCrit_35: -8864837533994166639
+      VFX_Impact_HeavyCrit_36: -8667179620718760270
+      VFX_Impact_HeavyCrit_37: -3479615507467197267
+      VFX_Impact_HeavyCrit_38: -3537467733927196945
+      VFX_Impact_HeavyCrit_39: -7506612272788802502
+      VFX_Impact_HeavyCrit_4: 1778345507255314953
+      VFX_Impact_HeavyCrit_40: 3306241630301185561
+      VFX_Impact_HeavyCrit_41: 303523075511131693
+      VFX_Impact_HeavyCrit_42: 7982281334238377858
+      VFX_Impact_HeavyCrit_43: 3957121350941059339
+      VFX_Impact_HeavyCrit_44: -4318627878756016970
+      VFX_Impact_HeavyCrit_45: 5627225154564678737
+      VFX_Impact_HeavyCrit_46: 2237752684628257574
+      VFX_Impact_HeavyCrit_47: 3039119885367481217
+      VFX_Impact_HeavyCrit_48: 4818616336464458462
+      VFX_Impact_HeavyCrit_49: -8007571270000261896
+      VFX_Impact_HeavyCrit_5: 2756950920238661071
+      VFX_Impact_HeavyCrit_6: -7656412607672814178
+      VFX_Impact_HeavyCrit_7: -3765656670060613703
+      VFX_Impact_HeavyCrit_8: -3046937872418108630
+      VFX_Impact_HeavyCrit_9: -3051280003626996705
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

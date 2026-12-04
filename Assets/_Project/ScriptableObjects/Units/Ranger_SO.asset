@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ranger_SO
   m_EditorClassIdentifier: CrownlessWarband.Data::CrownlessWarband.Data.UnitDataSO
   CharacterId: p_ranger
-  UnitName: Ranger
+  UnitName: Celine
   DefaultTeam: 0
   Role: 2
   DefaultRow: 2

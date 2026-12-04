@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using CrownlessWarband.Core.Battle;
 using CrownlessWarband.Presentation.UI;
+using TMPro;
 using UnityEngine;
 
 namespace CrownlessWarband.Presentation.BattleView
@@ -37,6 +38,12 @@ namespace CrownlessWarband.Presentation.BattleView
         private BoxCollider2D _collider;
         private Color _aliveBodyColor;
         private bool _usesCustomSprite;
+        private bool _hasAnimatedSprite;
+        private UnitSpriteAnimationSet _animSet;
+        private UnitAnimState _currentAnimState;
+        private int _animFrameIndex;
+        private float _animTimer;
+        private float _animFrameDuration = 0.183f;
         private bool _isBoss;
         private bool _isInitialized;
         private bool _hasInitialPosition;
@@ -94,9 +101,9 @@ namespace CrownlessWarband.Presentation.BattleView
         private const float TrailHoldDuration = 0.18f;
         private const float TrailShrinkSpeed = 0.90f;
 
-        // Cache dữ liệu hiển thị OnGUI để tránh cấp phát chuỗi mỗi frame
+        // Cache dữ liệu hiển thị Overhead TMP để tránh cấp phát chuỗi mỗi frame
+        private TextMeshPro _overheadTmp;
         private string _cachedLabelText = string.Empty;
-        private string _cachedShadowText = string.Empty;
         private int _lastHp = -1;
         private int _lastMaxHp = -1;
         private int _lastShield = -1;
@@ -109,10 +116,7 @@ namespace CrownlessWarband.Presentation.BattleView
         private string _lastName;
         private bool _lastIsBoss;
 
-        private static GUIStyle _overheadStyle;
-        private static GUIStyle _overheadShadowStyle;
         private static readonly StringBuilder _labelSb = new StringBuilder(160);
-        private static readonly StringBuilder _stripSb = new StringBuilder(160);
 
         public void Initialize(UnitState unit, Sprite defaultSquareSprite, Sprite customRoleSprite = null)
         {
@@ -145,50 +149,77 @@ namespace CrownlessWarband.Presentation.BattleView
 
                 _energyBgRenderer = CreateChildRenderer("EnergyBarBg", 4);
                 _energyFillRenderer = CreateChildRenderer("EnergyBarFill", 6);
+                _overheadTmp = CreateOverheadLabel();
 
                 _isInitialized = true;
             }
 
             _usesCustomSprite = customRoleSprite != null;
+            _animSet = null;
+            _hasAnimatedSprite = !_usesCustomSprite && UnitSpriteAnimationSet.TryGet(unit.Team, unit.Role, _isBoss, out _animSet);
             _aliveBodyColor = Color.white;
 
             _shadowRenderer.sprite = ProceduralUnitArtFactory.GetDropShadowSprite();
             _shadowRenderer.color = new Color(0f, 0f, 0f, 0.58f);
-            _shadowRenderer.transform.localPosition = new Vector3(0f, -0.45f * bossMultiplier, 0f);
-            _shadowRenderer.transform.localScale = new Vector3(0.92f * bossMultiplier, 0.34f * bossMultiplier, 1f);
+            float shadowY = _hasAnimatedSprite ? -0.45f : -0.45f * bossMultiplier;
+            float shadowWidthMul = _isBoss ? 1.38f : (unit.Role == UnitRole.Guardian && unit.Team == TeamSide.Enemy ? 1.18f : 1.0f);
+            _shadowRenderer.transform.localPosition = new Vector3(0f, shadowY, 0f);
+            _shadowRenderer.transform.localScale = new Vector3(0.92f * shadowWidthMul, 0.34f * shadowWidthMul, 1f);
 
             _selectionRingRenderer.sprite = ProceduralUnitArtFactory.GetGroundRingSprite();
             _selectionRingRenderer.color = new Color(0.25f, 1.0f, 0.9f, 0.9f);
-            _selectionRingRenderer.transform.localPosition = new Vector3(0f, -0.43f * bossMultiplier, 0f);
-            _baseRingScale = new Vector3(1.16f * bossMultiplier, 0.48f * bossMultiplier, 1f);
+            _selectionRingRenderer.transform.localPosition = new Vector3(0f, shadowY + 0.02f, 0f);
+            _baseRingScale = new Vector3(1.16f * shadowWidthMul, 0.48f * shadowWidthMul, 1f);
             _selectionRingRenderer.transform.localScale = _baseRingScale;
             _selectionRingRenderer.enabled = false;
 
-            Sprite bodySprite = _usesCustomSprite
-                ? customRoleSprite
-                : ProceduralUnitArtFactory.GetUnitSprite(unit.Role, unit.Team, _isBoss);
-            _bodyRenderer.sprite = bodySprite;
-            _bodyRenderer.transform.localPosition = Vector3.zero;
-            float targetSize = 1.04f * bossMultiplier;
-            if (bodySprite != null && bodySprite.bounds.size.x > 0.001f && bodySprite.bounds.size.y > 0.001f)
+            Sprite bodySprite;
+            if (_usesCustomSprite)
             {
-                float maxDim = Mathf.Max(bodySprite.bounds.size.x, bodySprite.bounds.size.y);
-                float uniformScale = targetSize / maxDim;
-                _baseBodyScale = new Vector3(uniformScale, uniformScale, 1f);
+                bodySprite = customRoleSprite;
+            }
+            else if (_hasAnimatedSprite)
+            {
+                bodySprite = _animSet.IdleFrames[0];
             }
             else
             {
-                _baseBodyScale = new Vector3(targetSize, targetSize, 1f);
+                bodySprite = ProceduralUnitArtFactory.GetUnitSprite(unit.Role, unit.Team, _isBoss);
+            }
+
+            _bodyRenderer.sprite = bodySprite;
+            if (_hasAnimatedSprite)
+            {
+                _bodyRenderer.transform.localPosition = new Vector3(0f, -0.45f, 0f);
+                float uniformScale = UnitSpriteAnimationSet.UniformSpriteScale;
+                _baseBodyScale = new Vector3(uniformScale, uniformScale, 1f);
+                SetAnimState(UnitAnimState.Idle, true);
+            }
+            else
+            {
+                _bodyRenderer.transform.localPosition = Vector3.zero;
+                float targetSize = 1.04f * bossMultiplier;
+                if (bodySprite != null && bodySprite.bounds.size.x > 0.001f && bodySprite.bounds.size.y > 0.001f)
+                {
+                    float maxDim = Mathf.Max(bodySprite.bounds.size.x, bodySprite.bounds.size.y);
+                    float uniformScale = targetSize / maxDim;
+                    _baseBodyScale = new Vector3(uniformScale, uniformScale, 1f);
+                }
+                else
+                {
+                    _baseBodyScale = new Vector3(targetSize, targetSize, 1f);
+                }
             }
             _bodyRenderer.transform.localScale = _baseBodyScale;
 
             // Sắp xếp vị trí 3 thanh chỉ số phía trên thân nhân vật
-            float topBodyEdge = 0.52f * bossMultiplier;
+            float topBodyEdge = _hasAnimatedSprite ? _animSet.TopBarLocalY : (0.52f * bossMultiplier);
             _energyBarY = topBodyEdge + 0.045f;
             _shieldBarY = _energyBarY + 0.055f;
             _hpBarY = _shieldBarY + 0.075f;
 
             SetupBarSprites(ProceduralUnitArtFactory.GetRoundedBarSprite(), unit.Team);
+            UpdateOverheadLabelTransform();
 
             _hasInitialPosition = false;
             _isSelected = false;
@@ -219,6 +250,19 @@ namespace CrownlessWarband.Presentation.BattleView
             _displayBossPhase = unit.BossPhase;
             _isAlive = _displayHp > 0;
             _deathFadeTimer = 0f;
+            if (_hasAnimatedSprite)
+            {
+                if (_isAlive && _currentAnimState == UnitAnimState.Death)
+                {
+                    SetAnimState(UnitAnimState.Idle, true);
+                }
+                else if (!_isAlive && _currentAnimState != UnitAnimState.Death)
+                {
+                    SetAnimState(UnitAnimState.Death, true);
+                    _animFrameIndex = _animSet.DeathFrames.Length - 1;
+                    ApplyCurrentAnimFrame();
+                }
+            }
 
             float ratio = Mathf.Clamp01((float)_displayHp / Mathf.Max(1, _displayMaxHp));
             _targetHpRatio = ratio;
@@ -315,7 +359,11 @@ namespace CrownlessWarband.Presentation.BattleView
             _displayMark = false;
             _displayProt = false;
             _isAlive = false;
-            _deathFadeTimer = DeathFadeDuration;
+            _deathFadeTimer = _hasAnimatedSprite ? 0.85f : DeathFadeDuration;
+            if (_hasAnimatedSprite)
+            {
+                SetAnimState(UnitAnimState.Death, true);
+            }
             RefreshDisplayedBarsAndLabel();
         }
 
@@ -347,7 +395,7 @@ namespace CrownlessWarband.Presentation.BattleView
                 _selectionRingRenderer.transform.localPosition = new Vector3(0f, -0.43f * bossMultiplier, 0f);
                 _baseRingScale = new Vector3(1.16f * bossMultiplier, 0.48f * bossMultiplier, 1f);
 
-                if (!_usesCustomSprite)
+                if (!_usesCustomSprite && !_hasAnimatedSprite)
                 {
                     Sprite bossSprite = ProceduralUnitArtFactory.GetUnitSprite(unit.Role, unit.Team, _isBoss);
                     _bodyRenderer.sprite = bossSprite;
@@ -363,14 +411,22 @@ namespace CrownlessWarband.Presentation.BattleView
                         _baseBodyScale = new Vector3(targetSize, targetSize, 1f);
                     }
                 }
+                else if (_hasAnimatedSprite)
+                {
+                    UnitSpriteAnimationSet.TryGet(unit.Team, unit.Role, _isBoss, out _animSet);
+                    _bodyRenderer.transform.localPosition = new Vector3(0f, -0.45f, 0f);
+                    float uniformScale = UnitSpriteAnimationSet.UniformSpriteScale;
+                    _baseBodyScale = new Vector3(uniformScale, uniformScale, 1f);
+                }
 
-                float topBodyEdge = 0.52f * bossMultiplier;
+                float topBodyEdge = _hasAnimatedSprite && _animSet != null ? _animSet.TopBarLocalY : (0.52f * bossMultiplier);
                 _energyBarY = topBodyEdge + 0.045f;
                 _shieldBarY = _energyBarY + 0.055f;
                 _hpBarY = _shieldBarY + 0.075f;
                 _energyBgRenderer.transform.localPosition = new Vector3(0f, _energyBarY, 0f);
                 _shieldBgRenderer.transform.localPosition = new Vector3(0f, _shieldBarY, 0f);
                 _hpBgRenderer.transform.localPosition = new Vector3(0f, _hpBarY, 0f);
+                UpdateOverheadLabelTransform();
             }
 
             if (!_hasInitialPosition || Vector3.Distance(_baseWorldPos, targetWorldPos) > 4.0f)
@@ -446,6 +502,10 @@ namespace CrownlessWarband.Presentation.BattleView
             _lungeOffsetTarget = lungeVec;
             _lungeDuration = Mathf.Max(0.05f, duration);
             _lungeTimer = _lungeDuration;
+            if (_hasAnimatedSprite && _isAlive)
+            {
+                SetAnimState(UnitAnimState.Attack, true);
+            }
         }
 
         public void PlayHitShake(float duration = 0.30f, float magnitude = 0.16f)
@@ -457,6 +517,10 @@ namespace CrownlessWarband.Presentation.BattleView
             _flashColor = new Color(1.0f, 0.40f, 0.40f, 1.0f);
             _flashDuration = Mathf.Max(0.05f, duration * 0.85f);
             _flashTimer = _flashDuration;
+            if (_hasAnimatedSprite && _isAlive)
+            {
+                SetAnimState(UnitAnimState.Hit, true);
+            }
         }
 
         public void PlayInterceptSlide(Vector3 protectedAllyWorldPos, float duration = 0.48f)
@@ -479,6 +543,10 @@ namespace CrownlessWarband.Presentation.BattleView
             _flashColor = flashColor;
             _flashDuration = _pulseDuration;
             _flashTimer = _flashDuration;
+            if (_hasAnimatedSprite && _isAlive && _currentAnimState != UnitAnimState.Attack)
+            {
+                SetAnimState(UnitAnimState.Attack, false);
+            }
         }
 
         private void Update()
@@ -492,6 +560,8 @@ namespace CrownlessWarband.Presentation.BattleView
             if (_pulseTimer > 0f) _pulseTimer = Mathf.Max(0f, _pulseTimer - dt);
             if (_flashTimer > 0f) _flashTimer = Mathf.Max(0f, _flashTimer - dt);
             if (_deathFadeTimer > 0f) _deathFadeTimer = Mathf.Max(0f, _deathFadeTimer - dt);
+
+            UpdateSpriteAnimation(dt);
 
             if (_trailHpRatio > _targetHpRatio)
             {
@@ -531,6 +601,10 @@ namespace CrownlessWarband.Presentation.BattleView
                 _shieldFillRenderer.enabled = false;
                 _energyBgRenderer.enabled = false;
                 _energyFillRenderer.enabled = false;
+                if (_overheadTmp != null && _overheadTmp.gameObject.activeSelf)
+                {
+                    _overheadTmp.gameObject.SetActive(false);
+                }
                 if (_collider != null) _collider.enabled = false;
                 return;
             }
@@ -608,7 +682,8 @@ namespace CrownlessWarband.Presentation.BattleView
             float shadowAlpha = 0.58f;
             if (!_isAlive && _deathFadeTimer > 0f)
             {
-                float alpha = _deathFadeTimer / DeathFadeDuration;
+                float fadeDenom = _hasAnimatedSprite ? 0.30f : DeathFadeDuration;
+                float alpha = Mathf.Clamp01(_deathFadeTimer / fadeDenom);
                 baseColor.a *= alpha;
                 shadowAlpha *= alpha;
             }
@@ -639,6 +714,12 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 _selectionRingRenderer.enabled = false;
             }
+
+            bool showOverhead = IsVisibleOnBattlefield && !SuppressOverheadGui && !string.IsNullOrEmpty(_cachedLabelText);
+            if (_overheadTmp != null && _overheadTmp.gameObject.activeSelf != showOverhead)
+            {
+                _overheadTmp.gameObject.SetActive(showOverhead);
+            }
         }
 
         private void OnMouseDown()
@@ -647,34 +728,103 @@ namespace CrownlessWarband.Presentation.BattleView
             OnUnitClicked?.Invoke(UnitInstanceId);
         }
 
-        private void OnGUI()
+        private TextMeshPro CreateOverheadLabel()
         {
-            if (!IsVisibleOnBattlefield || SuppressOverheadGui || (!_isAlive && _deathFadeTimer <= 0f) || string.IsNullOrEmpty(_cachedLabelText)) return;
+            GameObject child = new GameObject("OverheadNameLabel");
+            child.transform.SetParent(transform, false);
 
-            Camera cam = Camera.main;
-            if (cam == null) return;
+            TextMeshPro tmp = child.AddComponent<TextMeshPro>();
+            TMP_FontAsset fontAsset = UguiThemeFactory.GetTmpFontAsset();
+            if (fontAsset != null)
+            {
+                tmp.font = fontAsset;
+                if (fontAsset.material != null)
+                {
+                    tmp.fontSharedMaterial = fontAsset.material;
+                }
+            }
 
-            Vector3 worldAnchor = transform.position + Vector3.up * (_hpBarY + 0.03f);
-            Vector3 screenPos = cam.WorldToScreenPoint(worldAnchor);
-            if (screenPos.z <= 0f) return;
+            tmp.alignment = TextAlignmentOptions.Bottom;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.richText = true;
+            tmp.color = Color.white;
+            tmp.sortingOrder = 20;
 
-            EnsureGuiStyles();
+            RectTransform rt = tmp.rectTransform;
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(4.5f, 0.9f);
+            return tmp;
+        }
 
-            int targetFontSize = _isBoss ? 11 : 10;
-            _overheadStyle.fontSize = targetFontSize;
-            _overheadShadowStyle.fontSize = targetFontSize;
+        private void UpdateOverheadLabelTransform()
+        {
+            if (_overheadTmp == null) return;
+            _overheadTmp.fontSize = _isBoss ? 2.05f : 1.65f;
+            _overheadTmp.transform.localPosition = new Vector3(0f, _hpBarY + HpBarHeight * 0.5f + 0.06f, -0.02f);
+        }
 
-            float guiX = screenPos.x;
-            float guiY = Screen.height - screenPos.y;
+        private void UpdateSpriteAnimation(float dt)
+        {
+            if (!_hasAnimatedSprite || _animSet == null || _bodyRenderer == null) return;
+            if (!_isAlive && _currentAnimState != UnitAnimState.Death) return;
 
-            const float labelWidth = 172f;
-            float labelHeight = _isBoss ? 22f : 32f;
-            Rect rect = new Rect(guiX - labelWidth * 0.5f, guiY - labelHeight, labelWidth, labelHeight);
-            Rect shadowRect = new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height);
+            Sprite[] frames = _animSet.GetFrames(_currentAnimState);
+            if (frames == null || frames.Length == 0) return;
 
-            // Vẽ bóng mờ phía sau giúp chữ sắc nét trên mọi màu nền sàn đấu
-            GUI.Label(shadowRect, _cachedShadowText, _overheadShadowStyle);
-            GUI.Label(rect, _cachedLabelText, _overheadStyle);
+            _animTimer += dt;
+            if (_animTimer < _animFrameDuration) return;
+
+            _animTimer -= _animFrameDuration;
+
+            if (_currentAnimState == UnitAnimState.Idle)
+            {
+                _animFrameIndex = (_animFrameIndex + 1) % frames.Length;
+                ApplyCurrentAnimFrame();
+            }
+            else if (_currentAnimState == UnitAnimState.Death)
+            {
+                if (_animFrameIndex + 1 < frames.Length)
+                {
+                    _animFrameIndex++;
+                    ApplyCurrentAnimFrame();
+                }
+            }
+            else
+            {
+                if (_animFrameIndex + 1 < frames.Length)
+                {
+                    _animFrameIndex++;
+                    ApplyCurrentAnimFrame();
+                }
+                else
+                {
+                    SetAnimState(UnitAnimState.Idle, true);
+                }
+            }
+        }
+
+        private void SetAnimState(UnitAnimState newState, bool restart)
+        {
+            if (!_hasAnimatedSprite || _animSet == null) return;
+            if (!restart && _currentAnimState == newState) return;
+
+            _currentAnimState = newState;
+            _animFrameIndex = 0;
+            _animTimer = 0f;
+            _animFrameDuration = Mathf.Max(0.04f, _animSet.GetFrameDuration(newState));
+            ApplyCurrentAnimFrame();
+        }
+
+        private void ApplyCurrentAnimFrame()
+        {
+            if (!_hasAnimatedSprite || _animSet == null || _bodyRenderer == null) return;
+
+            Sprite[] frames = _animSet.GetFrames(_currentAnimState);
+            if (frames == null || frames.Length == 0) return;
+
+            int idx = Mathf.Clamp(_animFrameIndex, 0, frames.Length - 1);
+            _bodyRenderer.sprite = frames[idx];
         }
 
         private SpriteRenderer CreateChildRenderer(string childName, int sortingOrder)
@@ -771,11 +921,11 @@ namespace CrownlessWarband.Presentation.BattleView
                 // Boss: 1 dòng súc tích (Top-Center Boss Bar đã hiển thị Phase/HP chi tiết)
                 if (!_isAlive)
                 {
-                    _labelSb.Append("<color=#888888>★ ").Append(unit.Name).Append(" (DEAD)</color>");
+                    _labelSb.Append("<color=#9AA4B2>★ ").Append(unit.Name).Append(" (DEAD)</color>");
                 }
                 else
                 {
-                    _labelSb.Append("<color=#FFB8B8><b>★ ").Append(unit.Name)
+                    _labelSb.Append("<color=#FFD27A><b>★ ").Append(unit.Name)
                             .Append(" (").Append(_displayHp).Append('/').Append(_displayMaxHp).Append(")</b></color>");
                 }
             }
@@ -783,8 +933,8 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 // Đơn vị thường: Dòng 1 Tên + Máu (gọn 1 dòng), Dòng 2 chỉ hiện huy hiệu khi có trạng thái/Affix
                 string colorHex = !_isAlive
-                    ? "#888888"
-                    : (unit.Team == TeamSide.Player ? "#B8F2FF" : "#FFB8B8");
+                    ? "#9AA4B2"
+                    : (unit.Team == TeamSide.Player ? "#E6FCFF" : "#FFE0B8");
 
                 _labelSb.Append("<color=").Append(colorHex).Append(">");
                 if (_isAlive) _labelSb.Append("<b>");
@@ -803,18 +953,21 @@ namespace CrownlessWarband.Presentation.BattleView
                 bool hasAnyBadge = _displayVip || _displayStun || _displayMark || _displayProt || unit.Affix != EnemyAffixType.None;
                 if (hasAnyBadge)
                 {
-                    _labelSb.Append("\n<size=9>");
+                    _labelSb.Append("\n<size=78%>");
                     if (_displayVip) _labelSb.Append("<color=#FFD700>[VIP]</color> ");
                     if (_displayStun) _labelSb.Append("<color=yellow>[STUN]</color> ");
-                    if (_displayMark) _labelSb.Append("<color=red>[MARK]</color> ");
-                    if (_displayProt) _labelSb.Append("<color=lime>[PROT]</color> ");
-                    if (unit.Affix != EnemyAffixType.None) _labelSb.Append("<color=magenta>[").Append(unit.Affix).Append("]</color>");
+                    if (_displayMark) _labelSb.Append("<color=#FF6B6B>[MARK]</color> ");
+                    if (_displayProt) _labelSb.Append("<color=#6BFF8B>[PROT]</color> ");
+                    if (unit.Affix != EnemyAffixType.None) _labelSb.Append("<color=#F080FF>[").Append(unit.Affix).Append("]</color>");
                     _labelSb.Append("</size>");
                 }
             }
 
             _cachedLabelText = _labelSb.ToString().TrimEnd();
-            _cachedShadowText = StripColorTagsPreserveFormatting(_cachedLabelText);
+            if (_overheadTmp != null)
+            {
+                _overheadTmp.text = _cachedLabelText;
+            }
         }
 
         private static string GetRoleShortTag(UnitRole role)
@@ -828,72 +981,6 @@ namespace CrownlessWarband.Presentation.BattleView
                 case UnitRole.Medic: return "[Md]";
                 default: return "[?]";
             }
-        }
-
-        private static void EnsureGuiStyles()
-        {
-            if (_overheadStyle != null) return;
-
-            Font uiFont = UguiThemeFactory.GetDefaultFont();
-
-            _overheadStyle = new GUIStyle(GUI.skin.label)
-            {
-                font = uiFont,
-                fontSize = 11,
-                fontStyle = FontStyle.Normal,
-                alignment = TextAnchor.LowerCenter,
-                richText = true,
-                wordWrap = false,
-                normal = { textColor = Color.white }
-            };
-
-            _overheadShadowStyle = new GUIStyle(_overheadStyle)
-            {
-                font = uiFont,
-                richText = true,
-                normal = { textColor = new Color(0f, 0f, 0f, 0.85f) }
-            };
-        }
-
-        private static string StripColorTagsPreserveFormatting(string input)
-        {
-            if (string.IsNullOrEmpty(input)) return string.Empty;
-
-            _stripSb.Length = 0;
-            for (int i = 0; i < input.Length; i++)
-            {
-                char c = input[i];
-                if (c == '<' && i + 7 < input.Length)
-                {
-                    bool isColorOpen =
-                        (input[i + 1] == 'c' || input[i + 1] == 'C') &&
-                        (input[i + 2] == 'o' || input[i + 2] == 'O') &&
-                        (input[i + 3] == 'l' || input[i + 3] == 'L') &&
-                        (input[i + 4] == 'o' || input[i + 4] == 'O') &&
-                        (input[i + 5] == 'r' || input[i + 5] == 'R') &&
-                        input[i + 6] == '=';
-
-                    bool isColorClose =
-                        input[i + 1] == '/' &&
-                        (input[i + 2] == 'c' || input[i + 2] == 'C') &&
-                        (input[i + 3] == 'o' || input[i + 3] == 'O') &&
-                        (input[i + 4] == 'l' || input[i + 4] == 'L') &&
-                        (input[i + 5] == 'o' || input[i + 5] == 'O') &&
-                        (input[i + 6] == 'r' || input[i + 6] == 'R') &&
-                        input[i + 7] == '>';
-
-                    if (isColorOpen || isColorClose)
-                    {
-                        while (i < input.Length && input[i] != '>')
-                        {
-                            i++;
-                        }
-                        continue;
-                    }
-                }
-                _stripSb.Append(c);
-            }
-            return _stripSb.ToString();
         }
     }
 }

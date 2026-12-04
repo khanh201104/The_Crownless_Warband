@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Guardian_SO
   m_EditorClassIdentifier: CrownlessWarband.Data::CrownlessWarband.Data.UnitDataSO
   CharacterId: p_guardian
-  UnitName: Guardian
+  UnitName: Arthur
   DefaultTeam: 0
   Role: 0
   DefaultRow: 0

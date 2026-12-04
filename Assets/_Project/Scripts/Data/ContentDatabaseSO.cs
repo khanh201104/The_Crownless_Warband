@@ -59,12 +59,12 @@ namespace CrownlessWarband.Data
             SkillDataSO bwSweep = BuildSkill("bw_sweep", "Earthshatter Sweep", SkillSlotType.Ultimate, SkillControlMode.Auto, SkillTargetType.AllEnemies, SkillEffectType.Damage, 30, 3, 1.2f, true, persistToEditorAssets, db);
             SkillDataSO bwStun = BuildSkill("bw_stun", "Oppressive Aura", SkillSlotType.Skill2, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Stun, 20, 2, 1.0f, false, persistToEditorAssets, db);
 
-            // 3. 5 Unit Player mặc định (GDD Section 53)
-            UnitDataSO guardian = BuildUnit("Guardian_SO", "p_guardian", "Guardian", TeamSide.Player, UnitRole.Guardian, RowType.Front, 0, 320, 28, 26, 11, 20f, new[] { pGBasic, pGS1, pGS2 }, persistToEditorAssets);
-            UnitDataSO vanguard = BuildUnit("Vanguard_SO", "p_vanguard", "Vanguard", TeamSide.Player, UnitRole.Vanguard, RowType.Front, 1, 250, 38, 18, 14, 25f, new[] { pVBasic, pVS1 }, persistToEditorAssets);
-            UnitDataSO mage = BuildUnit("Mage_SO", "p_mage", "Mage", TeamSide.Player, UnitRole.Mage, RowType.Mid, 1, 175, 45, 10, 13, 35f, new[] { pMBasic, pMS1, pMUlt }, persistToEditorAssets);
-            UnitDataSO ranger = BuildUnit("Ranger_SO", "p_ranger", "Ranger", TeamSide.Player, UnitRole.Ranger, RowType.Back, 0, 165, 50, 8, 16, 40f, new[] { pRBasic, pRS1, pRUlt }, persistToEditorAssets);
-            UnitDataSO medic = BuildUnit("Medic_SO", "p_medic", "Medic", TeamSide.Player, UnitRole.Medic, RowType.Back, 2, 180, 38, 10, 15, 35f, new[] { pMedBasic, pMedS1 }, persistToEditorAssets);
+            // 3. 5 Unit Player mặc định (GDD Section 53 — Arthur, Roy, Kalvin, Celine, Rumy)
+            UnitDataSO guardian = BuildUnit("Guardian_SO", "p_guardian", "Arthur", TeamSide.Player, UnitRole.Guardian, RowType.Front, 0, 320, 28, 26, 11, 20f, new[] { pGBasic, pGS1, pGS2 }, persistToEditorAssets);
+            UnitDataSO vanguard = BuildUnit("Vanguard_SO", "p_vanguard", "Roy", TeamSide.Player, UnitRole.Vanguard, RowType.Front, 1, 250, 38, 18, 14, 25f, new[] { pVBasic, pVS1 }, persistToEditorAssets);
+            UnitDataSO mage = BuildUnit("Mage_SO", "p_mage", "Kalvin", TeamSide.Player, UnitRole.Mage, RowType.Mid, 1, 175, 45, 10, 13, 35f, new[] { pMBasic, pMS1, pMUlt }, persistToEditorAssets);
+            UnitDataSO ranger = BuildUnit("Ranger_SO", "p_ranger", "Celine", TeamSide.Player, UnitRole.Ranger, RowType.Back, 0, 165, 50, 8, 16, 40f, new[] { pRBasic, pRS1, pRUlt }, persistToEditorAssets);
+            UnitDataSO medic = BuildUnit("Medic_SO", "p_medic", "Rumy", TeamSide.Player, UnitRole.Medic, RowType.Back, 2, 180, 38, 10, 15, 35f, new[] { pMedBasic, pMedS1 }, persistToEditorAssets);
 
             db.PlayerUnits.Add(guardian);
             db.PlayerUnits.Add(vanguard);

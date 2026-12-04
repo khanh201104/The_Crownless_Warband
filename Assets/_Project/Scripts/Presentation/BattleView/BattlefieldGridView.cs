@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CrownlessWarband.Core.AI;
 using CrownlessWarband.Core.Battle;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CrownlessWarband.Presentation.BattleView
 {
@@ -15,13 +16,14 @@ namespace CrownlessWarband.Presentation.BattleView
     }
 
     /// <summary>
-    /// Bộ điều khiển chính của Sàn đấu 2D 3x3 (GDD Sections 8, 9, 11).
+    /// Bộ điều khiển chính của Sàn đấu 2.5D 3x3 (GDD Sections 8, 9, 11).
     /// Sinh 18 ô lưới FormationSlotView, đồng bộ các UnitVisualView theo BattleState,
-    /// hỗ trợ fallback Sprite vuông 1x1 bằng code và cho phép click đổi vị trí ở Turn 1 Planning.
+    /// áp dụng phối cảnh 2.5D hình thang + tỉ lệ chiều sâu và cho phép click đổi vị trí ở Turn 1 Planning.
     /// </summary>
     public class BattlefieldGridView : MonoBehaviour
     {
-        private static readonly Color SwapHighlightColor = new Color(0.20f, 0.95f, 0.85f, 0.95f);
+        private static readonly Color SelectedSlotHighlightColor = new Color(1.00f, 0.84f, 0.32f, 1.00f);
+        private static readonly Color SwapHighlightColor = new Color(0.45f, 0.92f, 0.96f, 1.00f);
         private static Sprite _sharedSquareSprite;
         private static BattlefieldGridView _instance;
 
@@ -150,35 +152,56 @@ namespace CrownlessWarband.Presentation.BattleView
             return _sharedSquareSprite;
         }
 
+        public float GetDepthScale(int column)
+        {
+            switch (column)
+            {
+                case 0:  return 1.12f;
+                case 1:  return 1.24f;
+                default: return 1.36f;
+            }
+        }
+
+        private float GetSlotDepthScale(int column)
+        {
+            switch (column)
+            {
+                case 0:  return 0.90f;
+                case 1:  return 1.00f;
+                default: return 1.10f;
+            }
+        }
+
         public Vector3 GetSlotWorldPosition(TeamSide team, FormationPosition pos)
         {
-            float x;
-            if (team == TeamSide.Player)
-            {
-                switch (pos.Row)
-                {
-                    case RowType.Front: x = -1.35f; break;
-                    case RowType.Mid:   x = -2.55f; break;
-                    default:            x = -3.75f; break;
-                }
-            }
-            else
-            {
-                switch (pos.Row)
-                {
-                    case RowType.Front: x = 1.35f; break;
-                    case RowType.Mid:   x = 2.55f; break;
-                    default:            x = 3.75f; break;
-                }
-            }
-
+            float widthMultiplier;
             float y;
             switch (pos.Column)
             {
-                case 0:  y = 1.78f;  break;
-                case 1:  y = 0.00f;  break;
-                default: y = -1.78f; break;
+                case 0:
+                    y = 0.45f;
+                    widthMultiplier = 0.88f;
+                    break;
+                case 1:
+                    y = -0.82f;
+                    widthMultiplier = 1.00f;
+                    break;
+                default:
+                    y = -2.12f;
+                    widthMultiplier = 1.12f;
+                    break;
             }
+
+            float baseAbsX;
+            switch (pos.Row)
+            {
+                case RowType.Front: baseAbsX = 1.75f; break;
+                case RowType.Mid:   baseAbsX = 3.50f; break;
+                default:            baseAbsX = 5.25f; break;
+            }
+
+            float sign = team == TeamSide.Player ? -1f : 1f;
+            float x = sign * baseAbsX * widthMultiplier;
 
             return new Vector3(x, y, 0f);
         }
@@ -222,6 +245,8 @@ namespace CrownlessWarband.Presentation.BattleView
                 {
                     GameObject unitObj = new GameObject($"UnitVisual_{unit.InstanceId}");
                     unitObj.transform.SetParent(_unitsContainer.transform, false);
+                    SortingGroup sortingGroup = unitObj.AddComponent<SortingGroup>();
+                    sortingGroup.sortingOrder = 10 + unit.Position.Column * 10;
                     view = unitObj.AddComponent<UnitVisualView>();
                     view.Initialize(unit, defaultSprite, ResolveCustomSprite(unit));
                     view.OnUnitClicked += HandleUnitClicked;
@@ -231,6 +256,13 @@ namespace CrownlessWarband.Presentation.BattleView
                 view.IsVisibleOnBattlefield = _isGridVisible;
                 view.SuppressOverheadGui = suppressOverheadGui;
                 Vector3 slotWorldPos = GetSlotWorldPosition(unit.Team, unit.Position);
+                view.transform.localScale = Vector3.one * GetDepthScale(unit.Position.Column);
+                SortingGroup existingGroup = view.GetComponent<SortingGroup>();
+                if (existingGroup == null)
+                {
+                    existingGroup = view.gameObject.AddComponent<SortingGroup>();
+                }
+                existingGroup.sortingOrder = 10 + unit.Position.Column * 10;
                 bool isSelected = !string.IsNullOrEmpty(SelectedUnitId) && unit.InstanceId == SelectedUnitId;
                 view.SyncFromState(unit, slotWorldPos, isSelected, isPlaybackActive);
             }
@@ -351,6 +383,7 @@ namespace CrownlessWarband.Presentation.BattleView
                         GameObject slotObj = new GameObject($"Slot_{team}_{row}_{col}");
                         slotObj.transform.SetParent(_slotsContainer.transform, false);
                         slotObj.transform.position = worldPos;
+                        slotObj.transform.localScale = Vector3.one * GetSlotDepthScale(col);
 
                         FormationSlotView slotView = slotObj.AddComponent<FormationSlotView>();
                         slotView.Initialize(team, pos, squareSprite);
@@ -510,10 +543,17 @@ namespace CrownlessWarband.Presentation.BattleView
 
         private void UpdateSlotHighlights(BattleState state)
         {
+            bool isPlaybackActive = eventPresenter != null && eventPresenter.IsPlayingEvents;
+            bool isPreparationPhase = state != null &&
+                                      state.CurrentPhase == TurnPhase.Planning &&
+                                      state.CurrentTurn == 1 &&
+                                      !isPlaybackActive;
+
             bool canSwapPlayerSlots = false;
-            if (state != null && state.CurrentPhase == TurnPhase.Planning && state.CurrentTurn == 1)
+            UnitState selectedUnit = null;
+            if (isPreparationPhase)
             {
-                UnitState selectedUnit = FindUnitById(state, SelectedUnitId);
+                selectedUnit = FindUnitById(state, SelectedUnitId);
                 if (selectedUnit != null && selectedUnit.Team == TeamSide.Player && selectedUnit.IsAlive)
                 {
                     canSwapPlayerSlots = true;
@@ -525,8 +565,18 @@ namespace CrownlessWarband.Presentation.BattleView
                 FormationSlotView slot = _slotViews[i];
                 if (slot == null) continue;
 
-                bool highlight = canSwapPlayerSlots && slot.Team == TeamSide.Player;
-                slot.SetHighlighted(highlight, SwapHighlightColor);
+                slot.SetPhaseVisibility(isPreparationPhase);
+
+                if (canSwapPlayerSlots && slot.Team == TeamSide.Player)
+                {
+                    bool isSelectedSlot = selectedUnit.Position.Equals(slot.Position);
+                    Color highlightCol = isSelectedSlot ? SelectedSlotHighlightColor : SwapHighlightColor;
+                    slot.SetHighlighted(true, highlightCol);
+                }
+                else
+                {
+                    slot.SetHighlighted(false, SwapHighlightColor);
+                }
             }
         }
 

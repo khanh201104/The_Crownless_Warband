@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using CrownlessWarband.Core.Battle;
 using CrownlessWarband.Core.Roguelite;
+using CrownlessWarband.Presentation.BattleView;
 using TMPro;
 using UnityEngine;
 
@@ -11,14 +13,29 @@ namespace CrownlessWarband.Presentation.UI
         UnityEngine.EventSystems.IPointerExitHandler
     {
         private static readonly Dictionary<CampaignNodeType, Sprite> _iconSpriteCache = new Dictionary<CampaignNodeType, Sprite>(8);
+        private static readonly Dictionary<CampaignNodeType, Sprite> _customNodeSpriteCache = new Dictionary<CampaignNodeType, Sprite>(4);
+        private static Sprite _auraGlowSprite;
+        private static Sprite _auraSwirlSprite;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetCaches()
+        {
+            _iconSpriteCache.Clear();
+            _customNodeSpriteCache.Clear();
+            _auraGlowSprite = null;
+            _auraSwirlSprite = null;
+        }
 
         public event Action<CampaignNode> OnNodeClicked;
         public event Action<CampaignNode, RectTransform, bool> OnNodeHoverChanged;
 
         private RectTransform _rootRect;
         private CanvasGroup _canvasGroup;
+        private UnityEngine.UI.Image _shadowImg;
         private UnityEngine.UI.Image _haloRing;
         private UnityEngine.UI.Image _borderCircle;
+        private UnityEngine.UI.Image _auraBackGlow;
+        private UnityEngine.UI.Image _auraSwirlRing;
         private UnityEngine.UI.Button _iconButton;
         private UnityEngine.UI.Image _iconArt;
         private GameObject _doneBadgeRoot;
@@ -31,6 +48,18 @@ namespace CrownlessWarband.Presentation.UI
         private bool _isTravelingLocked;
         private bool _isHovered;
 
+        private Sprite[] _unitIdleFrames;
+        private int _animFrameIndex;
+        private float _animTimer;
+        private float _animFrameDuration = 0.183f;
+        private bool _usesUnitSprite;
+
+        private bool _hasAura;
+        private bool _allowHaloRing;
+        private Color _auraGlowBaseColor;
+        private Color _auraSwirlBaseColor;
+        private float _auraPhaseOffset;
+
         private void Awake()
         {
             EnsureBuilt();
@@ -40,7 +69,7 @@ namespace CrownlessWarband.Presentation.UI
         {
             if (_haloRing != null)
             {
-                bool showHalo = _canSelect && !_isTravelingLocked;
+                bool showHalo = _canSelect && !_isTravelingLocked && _allowHaloRing;
                 if (_haloRing.gameObject.activeSelf != showHalo)
                 {
                     _haloRing.gameObject.SetActive(showHalo);
@@ -60,6 +89,40 @@ namespace CrownlessWarband.Presentation.UI
                 float nextScale = Mathf.Lerp(currentScale, targetScale, Time.unscaledDeltaTime * 14f);
                 _iconButton.transform.localScale = new Vector3(nextScale, nextScale, 1f);
             }
+
+            if (_usesUnitSprite && _unitIdleFrames != null && _unitIdleFrames.Length > 1 && _iconArt != null)
+            {
+                _animTimer += Time.unscaledDeltaTime;
+                if (_animTimer >= _animFrameDuration)
+                {
+                    _animTimer -= _animFrameDuration;
+                    _animFrameIndex = (_animFrameIndex + 1) % _unitIdleFrames.Length;
+                    _iconArt.sprite = _unitIdleFrames[_animFrameIndex];
+                }
+            }
+
+            if (_hasAura)
+            {
+                float t = Time.unscaledTime;
+                if (_auraBackGlow != null)
+                {
+                    float glowPulse = 1.0f + 0.07f * Mathf.Sin(t * 3.4f + _auraPhaseOffset);
+                    _auraBackGlow.rectTransform.localScale = new Vector3(glowPulse, glowPulse, 1f);
+                    Color gc = _auraGlowBaseColor;
+                    gc.a *= 0.82f + 0.18f * Mathf.Sin(t * 4.2f + _auraPhaseOffset);
+                    _auraBackGlow.color = gc;
+                }
+                if (_auraSwirlRing != null)
+                {
+                    float swirlPulse = 1.0f + 0.05f * Mathf.Cos(t * 2.7f + _auraPhaseOffset);
+                    _auraSwirlRing.rectTransform.localScale = new Vector3(swirlPulse, swirlPulse, 1f);
+                    float angle = (t * 30f + _auraPhaseOffset * 45f) % 360f;
+                    _auraSwirlRing.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
+                    Color sc = _auraSwirlBaseColor;
+                    sc.a *= 0.78f + 0.22f * Mathf.Cos(t * 3.6f + _auraPhaseOffset);
+                    _auraSwirlRing.color = sc;
+                }
+            }
         }
 
         private void OnDestroy()
@@ -72,7 +135,7 @@ namespace CrownlessWarband.Presentation.UI
             OnNodeHoverChanged = null;
         }
 
-        public void Bind(CampaignNode node, bool isCurrent, bool isAvailable, bool isInteractable)
+        public void Bind(CampaignNode node, bool isCurrent, bool isAvailable, bool isInteractable, bool isUnreachableOrCompleted = false)
         {
             EnsureBuilt();
             _boundNode = node;
@@ -86,54 +149,223 @@ namespace CrownlessWarband.Presentation.UI
 
             bool isBoss = node.NodeType == CampaignNodeType.Boss;
             bool isElite = node.NodeType == CampaignNodeType.EliteCombat;
-            float btnSize = isBoss ? 116f : (isElite ? 96f : 88f);
-            _iconButton.GetComponent<RectTransform>().sizeDelta = new Vector2(btnSize, btnSize);
-            _borderCircle.rectTransform.sizeDelta = new Vector2(btnSize + 12f, btnSize + 12f);
-            _haloRing.rectTransform.sizeDelta = new Vector2(btnSize + 28f, btnSize + 28f);
-            _iconArt.rectTransform.sizeDelta = new Vector2(btnSize * 0.76f, btnSize * 0.76f);
-            _iconArt.sprite = GetOrCreateNodeIconSprite(node.NodeType);
+            bool hasUnitSprite = TryResolveEnemyAnimSet(node, out UnitSpriteAnimationSet animSet) &&
+                                 animSet != null &&
+                                 animSet.IdleFrames != null &&
+                                 animSet.IdleFrames.Length > 0;
+            _usesUnitSprite = hasUnitSprite;
 
             _canSelect = isAvailable && isInteractable;
             _iconButton.interactable = isInteractable && !_isTravelingLocked;
 
+            bool showPedestalCircle = isElite || isBoss;
+            _allowHaloRing = showPedestalCircle;
+            _borderCircle.gameObject.SetActive(showPedestalCircle);
+            if (!showPedestalCircle)
+            {
+                _haloRing.gameObject.SetActive(false);
+            }
+
+            bool isDimmed = isUnreachableOrCompleted || node.IsCompleted;
+            float groupAlpha = isDimmed ? 0.44f : 1.0f;
+            Color artTint = isDimmed ? new Color(0.46f, 0.44f, 0.40f, 0.90f) : Color.white;
+
             Color bgColor;
             Color borderColor;
             Color haloColor;
-            float groupAlpha;
 
-            if (isCurrent)
+            if (hasUnitSprite)
             {
-                bgColor = new Color(0.28f, 0.20f, 0.07f, 0.98f);
-                borderColor = UguiThemeFactory.AccentGold;
-                haloColor = new Color(0.98f, 0.72f, 0.12f, 0.46f);
-                groupAlpha = 1f;
-            }
-            else if (isAvailable)
-            {
-                bgColor = new Color(0.10f, 0.28f, 0.36f, 0.98f);
-                borderColor = UguiThemeFactory.AllyCyan;
-                haloColor = new Color(0.13f, 0.83f, 0.93f, 0.45f);
-                groupAlpha = 1f;
-            }
-            else if (node.IsCompleted)
-            {
-                bgColor = new Color(0.11f, 0.22f, 0.17f, 0.95f);
-                borderColor = new Color(0.28f, 0.78f, 0.48f, 0.88f);
-                haloColor = Color.clear;
-                groupAlpha = 0.95f;
+                _unitIdleFrames = animSet.IdleFrames;
+                _animFrameDuration = animSet.GetFrameDuration(UnitAnimState.Idle);
+                _animFrameIndex = Math.Abs((node.FloorIndex * 3 + node.LaneIndex) % _unitIdleFrames.Length);
+                _animTimer = 0f;
+
+                float spriteSize = isBoss ? 206f : (isElite ? 174f : 150f);
+                RectTransform btnRt = _iconButton.GetComponent<RectTransform>();
+                btnRt.anchoredPosition = new Vector2(0f, 28f);
+                btnRt.sizeDelta = new Vector2(spriteSize, spriteSize);
+
+                if (_shadowImg != null)
+                {
+                    _shadowImg.gameObject.SetActive(true);
+                    _shadowImg.rectTransform.anchoredPosition = new Vector2(0f, -22f);
+                    _shadowImg.rectTransform.sizeDelta = new Vector2(isBoss ? 142f : (isElite ? 116f : 98f), isBoss ? 40f : 32f);
+                }
+
+                _borderCircle.rectTransform.anchoredPosition = new Vector2(0f, -20f);
+                _borderCircle.rectTransform.sizeDelta = new Vector2(isBoss ? 132f : (isElite ? 108f : 90f), isBoss ? 38f : 30f);
+                _haloRing.rectTransform.anchoredPosition = new Vector2(0f, -20f);
+                _haloRing.rectTransform.sizeDelta = new Vector2(isBoss ? 158f : (isElite ? 130f : 110f), isBoss ? 52f : 42f);
+
+                _iconArt.rectTransform.anchoredPosition = new Vector2(0f, isBoss ? 20f : 14f);
+                _iconArt.rectTransform.sizeDelta = new Vector2(spriteSize, spriteSize);
+                _iconArt.sprite = _unitIdleFrames[_animFrameIndex];
+                _iconArt.color = artTint;
+
+                bgColor = new Color(0f, 0f, 0f, 0f);
+                if (isCurrent)
+                {
+                    borderColor = UguiThemeFactory.AccentGold;
+                    haloColor = new Color(0.98f, 0.72f, 0.12f, 0.55f);
+                }
+                else if (isAvailable)
+                {
+                    borderColor = isBoss
+                        ? new Color(0.98f, 0.22f, 0.18f, 1f)
+                        : (isElite ? new Color(0.76f, 0.30f, 1.00f, 1f) : UguiThemeFactory.AllyCyan);
+                    haloColor = isBoss
+                        ? new Color(0.96f, 0.18f, 0.16f, 0.58f)
+                        : (isElite ? new Color(0.68f, 0.24f, 0.98f, 0.56f) : Color.clear);
+                }
+                else if (node.IsCompleted)
+                {
+                    borderColor = new Color(0.32f, 0.76f, 0.46f, 0.88f);
+                    haloColor = Color.clear;
+                }
+                else
+                {
+                    borderColor = isBoss
+                        ? new Color(0.86f, 0.18f, 0.14f, 0.62f)
+                        : (isElite ? new Color(0.68f, 0.24f, 0.92f, 0.60f) : new Color(0.62f, 0.52f, 0.32f, 0.82f));
+                    haloColor = Color.clear;
+                }
+
+                SetCircleButtonColor(_iconButton, bgColor);
+                UnityEngine.UI.ColorBlock cb = _iconButton.colors;
+                cb.highlightedColor = new Color(1f, 0.86f, 0.38f, 0.18f);
+                cb.pressedColor = new Color(1f, 0.74f, 0.20f, 0.24f);
+                cb.selectedColor = cb.highlightedColor;
+                cb.disabledColor = Color.clear;
+                _iconButton.colors = cb;
             }
             else
             {
-                bgColor = new Color(0.11f, 0.14f, 0.20f, 0.92f);
-                borderColor = new Color(0.45f, 0.52f, 0.64f, 0.75f);
-                haloColor = Color.clear;
-                groupAlpha = 0.78f;
+                _unitIdleFrames = null;
+                Sprite customSprite = TryLoadCustomNodeSprite(node.NodeType);
+                bool hasCustomArt = customSprite != null;
+
+                if (hasCustomArt)
+                {
+                    float spriteSize = 152f;
+                    RectTransform btnRt = _iconButton.GetComponent<RectTransform>();
+                    btnRt.anchoredPosition = new Vector2(0f, 26f);
+                    btnRt.sizeDelta = new Vector2(spriteSize, spriteSize);
+
+                    if (_shadowImg != null)
+                    {
+                        _shadowImg.gameObject.SetActive(true);
+                        _shadowImg.rectTransform.anchoredPosition = new Vector2(0f, -22f);
+                        _shadowImg.rectTransform.sizeDelta = new Vector2(100f, 32f);
+                    }
+
+                    _iconArt.rectTransform.anchoredPosition = new Vector2(0f, 12f);
+                    _iconArt.rectTransform.sizeDelta = new Vector2(spriteSize, spriteSize);
+                    _iconArt.sprite = customSprite;
+                    _iconArt.color = artTint;
+
+                    bgColor = new Color(0f, 0f, 0f, 0f);
+                    borderColor = isCurrent
+                        ? UguiThemeFactory.AccentGold
+                        : (isAvailable
+                            ? UguiThemeFactory.AllyCyan
+                            : (node.IsCompleted ? new Color(0.32f, 0.76f, 0.46f, 0.88f) : new Color(0.62f, 0.52f, 0.32f, 0.82f)));
+                    haloColor = Color.clear;
+
+                    SetCircleButtonColor(_iconButton, bgColor);
+                    UnityEngine.UI.ColorBlock cb = _iconButton.colors;
+                    cb.highlightedColor = new Color(1f, 0.86f, 0.38f, 0.18f);
+                    cb.pressedColor = new Color(1f, 0.74f, 0.20f, 0.24f);
+                    cb.selectedColor = cb.highlightedColor;
+                    cb.disabledColor = Color.clear;
+                    _iconButton.colors = cb;
+                }
+                else
+                {
+                    float btnSize = 84f;
+                    RectTransform btnRt = _iconButton.GetComponent<RectTransform>();
+                    btnRt.anchoredPosition = new Vector2(0f, 16f);
+                    btnRt.sizeDelta = new Vector2(btnSize, btnSize);
+
+                    if (_shadowImg != null)
+                    {
+                        _shadowImg.gameObject.SetActive(true);
+                        _shadowImg.rectTransform.anchoredPosition = new Vector2(0f, -18f);
+                        _shadowImg.rectTransform.sizeDelta = new Vector2(72f, 24f);
+                    }
+
+                    _iconArt.rectTransform.anchoredPosition = Vector2.zero;
+                    _iconArt.rectTransform.sizeDelta = new Vector2(btnSize * 0.78f, btnSize * 0.78f);
+                    _iconArt.sprite = GetOrCreateNodeIconSprite(node.NodeType);
+                    _iconArt.color = artTint;
+
+                    if (isCurrent)
+                    {
+                        bgColor = new Color(0.32f, 0.22f, 0.08f, 0.98f);
+                        borderColor = UguiThemeFactory.AccentGold;
+                        haloColor = new Color(0.98f, 0.72f, 0.12f, 0.46f);
+                    }
+                    else if (isAvailable)
+                    {
+                        bgColor = new Color(0.14f, 0.26f, 0.30f, 0.98f);
+                        borderColor = UguiThemeFactory.AllyCyan;
+                        haloColor = new Color(0.13f, 0.83f, 0.93f, 0.45f);
+                    }
+                    else if (node.IsCompleted)
+                    {
+                        bgColor = new Color(0.15f, 0.23f, 0.16f, 0.95f);
+                        borderColor = new Color(0.32f, 0.78f, 0.48f, 0.88f);
+                        haloColor = Color.clear;
+                    }
+                    else
+                    {
+                        bgColor = new Color(0.20f, 0.17f, 0.13f, 0.94f);
+                        borderColor = new Color(0.68f, 0.55f, 0.32f, 0.82f);
+                        haloColor = Color.clear;
+                    }
+
+                    SetCircleButtonColor(_iconButton, bgColor);
+                }
             }
 
-            SetCircleButtonColor(_iconButton, bgColor);
             _borderCircle.color = borderColor;
             _haloRing.color = haloColor;
             _canvasGroup.alpha = groupAlpha;
+
+            // Map-only procedural aura for Elite (purple) and Boss Warden (red)
+            _hasAura = (isElite || isBoss) && !isDimmed;
+            _auraPhaseOffset = node.FloorIndex * 1.37f + node.LaneIndex * 2.11f;
+            if (_hasAura && _auraBackGlow != null && _auraSwirlRing != null)
+            {
+                if (isBoss)
+                {
+                    _auraGlowBaseColor = new Color(1.00f, 0.16f, 0.12f, 1.00f);
+                    _auraSwirlBaseColor = new Color(1.00f, 0.45f, 0.18f, 0.96f);
+                    _auraBackGlow.rectTransform.anchoredPosition = new Vector2(0f, 44f);
+                    _auraBackGlow.rectTransform.sizeDelta = new Vector2(268f, 286f);
+                    _auraSwirlRing.rectTransform.anchoredPosition = new Vector2(0f, 44f);
+                    _auraSwirlRing.rectTransform.sizeDelta = new Vector2(236f, 246f);
+                }
+                else
+                {
+                    _auraGlowBaseColor = new Color(0.74f, 0.22f, 1.00f, 0.98f);
+                    _auraSwirlBaseColor = new Color(0.92f, 0.52f, 1.00f, 0.94f);
+                    _auraBackGlow.rectTransform.anchoredPosition = new Vector2(0f, 34f);
+                    _auraBackGlow.rectTransform.sizeDelta = new Vector2(226f, 242f);
+                    _auraSwirlRing.rectTransform.anchoredPosition = new Vector2(0f, 34f);
+                    _auraSwirlRing.rectTransform.sizeDelta = new Vector2(198f, 208f);
+                }
+
+                _auraBackGlow.color = _auraGlowBaseColor;
+                _auraSwirlRing.color = _auraSwirlBaseColor;
+                _auraBackGlow.gameObject.SetActive(true);
+                _auraSwirlRing.gameObject.SetActive(true);
+            }
+            else
+            {
+                if (_auraBackGlow != null) _auraBackGlow.gameObject.SetActive(false);
+                if (_auraSwirlRing != null) _auraSwirlRing.gameObject.SetActive(false);
+            }
 
             if (_plateOutline != null)
             {
@@ -147,8 +379,12 @@ namespace CrownlessWarband.Presentation.UI
             {
                 shortTitle = shortTitle.Substring(0, 24) + "..";
             }
-            _plateText.text = isBoss ? $"[TRÙM] {shortTitle}" : shortTitle;
-            _plateText.color = isBoss ? UguiThemeFactory.AccentGold : (isAvailable || isCurrent ? Color.white : new Color(0.86f, 0.90f, 0.96f, 1f));
+            _plateText.text = shortTitle;
+            _plateText.color = isBoss
+                ? new Color(1.00f, 0.76f, 0.42f, 1f)
+                : (isElite
+                    ? new Color(0.92f, 0.78f, 1.00f, 1f)
+                    : (isAvailable || isCurrent ? Color.white : new Color(0.92f, 0.88f, 0.78f, 1f)));
         }
 
         public void SetTravelingLock(bool locked)
@@ -192,6 +428,17 @@ namespace CrownlessWarband.Presentation.UI
 
             _canvasGroup = gameObject.AddComponent<CanvasGroup>();
 
+            // Ground DropShadow beneath unit/medallion
+            RectTransform shadowRt = UguiThemeFactory.CreateRect("DropShadow", _rootRect);
+            shadowRt.anchorMin = new Vector2(0.5f, 0.5f);
+            shadowRt.anchorMax = new Vector2(0.5f, 0.5f);
+            shadowRt.anchoredPosition = new Vector2(0f, -18f);
+            shadowRt.sizeDelta = new Vector2(76f, 26f);
+            _shadowImg = shadowRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            _shadowImg.sprite = ProceduralUnitArtFactory.GetDropShadowSprite();
+            _shadowImg.color = new Color(0f, 0f, 0f, 0.55f);
+            _shadowImg.raycastTarget = false;
+
             // Halo pulse ring behind button
             RectTransform haloRt = UguiThemeFactory.CreateRect("HaloRing", _rootRect);
             haloRt.anchorMin = new Vector2(0.5f, 0.5f);
@@ -212,6 +459,28 @@ namespace CrownlessWarband.Presentation.UI
             _borderCircle = borderRt.gameObject.AddComponent<UnityEngine.UI.Image>();
             _borderCircle.sprite = UguiThemeFactory.GetCircleSprite();
             _borderCircle.raycastTarget = false;
+
+            // Procedural Aura Back Glow (Map-only, Elite purple / Boss red)
+            RectTransform auraGlowRt = UguiThemeFactory.CreateRect("MapAuraGlow", _rootRect);
+            auraGlowRt.anchorMin = new Vector2(0.5f, 0.5f);
+            auraGlowRt.anchorMax = new Vector2(0.5f, 0.5f);
+            auraGlowRt.anchoredPosition = new Vector2(0f, 34f);
+            auraGlowRt.sizeDelta = new Vector2(206f, 224f);
+            _auraBackGlow = auraGlowRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            _auraBackGlow.sprite = GetOrCreateAuraGlowSprite();
+            _auraBackGlow.raycastTarget = false;
+            _auraBackGlow.gameObject.SetActive(false);
+
+            // Procedural Aura Swirl & Sparks Ring (Map-only)
+            RectTransform auraSwirlRt = UguiThemeFactory.CreateRect("MapAuraSwirl", _rootRect);
+            auraSwirlRt.anchorMin = new Vector2(0.5f, 0.5f);
+            auraSwirlRt.anchorMax = new Vector2(0.5f, 0.5f);
+            auraSwirlRt.anchoredPosition = new Vector2(0f, 34f);
+            auraSwirlRt.sizeDelta = new Vector2(188f, 196f);
+            _auraSwirlRing = auraSwirlRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            _auraSwirlRing.sprite = GetOrCreateAuraSwirlSprite();
+            _auraSwirlRing.raycastTarget = false;
+            _auraSwirlRing.gameObject.SetActive(false);
 
             // Circular clickable button
             _iconButton = UguiThemeFactory.CreateTmpButton("NodeIconButton", _rootRect, string.Empty, UguiThemeFactory.PanelBg, 12f, true);
@@ -245,8 +514,8 @@ namespace CrownlessWarband.Presentation.UI
             RectTransform doneRt = doneBg.rectTransform;
             doneRt.anchorMin = new Vector2(0.5f, 0.5f);
             doneRt.anchorMax = new Vector2(0.5f, 0.5f);
-            doneRt.anchoredPosition = new Vector2(38f, 50f);
-            doneRt.sizeDelta = new Vector2(44f, 22f);
+            doneRt.anchoredPosition = new Vector2(44f, 62f);
+            doneRt.sizeDelta = new Vector2(46f, 22f);
             _doneBadgeRoot = doneBg.gameObject;
 
             TextMeshProUGUI doneText = UguiThemeFactory.CreateTmpText(
@@ -263,20 +532,20 @@ namespace CrownlessWarband.Presentation.UI
             doneText.rectTransform.offsetMax = Vector2.zero;
             _doneBadgeRoot.SetActive(false);
 
-            // Nameplate beneath marker (198 x 34)
+            // Nameplate beneath marker (204 x 32, warm dark amber-slate)
             UnityEngine.UI.Image plateBg = UguiThemeFactory.CreatePanel(
                 "CompactPlate",
                 _rootRect,
-                new Color(0.06f, 0.09f, 0.14f, 0.96f),
+                new Color(0.10f, 0.09f, 0.07f, 0.95f),
                 true);
             plateBg.raycastTarget = false;
             RectTransform plateRt = plateBg.rectTransform;
             plateRt.anchorMin = new Vector2(0.5f, 0f);
             plateRt.anchorMax = new Vector2(0.5f, 0f);
             plateRt.pivot = new Vector2(0.5f, 0f);
-            plateRt.sizeDelta = new Vector2(198f, 34f);
-            plateRt.anchoredPosition = new Vector2(0f, -6f);
-            _plateOutline = UguiThemeFactory.CreateOutlineFrame("Outline", plateRt, new Color(0.38f, 0.48f, 0.62f, 0.85f));
+            plateRt.sizeDelta = new Vector2(204f, 32f);
+            plateRt.anchoredPosition = new Vector2(0f, -14f);
+            _plateOutline = UguiThemeFactory.CreateOutlineFrame("Outline", plateRt, new Color(0.76f, 0.60f, 0.28f, 0.88f));
 
             _plateText = UguiThemeFactory.CreateTmpText(
                 "PlateText",
@@ -314,6 +583,182 @@ namespace CrownlessWarband.Presentation.UI
             colors.selectedColor = colors.highlightedColor;
             colors.disabledColor = normalColor;
             button.colors = colors;
+        }
+
+        private static bool TryResolveEnemyAnimSet(CampaignNode node, out UnitSpriteAnimationSet animSet)
+        {
+            if (node == null)
+            {
+                animSet = null;
+                return false;
+            }
+
+            switch (node.NodeType)
+            {
+                case CampaignNodeType.Boss:
+                    return UnitSpriteAnimationSet.TryGet(TeamSide.Enemy, UnitRole.Guardian, true, out animSet);
+
+                case CampaignNodeType.EliteCombat:
+                {
+                    int pick = Math.Abs(node.FloorIndex) % 2;
+                    UnitRole eliteRole = pick == 0 ? UnitRole.Guardian : UnitRole.Mage;
+                    return UnitSpriteAnimationSet.TryGet(TeamSide.Enemy, eliteRole, false, out animSet);
+                }
+
+                case CampaignNodeType.Combat:
+                {
+                    int pick = Math.Abs(node.FloorIndex) % 3;
+                    UnitRole role = pick == 0
+                        ? UnitRole.Vanguard
+                        : (pick == 1 ? UnitRole.Ranger : UnitRole.Medic);
+                    return UnitSpriteAnimationSet.TryGet(TeamSide.Enemy, role, false, out animSet);
+                }
+
+                default:
+                    animSet = null;
+                    return false;
+            }
+        }
+
+        private static Sprite TryLoadCustomNodeSprite(CampaignNodeType nodeType)
+        {
+            if (_customNodeSpriteCache.TryGetValue(nodeType, out Sprite cached))
+            {
+                return cached;
+            }
+
+            string resourcePath;
+            switch (nodeType)
+            {
+                case CampaignNodeType.Recovery: resourcePath = "UI/CampaignMap/Nodes/MapNode_Recovery"; break;
+                case CampaignNodeType.Shop:     resourcePath = "UI/CampaignMap/Nodes/MapNode_Shop"; break;
+                case CampaignNodeType.Event:    resourcePath = "UI/CampaignMap/Nodes/MapNode_Event"; break;
+                default:                        resourcePath = null; break;
+            }
+
+            if (string.IsNullOrEmpty(resourcePath))
+            {
+                _customNodeSpriteCache[nodeType] = null;
+                return null;
+            }
+
+            Texture2D tex = Resources.Load<Texture2D>(resourcePath);
+            if (tex == null || tex.width <= 0 || tex.height <= 0)
+            {
+                _customNodeSpriteCache[nodeType] = null;
+                return null;
+            }
+
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+
+            Sprite sp = Sprite.Create(
+                tex,
+                new Rect(0f, 0f, tex.width, tex.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            sp.name = $"CustomNode_{nodeType}";
+            _customNodeSpriteCache[nodeType] = sp;
+            return sp;
+        }
+
+        private static Sprite GetOrCreateAuraGlowSprite()
+        {
+            if (_auraGlowSprite != null) return _auraGlowSprite;
+
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.name = "MapAuraGlowTex";
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+
+            Color[] pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float ny = ((y + 0.5f) / size) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = ((x + 0.5f) / size) * 2f - 1f;
+                    // Stretch slightly taller so arcane flame aura rises above shoulders
+                    float sx = nx * 1.06f;
+                    float sy = (ny - 0.06f) * 0.92f;
+                    float r = Mathf.Sqrt(sx * sx + sy * sy);
+                    if (r >= 1.0f)
+                    {
+                        pixels[y * size + x] = Color.clear;
+                        continue;
+                    }
+
+                    float angle = Mathf.Atan2(sy, sx);
+                    float flameMod = 0.14f * Mathf.Sin(angle * 7f + ny * 3.8f) +
+                                     0.08f * Mathf.Cos(angle * 11f - ny * 4.5f);
+                    float effR = Mathf.Clamp01(r + flameMod * Mathf.Clamp01(r * 1.6f));
+
+                    float innerCore = Mathf.Exp(-effR * effR * 4.0f);
+                    float flameRing = Mathf.Exp(-Mathf.Pow((effR - 0.56f) * 3.1f, 2f)) * 0.95f;
+                    float outerWisp = Mathf.Exp(-Mathf.Pow((effR - 0.74f) * 4.4f, 2f)) * 0.60f;
+                    float edgeFade = Mathf.Clamp01(1f - Mathf.SmoothStep(0.80f, 1.0f, r));
+                    float alpha = Mathf.Clamp01((innerCore * 0.95f + flameRing + outerWisp) * edgeFade);
+
+                    float lum = Mathf.Lerp(0.85f, 1.35f, innerCore);
+                    pixels[y * size + x] = new Color(Mathf.Min(1f, lum), Mathf.Min(1f, lum), Mathf.Min(1f, lum), alpha);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+
+            _auraGlowSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 128f);
+            _auraGlowSprite.name = "MapAuraGlowSprite";
+            return _auraGlowSprite;
+        }
+
+        private static Sprite GetOrCreateAuraSwirlSprite()
+        {
+            if (_auraSwirlSprite != null) return _auraSwirlSprite;
+
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.name = "MapAuraSwirlTex";
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+
+            Color[] pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float ny = ((y + 0.5f) / size) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = ((x + 0.5f) / size) * 2f - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (r >= 1.0f || r < 0.25f)
+                    {
+                        pixels[y * size + x] = Color.clear;
+                        continue;
+                    }
+
+                    float angle = Mathf.Atan2(ny, nx);
+                    float swirlArc1 = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(angle * 3f + r * 7.5f)), 5f);
+                    float swirlArc2 = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(angle * 5f - r * 5.0f)), 6f);
+                    float band = Mathf.Exp(-Mathf.Pow((r - 0.68f) * 5.2f, 2f));
+                    float wisps = (swirlArc1 * 0.72f + swirlArc2 * 0.58f) * band;
+
+                    // Crisp orbiting spark dots
+                    float sparkMask = Mathf.Exp(-Mathf.Pow((r - 0.78f) * 14f, 2f)) *
+                                      Mathf.Pow(Mathf.Max(0f, Mathf.Sin(angle * 9f)), 14f);
+
+                    float edgeFade = Mathf.Clamp01(1f - Mathf.SmoothStep(0.84f, 1.0f, r));
+                    float alpha = Mathf.Clamp01((wisps + sparkMask * 0.95f) * edgeFade);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+
+            _auraSwirlSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 128f);
+            _auraSwirlSprite.name = "MapAuraSwirlSprite";
+            return _auraSwirlSprite;
         }
 
         private static Sprite GetOrCreateNodeIconSprite(CampaignNodeType nodeType)

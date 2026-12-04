@@ -12,8 +12,8 @@ namespace CrownlessWarband.Presentation.UI
     public class CampaignWorldMapView : MonoBehaviour
     {
         private const int MaxMiniRosterPills = 5;
-        private const float NormalTravelStepDuration = 0.085f;
-        private const float ShortHopDuration = 0.16f;
+        private const float NormalTravelStepDuration = 0.17f;
+        private const float ShortHopDuration = 0.32f;
 
         // Unity 2D Tilemap Fixed Viewport Grid (Method A: Sector Paging, 26 x 14 tiles)
         private const float TileCellWorldSize = 0.8f;
@@ -73,6 +73,8 @@ namespace CrownlessWarband.Presentation.UI
         {
             public GameObject Root;
             public UnityEngine.UI.Image RoleBadge;
+            public UnityEngine.UI.Image PortraitOutline;
+            public UnityEngine.UI.Image PortraitIcon;
             public TextMeshProUGUI NameText;
             public TextMeshProUGUI HpValueText;
             public RectTransform HpFillRect;
@@ -110,6 +112,13 @@ namespace CrownlessWarband.Presentation.UI
         private static readonly Dictionary<int, Tile> _shorelineTileCache = new Dictionary<int, Tile>(128);
         private static readonly Dictionary<int, Tile> _bridgeTileCache = new Dictionary<int, Tile>(32);
         private static Color32 _sampledGrassBaseColor = new Color32(167, 202, 76, 255);
+        private static Sprite[] _cachedKalvinWalkFrames;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticMapCaches()
+        {
+            _cachedKalvinWalkFrames = null;
+        }
 
         [SerializeField] private BattleSandboxController sandboxController;
         [SerializeField] private BattleModalsView modalsView;
@@ -142,6 +151,14 @@ namespace CrownlessWarband.Presentation.UI
         private RectTransform _avatarRoot;
         private RectTransform _avatarBodyRt;
         private UnityEngine.UI.Image _avatarImage;
+        private Sprite[] _avatarIdleFrames;
+        private Sprite[] _avatarWalkFrames;
+        private int _avatarAnimFrame;
+        private float _avatarAnimTimer;
+        private float _avatarAnimDuration = 0.183f;
+        private float _avatarWalkDuration = 0.135f;
+        private bool _wasAvatarTraveling;
+        private bool _avatarFacingLeft;
         private GameObject _travelToastRoot;
         private RectTransform _travelToastRt;
         private TextMeshProUGUI _travelToastText;
@@ -173,6 +190,9 @@ namespace CrownlessWarband.Presentation.UI
         private readonly Dictionary<string, List<Vector2Int>> _roadPathsByEdgeKey = new Dictionary<string, List<Vector2Int>>(32);
         private readonly List<Vector2Int> _activeTravelCells = new List<Vector2Int>(32);
         private readonly Dictionary<int, int> _floorNodeCounts = new Dictionary<int, int>(8);
+        private readonly HashSet<string> _reachableNodeIds = new HashSet<string>(32);
+        private readonly List<string> _reachabilityQueue = new List<string>(32);
+        private readonly Dictionary<string, CampaignNode> _nodesByIdLookup = new Dictionary<string, CampaignNode>(32);
 
         // Travel interpolation state
         private bool _isTraveling;
@@ -200,9 +220,9 @@ namespace CrownlessWarband.Presentation.UI
         private static readonly Color BtnGreenColor = new Color(0.14f, 0.48f, 0.32f, 1f);
         private static readonly Color BtnGoldColor = new Color(0.58f, 0.40f, 0.08f, 1f);
 
-        private static readonly Color RoadLockedTint = new Color(0.94f, 0.94f, 0.94f, 1f);
-        private static readonly Color RoadTraveledTint = Color.white;
-        private static readonly Color RoadAvailableTint = new Color(1.0f, 0.98f, 0.84f, 1f);
+        private static readonly Color RoadLockedTint = new Color(0.92f, 0.84f, 0.66f, 1f);
+        private static readonly Color RoadTraveledTint = new Color(0.98f, 0.91f, 0.74f, 1f);
+        private static readonly Color RoadAvailableTint = new Color(1.00f, 0.94f, 0.74f, 1f);
 
         private void Awake()
         {
@@ -469,55 +489,42 @@ namespace CrownlessWarband.Presentation.UI
 
         private void BuildTopStatusHeader(RectTransform root)
         {
-            UnityEngine.UI.Image headerBg = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image headerBg = UguiThemeFactory.CreateThemedPanel(
                 "TopStatusHeader",
                 root,
-                new Color(0.06f, 0.08f, 0.12f, 0.94f),
-                false);
+                UguiThemeFactory.GetHeaderBarSprite(),
+                Color.white);
             RectTransform hdrRt = headerBg.rectTransform;
             hdrRt.anchorMin = new Vector2(0f, 1f);
             hdrRt.anchorMax = new Vector2(1f, 1f);
             hdrRt.pivot = new Vector2(0.5f, 1f);
-            hdrRt.offsetMin = new Vector2(0f, -72f);
-            hdrRt.offsetMax = Vector2.zero;
-
-            UnityEngine.UI.Image bottomBorder = UguiThemeFactory.CreatePanel(
-                "HeaderBottomLine",
-                hdrRt,
-                new Color(0.85f, 0.65f, 0.24f, 0.60f),
-                false);
-            bottomBorder.raycastTarget = false;
-            RectTransform lineRt = bottomBorder.rectTransform;
-            lineRt.anchorMin = new Vector2(0f, 0f);
-            lineRt.anchorMax = new Vector2(1f, 0f);
-            lineRt.pivot = new Vector2(0.5f, 0f);
-            lineRt.sizeDelta = new Vector2(0f, 2f);
-            lineRt.anchoredPosition = Vector2.zero;
+            hdrRt.offsetMin = new Vector2(8f, -86f);
+            hdrRt.offsetMax = new Vector2(-8f, -4f);
 
             _headerSummaryText = UguiThemeFactory.CreateTmpText(
                 "HeaderSummaryText",
                 hdrRt,
                 string.Empty,
-                22f,
+                25f,
                 UguiThemeFactory.AccentGold,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
             _headerSummaryText.enableAutoSizing = true;
-            _headerSummaryText.fontSizeMin = 15f;
-            _headerSummaryText.fontSizeMax = 22f;
+            _headerSummaryText.fontSizeMin = 18f;
+            _headerSummaryText.fontSizeMax = 25f;
             _headerSummaryText.overflowMode = TextOverflowModes.Truncate;
             RectTransform sumRt = _headerSummaryText.rectTransform;
             sumRt.anchorMin = new Vector2(0f, 0f);
             sumRt.anchorMax = new Vector2(1f, 1f);
-            sumRt.offsetMin = new Vector2(24f, 4f);
-            sumRt.offsetMax = new Vector2(-560f, -4f);
+            sumRt.offsetMin = new Vector2(76f, 6f);
+            sumRt.offsetMax = new Vector2(-690f, -6f);
 
             RectTransform btnsRt = UguiThemeFactory.CreateRect("HeaderButtonsRow", hdrRt);
             btnsRt.anchorMin = new Vector2(1f, 0.5f);
             btnsRt.anchorMax = new Vector2(1f, 0.5f);
             btnsRt.pivot = new Vector2(1f, 0.5f);
-            btnsRt.sizeDelta = new Vector2(540f, 46f);
-            btnsRt.anchoredPosition = new Vector2(-18f, 0f);
+            btnsRt.sizeDelta = new Vector2(640f, 52f);
+            btnsRt.anchoredPosition = new Vector2(-62f, 0f);
 
             UnityEngine.UI.HorizontalLayoutGroup layout = btnsRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             layout.spacing = 10f;
@@ -527,65 +534,51 @@ namespace CrownlessWarband.Presentation.UI
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            _policyButton = CreateHeaderButton("PolicyBtn", btnsRt, "AI Policy", 112f, BtnActiveColor, UguiThemeFactory.AllyCyan);
+            _policyButton = CreateHeaderButton("PolicyBtn", btnsRt, "AI Policy", 130f, new Color(0.24f, 0.66f, 0.78f, 1f), UguiThemeFactory.AllyCyan);
             _policyButton.onClick.AddListener(OnClickOpenPolicy);
 
-            _saveButton = CreateHeaderButton("SaveBtn", btnsRt, "Lưu Run", 104f, BtnGreenColor, UguiThemeFactory.HpGreen);
+            _saveButton = CreateHeaderButton("SaveBtn", btnsRt, "Lưu Run", 126f, new Color(0.24f, 0.62f, 0.42f, 1f), UguiThemeFactory.HpGreen);
             _saveButton.onClick.AddListener(OnClickSaveJson);
 
-            _unlockEndlessButton = CreateHeaderButton("UnlockEndlessBtn", btnsRt, "Mở Tầng Endless", 172f, BtnGoldColor, UguiThemeFactory.AccentGold);
+            _unlockEndlessButton = UguiThemeFactory.CreateThemedButton(
+                "UnlockEndlessBtn",
+                btnsRt,
+                "Mở Tầng Endless",
+                UguiThemeFactory.GetGoldButtonSprite(),
+                Color.white,
+                17f);
+            _unlockEndlessButton.GetComponent<RectTransform>().sizeDelta = new Vector2(196f, 50f);
             _unlockEndlessButton.onClick.AddListener(OnClickUnlockEndless);
             _unlockEndlessButton.gameObject.SetActive(false);
 
-            _settingsButton = CreateHeaderButton("SettingsBtn", btnsRt, "Cài Đặt", 104f, UguiThemeFactory.PanelBgSoft, new Color(0.55f, 0.65f, 0.82f, 0.85f));
+            _settingsButton = CreateHeaderButton("SettingsBtn", btnsRt, "Cài Đặt", 126f, new Color(0.32f, 0.42f, 0.56f, 1f), new Color(0.55f, 0.65f, 0.82f, 0.85f));
             _settingsButton.onClick.AddListener(OnClickOpenSettings);
         }
 
         private void BuildPlayerAvatar(RectTransform parent)
         {
             _avatarRoot = UguiThemeFactory.CreateRect("PlayerMapAvatar", parent);
-            _avatarRoot.sizeDelta = new Vector2(88f, 96f);
+            _avatarRoot.sizeDelta = new Vector2(150f, 162f);
 
             RectTransform shadowRt = UguiThemeFactory.CreateRect("DropShadow", _avatarRoot);
             shadowRt.anchorMin = new Vector2(0.5f, 0.5f);
             shadowRt.anchorMax = new Vector2(0.5f, 0.5f);
-            shadowRt.sizeDelta = new Vector2(64f, 26f);
-            shadowRt.anchoredPosition = new Vector2(0f, -16f);
+            shadowRt.sizeDelta = new Vector2(88f, 28f);
+            shadowRt.anchoredPosition = new Vector2(0f, -20f);
             UnityEngine.UI.Image shadowImg = shadowRt.gameObject.AddComponent<UnityEngine.UI.Image>();
             shadowImg.sprite = ProceduralUnitArtFactory.GetDropShadowSprite();
-            shadowImg.color = new Color(0f, 0f, 0f, 0.62f);
+            shadowImg.color = new Color(0f, 0f, 0f, 0.52f);
             shadowImg.raycastTarget = false;
-
-            // Tactical Warband Pawn Pedestal beneath leader sprite
-            RectTransform pedestalOuterRt = UguiThemeFactory.CreateRect("PawnPedestalRing", _avatarRoot);
-            pedestalOuterRt.anchorMin = new Vector2(0.5f, 0.5f);
-            pedestalOuterRt.anchorMax = new Vector2(0.5f, 0.5f);
-            pedestalOuterRt.sizeDelta = new Vector2(72f, 30f);
-            pedestalOuterRt.anchoredPosition = new Vector2(0f, -12f);
-            UnityEngine.UI.Image pedestalOuterImg = pedestalOuterRt.gameObject.AddComponent<UnityEngine.UI.Image>();
-            pedestalOuterImg.sprite = UguiThemeFactory.GetCircleSprite();
-            pedestalOuterImg.color = new Color(0.96f, 0.72f, 0.18f, 0.92f);
-            pedestalOuterImg.raycastTarget = false;
-
-            RectTransform pedestalInnerRt = UguiThemeFactory.CreateRect("PawnPedestalInner", _avatarRoot);
-            pedestalInnerRt.anchorMin = new Vector2(0.5f, 0.5f);
-            pedestalInnerRt.anchorMax = new Vector2(0.5f, 0.5f);
-            pedestalInnerRt.sizeDelta = new Vector2(58f, 22f);
-            pedestalInnerRt.anchoredPosition = new Vector2(0f, -12f);
-            UnityEngine.UI.Image pedestalInnerImg = pedestalInnerRt.gameObject.AddComponent<UnityEngine.UI.Image>();
-            pedestalInnerImg.sprite = UguiThemeFactory.GetCircleSprite();
-            pedestalInnerImg.color = new Color(0.13f, 0.83f, 0.93f, 0.85f);
-            pedestalInnerImg.raycastTarget = false;
 
             _avatarBodyRt = UguiThemeFactory.CreateRect("AvatarSprite", _avatarRoot);
             _avatarBodyRt.anchorMin = new Vector2(0.5f, 0.5f);
             _avatarBodyRt.anchorMax = new Vector2(0.5f, 0.5f);
-            _avatarBodyRt.sizeDelta = new Vector2(82f, 82f);
-            _avatarBodyRt.anchoredPosition = new Vector2(0f, 18f);
+            _avatarBodyRt.sizeDelta = new Vector2(148f, 148f);
+            _avatarBodyRt.anchoredPosition = new Vector2(0f, 34f);
             _avatarImage = _avatarBodyRt.gameObject.AddComponent<UnityEngine.UI.Image>();
-            _avatarImage.sprite = ProceduralUnitArtFactory.GetUnitSprite(UnitRole.Guardian, TeamSide.Player, false);
             _avatarImage.preserveAspect = true;
             _avatarImage.raycastTarget = false;
+            EnsureKalvinAvatarSprite();
 
             // Floating Toast near avatar after resolving non-combat nodes
             UnityEngine.UI.Image toastBg = UguiThemeFactory.CreatePanel(
@@ -618,43 +611,41 @@ namespace CrownlessWarband.Presentation.UI
         private void BuildBottomMiniRosterStrip(RectTransform root)
         {
             // Compact dock strictly anchored at bottom-left; no right-side status box
-            UnityEngine.UI.Image bottomBackdrop = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image bottomBackdrop = UguiThemeFactory.CreateThemedPanel(
                 "BottomBarBackdrop",
                 root,
-                new Color(0.05f, 0.07f, 0.11f, 0.90f),
-                true);
+                UguiThemeFactory.GetFooterBarSprite(),
+                Color.white);
             bottomBackdrop.raycastTarget = false;
             RectTransform bdRt = bottomBackdrop.rectTransform;
             bdRt.anchorMin = new Vector2(0f, 0f);
             bdRt.anchorMax = new Vector2(0f, 0f);
             bdRt.pivot = new Vector2(0f, 0f);
-            bdRt.anchoredPosition = new Vector2(14f, 8f);
-            bdRt.sizeDelta = new Vector2(1142f, 72f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", bdRt, new Color(0.85f, 0.65f, 0.24f, 0.45f));
+            bdRt.anchoredPosition = new Vector2(14f, 10f);
+            bdRt.sizeDelta = new Vector2(1372f, 106f);
 
             RectTransform stripRt = UguiThemeFactory.CreateRect("BottomLeftMiniRosterStrip", bdRt);
             stripRt.anchorMin = new Vector2(0f, 0.5f);
             stripRt.anchorMax = new Vector2(0f, 0.5f);
             stripRt.pivot = new Vector2(0f, 0.5f);
-            stripRt.sizeDelta = new Vector2(1120f, 58f);
-            stripRt.anchoredPosition = new Vector2(12f, 0f);
+            stripRt.sizeDelta = new Vector2(1340f, 86f);
+            stripRt.anchoredPosition = new Vector2(16f, 0f);
 
             for (int i = 0; i < MaxMiniRosterPills; i++)
             {
                 MiniRosterPill pill = new MiniRosterPill();
-                UnityEngine.UI.Image bg = UguiThemeFactory.CreatePanel(
+                UnityEngine.UI.Image bg = UguiThemeFactory.CreateThemedPanel(
                     $"MiniPill_{i}",
                     stripRt,
-                    new Color(0.08f, 0.11f, 0.17f, 0.96f),
-                    true);
+                    UguiThemeFactory.GetCharacterCardSprite(),
+                    Color.white);
                 bg.raycastTarget = false;
                 RectTransform pRt = bg.rectTransform;
                 pRt.anchorMin = new Vector2(0f, 0.5f);
                 pRt.anchorMax = new Vector2(0f, 0.5f);
                 pRt.pivot = new Vector2(0f, 0.5f);
-                pRt.sizeDelta = new Vector2(214f, 56f);
-                pRt.anchoredPosition = new Vector2(i * 224f, 0f);
-                UguiThemeFactory.CreateOutlineFrame("Outline", pRt, new Color(0.13f, 0.83f, 0.93f, 0.55f));
+                pRt.sizeDelta = new Vector2(258f, 82f);
+                pRt.anchoredPosition = new Vector2(i * 268f, 0f);
 
                 UnityEngine.UI.Image roleBadge = UguiThemeFactory.CreatePanel(
                     "RoleBadge",
@@ -666,8 +657,29 @@ namespace CrownlessWarband.Presentation.UI
                 rbRt.anchorMin = new Vector2(0f, 0f);
                 rbRt.anchorMax = new Vector2(0f, 1f);
                 rbRt.pivot = new Vector2(0f, 0.5f);
-                rbRt.offsetMin = new Vector2(3f, 4f);
-                rbRt.offsetMax = new Vector2(11f, -4f);
+                rbRt.offsetMin = new Vector2(8f, 10f);
+                rbRt.offsetMax = new Vector2(14f, -10f);
+
+                UnityEngine.UI.Image portFrame = UguiThemeFactory.CreatePanel(
+                    "PortraitFrame",
+                    pRt,
+                    UguiThemeFactory.PanelBgSoft,
+                    true);
+                portFrame.raycastTarget = false;
+                RectTransform pfRt = portFrame.rectTransform;
+                pfRt.anchorMin = new Vector2(0f, 0.5f);
+                pfRt.anchorMax = new Vector2(0f, 0.5f);
+                pfRt.pivot = new Vector2(0f, 0.5f);
+                pfRt.sizeDelta = new Vector2(58f, 58f);
+                pfRt.anchoredPosition = new Vector2(19f, 0f);
+                pill.PortraitOutline = UguiThemeFactory.CreateOutlineFrame("Outline", pfRt, UguiThemeFactory.AllyCyan);
+
+                UnityEngine.UI.Image portImg = UguiThemeFactory.CreatePanel("PortraitIcon", pfRt, Color.white, false);
+                portImg.raycastTarget = false;
+                portImg.preserveAspect = true;
+                StretchFull(portImg.rectTransform, 2f, 2f);
+                pill.PortraitIcon = portImg;
+                pill.PortraitIcon.gameObject.SetActive(false);
 
                 pill.Root = bg.gameObject;
                 pill.RoleBadge = roleBadge;
@@ -675,19 +687,19 @@ namespace CrownlessWarband.Presentation.UI
                     "Name",
                     pRt,
                     string.Empty,
-                    15f,
+                    18f,
                     UguiThemeFactory.TextPrimary,
                     TextAnchor.MiddleLeft,
                     FontStyle.Bold);
                 pill.NameText.enableAutoSizing = true;
-                pill.NameText.fontSizeMin = 11f;
-                pill.NameText.fontSizeMax = 15f;
+                pill.NameText.fontSizeMin = 13f;
+                pill.NameText.fontSizeMax = 18f;
                 pill.NameText.overflowMode = TextOverflowModes.Truncate;
                 RectTransform nameRt = pill.NameText.rectTransform;
                 nameRt.anchorMin = new Vector2(0f, 0.48f);
                 nameRt.anchorMax = new Vector2(1f, 1f);
-                nameRt.offsetMin = new Vector2(16f, 0f);
-                nameRt.offsetMax = new Vector2(-8f, -2f);
+                nameRt.offsetMin = new Vector2(84f, 0f);
+                nameRt.offsetMax = new Vector2(-12f, -6f);
 
                 UnityEngine.UI.Image hpTrack = UguiThemeFactory.CreatePanel("HpTrack", pRt, new Color(0.04f, 0.06f, 0.10f, 1f), false);
                 hpTrack.raycastTarget = false;
@@ -695,8 +707,8 @@ namespace CrownlessWarband.Presentation.UI
                 trackRt.anchorMin = new Vector2(0f, 0f);
                 trackRt.anchorMax = new Vector2(1f, 0f);
                 trackRt.pivot = new Vector2(0.5f, 0f);
-                trackRt.offsetMin = new Vector2(16f, 6f);
-                trackRt.offsetMax = new Vector2(-10f, 24f);
+                trackRt.offsetMin = new Vector2(84f, 12f);
+                trackRt.offsetMax = new Vector2(-14f, 34f);
 
                 UnityEngine.UI.Image hpFill = UguiThemeFactory.CreatePanel("HpFill", trackRt, UguiThemeFactory.HpGreen, false);
                 hpFill.raycastTarget = false;
@@ -707,7 +719,7 @@ namespace CrownlessWarband.Presentation.UI
                     "HpValueText",
                     trackRt,
                     string.Empty,
-                    12f,
+                    14f,
                     Color.white,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
@@ -720,63 +732,66 @@ namespace CrownlessWarband.Presentation.UI
 
         private void BuildTooltipCard(RectTransform root)
         {
-            UnityEngine.UI.Image panel = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image panel = UguiThemeFactory.CreateThemedPanel(
                 "FloatingTooltipCard",
                 root,
-                new Color(0.06f, 0.08f, 0.13f, 0.97f),
-                true);
+                UguiThemeFactory.GetModalFrameSprite(),
+                Color.white);
             panel.raycastTarget = false;
             _tooltipRoot = panel.gameObject;
             _tooltipRt = panel.rectTransform;
             _tooltipRt.anchorMin = new Vector2(0.5f, 0.5f);
             _tooltipRt.anchorMax = new Vector2(0.5f, 0.5f);
             _tooltipRt.pivot = new Vector2(0.5f, 0f);
-            _tooltipRt.sizeDelta = new Vector2(390f, 152f);
+            _tooltipRt.sizeDelta = new Vector2(450f, 186f);
 
-            _tooltipOutline = UguiThemeFactory.CreateOutlineFrame("Outline", _tooltipRt, UguiThemeFactory.AllyCyan);
+            _tooltipOutline = UguiThemeFactory.CreateOutlineFrame("Outline", _tooltipRt, new Color(1f, 1f, 1f, 0f));
+            RectTransform outRt = _tooltipOutline.rectTransform;
+            outRt.offsetMin = new Vector2(8f, 8f);
+            outRt.offsetMax = new Vector2(-8f, -8f);
 
             _tooltipTitleText = UguiThemeFactory.CreateTmpText(
                 "Title",
                 _tooltipRt,
                 string.Empty,
-                17f,
+                20f,
                 UguiThemeFactory.AccentGold,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
             _tooltipTitleText.enableAutoSizing = true;
-            _tooltipTitleText.fontSizeMin = 13f;
-            _tooltipTitleText.fontSizeMax = 17f;
+            _tooltipTitleText.fontSizeMin = 15f;
+            _tooltipTitleText.fontSizeMax = 20f;
             _tooltipTitleText.overflowMode = TextOverflowModes.Truncate;
             RectTransform titleRt = _tooltipTitleText.rectTransform;
             titleRt.anchorMin = new Vector2(0f, 1f);
             titleRt.anchorMax = new Vector2(1f, 1f);
             titleRt.pivot = new Vector2(0.5f, 1f);
-            titleRt.offsetMin = new Vector2(14f, -38f);
-            titleRt.offsetMax = new Vector2(-14f, -8f);
+            titleRt.offsetMin = new Vector2(24f, -48f);
+            titleRt.offsetMax = new Vector2(-24f, -16f);
 
             _tooltipMetaText = UguiThemeFactory.CreateTmpText(
                 "Meta",
                 _tooltipRt,
                 string.Empty,
-                13.5f,
+                16f,
                 UguiThemeFactory.TextPrimary,
                 TextAnchor.UpperLeft,
                 FontStyle.Normal);
             _tooltipMetaText.enableAutoSizing = true;
-            _tooltipMetaText.fontSizeMin = 11f;
-            _tooltipMetaText.fontSizeMax = 14f;
+            _tooltipMetaText.fontSizeMin = 13f;
+            _tooltipMetaText.fontSizeMax = 16f;
             _tooltipMetaText.overflowMode = TextOverflowModes.Truncate;
             RectTransform metaRt = _tooltipMetaText.rectTransform;
             metaRt.anchorMin = new Vector2(0f, 0f);
             metaRt.anchorMax = new Vector2(1f, 1f);
-            metaRt.offsetMin = new Vector2(14f, 36f);
-            metaRt.offsetMax = new Vector2(-14f, -40f);
+            metaRt.offsetMin = new Vector2(24f, 44f);
+            metaRt.offsetMax = new Vector2(-24f, -52f);
 
             _tooltipStatusText = UguiThemeFactory.CreateTmpText(
                 "Status",
                 _tooltipRt,
                 string.Empty,
-                13.5f,
+                15f,
                 UguiThemeFactory.AllyCyan,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
@@ -784,8 +799,8 @@ namespace CrownlessWarband.Presentation.UI
             statusRt.anchorMin = new Vector2(0f, 0f);
             statusRt.anchorMax = new Vector2(1f, 0f);
             statusRt.pivot = new Vector2(0.5f, 0f);
-            statusRt.offsetMin = new Vector2(14f, 8f);
-            statusRt.offsetMax = new Vector2(-14f, 32f);
+            statusRt.offsetMin = new Vector2(24f, 16f);
+            statusRt.offsetMax = new Vector2(-24f, 42f);
 
             _tooltipRoot.SetActive(false);
         }
@@ -929,6 +944,8 @@ namespace CrownlessWarband.Presentation.UI
             PaintTilemaps(sectorBiome);
 
             // 5. Spawn UI node markers positioned cleanly over their respective tile centers
+            ComputeReachableNodeIds(run, currentNode);
+
             for (int i = 0; i < _sectorNodesBuffer.Count; i++)
             {
                 CampaignNode node = _sectorNodesBuffer[i];
@@ -942,6 +959,7 @@ namespace CrownlessWarband.Presentation.UI
                 bool isStartSelectable = node.FloorIndex == 0 && !node.IsCompleted;
                 bool canSelect = (isCurrent && !node.IsCompleted) || isNextAvailable || isStartSelectable;
                 bool isAvailableHighlight = isNextAvailable || isStartSelectable || (isCurrent && !node.IsCompleted);
+                bool isUnreachableOrCompleted = node.IsCompleted || !_reachableNodeIds.Contains(node.NodeId);
 
                 GameObject markerObj = new GameObject($"MapMarker_{node.NodeId}", typeof(RectTransform));
                 RectTransform markerRt = markerObj.GetComponent<RectTransform>();
@@ -952,7 +970,7 @@ namespace CrownlessWarband.Presentation.UI
                 markerRt.anchoredPosition = CellToCanvasPosition(markerCell);
 
                 MapNodeMarkerView marker = markerObj.AddComponent<MapNodeMarkerView>();
-                marker.Bind(node, isCurrent, isAvailableHighlight, canSelect);
+                marker.Bind(node, isCurrent, isAvailableHighlight, canSelect, isUnreachableOrCompleted);
                 marker.SetTravelingLock(_isTraveling);
                 marker.OnNodeClicked += HandleMarkerClicked;
                 marker.OnNodeHoverChanged += HandleMarkerHoverChanged;
@@ -964,9 +982,8 @@ namespace CrownlessWarband.Presentation.UI
                 _markerBindings.Add(binding);
             }
 
-            // 6. Sync Player Avatar resting cell & sprite
-            UnitRole leaderRole = ResolveLeaderRole(run);
-            _avatarImage.sprite = ProceduralUnitArtFactory.GetUnitSprite(leaderRole, TeamSide.Player, false);
+            // 6. Sync Player Avatar resting cell & sprite (Kalvin)
+            EnsureKalvinAvatarSprite();
 
             if (!_isTraveling)
             {
@@ -1008,19 +1025,49 @@ namespace CrownlessWarband.Presentation.UI
             }
 
             int activeEndlessFloor = -1;
-            for (int i = 0; i < run.Nodes.Count; i++)
+            CampaignNode currentNode = run.GetCurrentNode();
+
+            if (currentNode != null && currentNode.IsCompleted)
             {
-                CampaignNode n = run.Nodes[i];
-                if (n == null || n.FloorIndex < 5 || n.IsCompleted) continue;
-                if (activeEndlessFloor < 0 || n.FloorIndex < activeEndlessFloor)
+                if (currentNode.NextNodeIds != null)
                 {
-                    activeEndlessFloor = n.FloorIndex;
+                    for (int i = 0; i < currentNode.NextNodeIds.Count; i++)
+                    {
+                        CampaignNode nextNode = run.GetNode(currentNode.NextNodeIds[i]);
+                        if (nextNode != null &&
+                            nextNode.FloorIndex >= 5 &&
+                            (activeEndlessFloor < 0 || nextNode.FloorIndex < activeEndlessFloor))
+                        {
+                            activeEndlessFloor = nextNode.FloorIndex;
+                        }
+                    }
                 }
+
+                if (activeEndlessFloor < 0 && currentNode.FloorIndex >= 5)
+                {
+                    activeEndlessFloor = currentNode.FloorIndex;
+                }
+            }
+            else if (currentNode != null && !currentNode.IsCompleted && currentNode.FloorIndex >= 5)
+            {
+                activeEndlessFloor = currentNode.FloorIndex;
             }
 
             if (activeEndlessFloor < 0)
             {
-                activeEndlessFloor = maxFloor;
+                int highestCompletedFloor = 4;
+                if (run.Nodes != null)
+                {
+                    for (int i = 0; i < run.Nodes.Count; i++)
+                    {
+                        CampaignNode n = run.Nodes[i];
+                        if (n != null && n.IsCompleted && n.FloorIndex > highestCompletedFloor)
+                        {
+                            highestCompletedFloor = n.FloorIndex;
+                        }
+                    }
+                }
+                activeEndlessFloor = Mathf.Clamp(highestCompletedFloor + 1, 5, maxFloor);
             }
 
             sectorIndex = 1 + ((activeEndlessFloor - 5) / 3);
@@ -2243,7 +2290,7 @@ namespace CrownlessWarband.Presentation.UI
                         {
                             _groundTilemap.SetTile(pos, _tileWater);
                             _groundTilemap.SetTileFlags(pos, TileFlags.None);
-                            _groundTilemap.SetColor(pos, biomeGroundTint);
+                            _groundTilemap.SetColor(pos, Color.white);
 
                             bool horizontal = !IsTerrainAt(gx, gy + 1, TerrainCellKind.Road) &&
                                               !IsTerrainAt(gx, gy - 1, TerrainCellKind.Road);
@@ -2285,7 +2332,7 @@ namespace CrownlessWarband.Presentation.UI
                     {
                         _groundTilemap.SetTile(pos, _tileWater);
                         _groundTilemap.SetTileFlags(pos, TileFlags.None);
-                        _groundTilemap.SetColor(pos, biomeGroundTint);
+                        _groundTilemap.SetColor(pos, Color.white);
 
                         if (_fringeTilemap != null)
                         {
@@ -2800,9 +2847,9 @@ namespace CrownlessWarband.Presentation.UI
         {
             switch (biome)
             {
-                case BiomeType.IndustrialZone: return new Color(1.0f, 0.92f, 0.80f, 1f);
-                case BiomeType.LabComplex:     return new Color(0.86f, 0.98f, 1.0f, 1f);
-                default:                       return Color.white;
+                case BiomeType.IndustrialZone: return new Color(0.96f, 0.85f, 0.62f, 1f);
+                case BiomeType.LabComplex:     return new Color(0.94f, 0.89f, 0.70f, 1f);
+                default:                       return new Color(0.98f, 0.90f, 0.68f, 1f);
             }
         }
 
@@ -2928,7 +2975,7 @@ namespace CrownlessWarband.Presentation.UI
             _travelTargetCell = targetCell;
             _activeTravelDuration = sameCell
                 ? ShortHopDuration
-                : Mathf.Clamp((_activeTravelCells.Count - 1) * NormalTravelStepDuration, 0.35f, 0.85f);
+                : Mathf.Clamp((_activeTravelCells.Count - 1) * NormalTravelStepDuration, 0.95f, 1.90f);
             _pendingTravelNode = targetNode;
 
             SetAllMarkersTravelingLock(true);
@@ -2937,6 +2984,33 @@ namespace CrownlessWarband.Presentation.UI
         private void UpdateAvatarMotion()
         {
             if (_avatarRoot == null) return;
+
+            Sprite[] activeFrames = (_isTraveling && _avatarWalkFrames != null && _avatarWalkFrames.Length > 0)
+                ? _avatarWalkFrames
+                : _avatarIdleFrames;
+            float frameDuration = _isTraveling ? _avatarWalkDuration : _avatarAnimDuration;
+
+            if (_wasAvatarTraveling != _isTraveling)
+            {
+                _wasAvatarTraveling = _isTraveling;
+                _avatarAnimFrame = 0;
+                _avatarAnimTimer = 0f;
+                if (activeFrames != null && activeFrames.Length > 0 && _avatarImage != null)
+                {
+                    _avatarImage.sprite = activeFrames[0];
+                }
+            }
+
+            if (activeFrames != null && activeFrames.Length > 1 && _avatarImage != null)
+            {
+                _avatarAnimTimer += Time.unscaledDeltaTime;
+                if (_avatarAnimTimer >= frameDuration)
+                {
+                    _avatarAnimTimer -= frameDuration;
+                    _avatarAnimFrame = (_avatarAnimFrame + 1) % activeFrames.Length;
+                    _avatarImage.sprite = activeFrames[_avatarAnimFrame];
+                }
+            }
 
             if (_isTraveling)
             {
@@ -2954,20 +3028,24 @@ namespace CrownlessWarband.Presentation.UI
 
                     Vector2 posA = CellToCanvasPosition(_activeTravelCells[stepIdx]);
                     Vector2 posB = CellToCanvasPosition(_activeTravelCells[stepIdx + 1]);
+                    if (posB.x < posA.x - 1f) _avatarFacingLeft = true;
+                    else if (posB.x > posA.x + 1f) _avatarFacingLeft = false;
+
                     Vector2 basePos = Vector2.Lerp(posA, posB, localStepT);
-                    float stepHop = Mathf.Sin(localStepT * Mathf.PI) * 11f;
-                    float tiltDeg = Mathf.Sin(exactStep * Mathf.PI) * 6f;
+                    float stepHop = Mathf.Sin(localStepT * Mathf.PI) * 4.5f;
+                    float tiltDeg = Mathf.Sin(exactStep * Mathf.PI) * 2.5f;
 
                     _avatarRoot.anchoredPosition = new Vector2(basePos.x, basePos.y + stepHop);
                     if (_avatarBodyRt != null)
                     {
                         _avatarBodyRt.localRotation = Quaternion.Euler(0f, 0f, tiltDeg);
+                        _avatarBodyRt.localScale = new Vector3(_avatarFacingLeft ? -1f : 1f, 1f, 1f);
                     }
                 }
                 else
                 {
                     Vector2 stayPos = CellToCanvasPosition(_travelTargetCell);
-                    float hop = Mathf.Sin(progress * Mathf.PI) * 10f;
+                    float hop = Mathf.Sin(progress * Mathf.PI) * 4.5f;
                     _avatarRoot.anchoredPosition = new Vector2(stayPos.x, stayPos.y + hop);
                 }
 
@@ -2984,6 +3062,7 @@ namespace CrownlessWarband.Presentation.UI
                 if (_avatarBodyRt != null)
                 {
                     _avatarBodyRt.localRotation = Quaternion.identity;
+                    _avatarBodyRt.localScale = Vector3.one;
                 }
             }
         }
@@ -2994,9 +3073,11 @@ namespace CrownlessWarband.Presentation.UI
             _avatarCurrentCell = _travelTargetCell;
             _avatarBasePos = CellToCanvasPosition(_avatarCurrentCell);
             _avatarRoot.anchoredPosition = _avatarBasePos;
+            _avatarFacingLeft = false;
             if (_avatarBodyRt != null)
             {
                 _avatarBodyRt.localRotation = Quaternion.identity;
+                _avatarBodyRt.localScale = Vector3.one;
             }
 
             _isTraveling = false;
@@ -3024,10 +3105,12 @@ namespace CrownlessWarband.Presentation.UI
             _isTraveling = false;
             _pendingTravelNode = null;
             _activeTravelCells.Clear();
+            _avatarFacingLeft = false;
             SetAllMarkersTravelingLock(false);
             if (_avatarBodyRt != null)
             {
                 _avatarBodyRt.localRotation = Quaternion.identity;
+                _avatarBodyRt.localScale = Vector3.one;
             }
         }
 
@@ -3161,9 +3244,27 @@ namespace CrownlessWarband.Presentation.UI
 
                 UnitState u = run.PlayerRoster[i];
                 pill.NameText.text = u.Name;
+                Color accent = GetRoleAccentColor(u.Role);
                 if (pill.RoleBadge != null)
                 {
-                    pill.RoleBadge.color = GetRoleAccentColor(u.Role);
+                    pill.RoleBadge.color = accent;
+                }
+                if (pill.PortraitOutline != null)
+                {
+                    pill.PortraitOutline.color = u.IsAlive ? accent : UguiThemeFactory.EnemyCrimson;
+                }
+                if (pill.PortraitIcon != null)
+                {
+                    if (UnitSpriteAnimationSet.TryGetPortrait(u, out Sprite portrait))
+                    {
+                        pill.PortraitIcon.sprite = portrait;
+                        pill.PortraitIcon.color = u.IsAlive ? Color.white : new Color(0.45f, 0.45f, 0.48f, 0.78f);
+                        pill.PortraitIcon.gameObject.SetActive(true);
+                    }
+                    else
+                    {
+                        pill.PortraitIcon.gameObject.SetActive(false);
+                    }
                 }
                 if (pill.HpValueText != null)
                 {
@@ -3191,6 +3292,116 @@ namespace CrownlessWarband.Presentation.UI
             _nodeGridCells.Clear();
             _roadPathsByEdgeKey.Clear();
             _sectorNodesBuffer.Clear();
+        }
+
+        private static Sprite[] GetOrLoadKalvinWalkFrames()
+        {
+            if (_cachedKalvinWalkFrames != null && _cachedKalvinWalkFrames.Length > 0)
+            {
+                return _cachedKalvinWalkFrames;
+            }
+
+            Texture2D tex = Resources.Load<Texture2D>("Units/Player/Mage/Kalvin_Walk");
+            if (tex == null || tex.width < 4 || tex.height <= 0)
+            {
+                return null;
+            }
+
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+
+            const int frameCount = 4;
+            int frameW = tex.width / frameCount;
+            Sprite[] frames = new Sprite[frameCount];
+            for (int i = 0; i < frameCount; i++)
+            {
+                frames[i] = Sprite.Create(
+                    tex,
+                    new Rect(i * frameW, 0f, frameW, tex.height),
+                    new Vector2(0.5f, 0.1f),
+                    100f);
+                frames[i].name = $"Kalvin_Walk_{i}";
+            }
+
+            _cachedKalvinWalkFrames = frames;
+            return _cachedKalvinWalkFrames;
+        }
+
+        private void EnsureKalvinAvatarSprite()
+        {
+            if (_avatarImage == null) return;
+
+            if (UnitSpriteAnimationSet.TryGet(TeamSide.Player, UnitRole.Mage, false, out UnitSpriteAnimationSet kalvinAnim) &&
+                kalvinAnim != null &&
+                kalvinAnim.IdleFrames != null &&
+                kalvinAnim.IdleFrames.Length > 0)
+            {
+                _avatarIdleFrames = kalvinAnim.IdleFrames;
+                _avatarAnimDuration = kalvinAnim.GetFrameDuration(UnitAnimState.Idle);
+                _avatarWalkFrames = GetOrLoadKalvinWalkFrames() ?? _avatarIdleFrames;
+                if (_avatarAnimFrame >= _avatarIdleFrames.Length) _avatarAnimFrame = 0;
+                _avatarImage.sprite = (_isTraveling ? _avatarWalkFrames : _avatarIdleFrames)[_avatarAnimFrame];
+                return;
+            }
+
+            _avatarIdleFrames = null;
+            _avatarWalkFrames = GetOrLoadKalvinWalkFrames();
+            _avatarImage.sprite = ProceduralUnitArtFactory.GetUnitSprite(UnitRole.Mage, TeamSide.Player, false);
+        }
+
+        private void ComputeReachableNodeIds(RunState run, CampaignNode currentNode)
+        {
+            _reachableNodeIds.Clear();
+            _reachabilityQueue.Clear();
+            _nodesByIdLookup.Clear();
+
+            if (run == null || run.Nodes == null) return;
+
+            for (int i = 0; i < run.Nodes.Count; i++)
+            {
+                CampaignNode n = run.Nodes[i];
+                if (n != null && !string.IsNullOrEmpty(n.NodeId))
+                {
+                    _nodesByIdLookup[n.NodeId] = n;
+                }
+            }
+
+            if (currentNode != null && !string.IsNullOrEmpty(currentNode.NodeId))
+            {
+                if (_reachableNodeIds.Add(currentNode.NodeId))
+                {
+                    _reachabilityQueue.Add(currentNode.NodeId);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < run.Nodes.Count; i++)
+                {
+                    CampaignNode n = run.Nodes[i];
+                    if (n != null && n.FloorIndex == 0 && !string.IsNullOrEmpty(n.NodeId))
+                    {
+                        if (_reachableNodeIds.Add(n.NodeId))
+                        {
+                            _reachabilityQueue.Add(n.NodeId);
+                        }
+                    }
+                }
+            }
+
+            for (int idx = 0; idx < _reachabilityQueue.Count; idx++)
+            {
+                string id = _reachabilityQueue[idx];
+                if (!_nodesByIdLookup.TryGetValue(id, out CampaignNode node) || node.NextNodeIds == null) continue;
+
+                for (int j = 0; j < node.NextNodeIds.Count; j++)
+                {
+                    string nextId = node.NextNodeIds[j];
+                    if (!string.IsNullOrEmpty(nextId) && _reachableNodeIds.Add(nextId))
+                    {
+                        _reachabilityQueue.Add(nextId);
+                    }
+                }
+            }
         }
 
         private static UnitRole ResolveLeaderRole(RunState run)
@@ -3281,9 +3492,8 @@ namespace CrownlessWarband.Presentation.UI
             Color bgColor,
             Color borderColor)
         {
-            UnityEngine.UI.Button btn = UguiThemeFactory.CreateTmpButton(name, parent, label, bgColor, 15f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", btn.transform, borderColor);
-            btn.GetComponent<RectTransform>().sizeDelta = new Vector2(width, 42f);
+            UnityEngine.UI.Button btn = UguiThemeFactory.CreateTmpButton(name, parent, label, bgColor, 17f);
+            btn.GetComponent<RectTransform>().sizeDelta = new Vector2(width, 50f);
             return btn;
         }
 

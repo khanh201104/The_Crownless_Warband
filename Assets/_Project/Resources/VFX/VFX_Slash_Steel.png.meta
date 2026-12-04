@@ -1,0 +1,1846 @@
+fileFormatVersion: 2
+guid: eed504167dfad714593bd9ec2a01d409
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6462134057556774516
+    second: VFX_Slash_Steel_0
+  - first:
+      213: -267157367819276817
+    second: VFX_Slash_Steel_1
+  - first:
+      213: -732966251987290867
+    second: VFX_Slash_Steel_2
+  - first:
+      213: -4441062902547588892
+    second: VFX_Slash_Steel_3
+  - first:
+      213: -882877393204919791
+    second: VFX_Slash_Steel_4
+  - first:
+      213: -3036101351682685836
+    second: VFX_Slash_Steel_5
+  - first:
+      213: -9013262172581937792
+    second: VFX_Slash_Steel_6
+  - first:
+      213: 2853236078737681344
+    second: VFX_Slash_Steel_7
+  - first:
+      213: 325614788718021319
+    second: VFX_Slash_Steel_8
+  - first:
+      213: -349654810961483404
+    second: VFX_Slash_Steel_9
+  - first:
+      213: -6419718906125602851
+    second: VFX_Slash_Steel_10
+  - first:
+      213: 3024140385771915658
+    second: VFX_Slash_Steel_11
+  - first:
+      213: -4515315664784708658
+    second: VFX_Slash_Steel_12
+  - first:
+      213: 5157794093800105715
+    second: VFX_Slash_Steel_13
+  - first:
+      213: 3850996169254964708
+    second: VFX_Slash_Steel_14
+  - first:
+      213: -6863327403807670676
+    second: VFX_Slash_Steel_15
+  - first:
+      213: 2366803874073611449
+    second: VFX_Slash_Steel_16
+  - first:
+      213: 3544617968854019130
+    second: VFX_Slash_Steel_17
+  - first:
+      213: 3805932487434714737
+    second: VFX_Slash_Steel_18
+  - first:
+      213: 8626424688980156626
+    second: VFX_Slash_Steel_19
+  - first:
+      213: -7687559320868233091
+    second: VFX_Slash_Steel_20
+  - first:
+      213: 5870152260821910985
+    second: VFX_Slash_Steel_21
+  - first:
+      213: 858896370503432954
+    second: VFX_Slash_Steel_22
+  - first:
+      213: 3383306258744106204
+    second: VFX_Slash_Steel_23
+  - first:
+      213: 1550683049820129301
+    second: VFX_Slash_Steel_24
+  - first:
+      213: 188836439539151194
+    second: VFX_Slash_Steel_25
+  - first:
+      213: 6293248859936448948
+    second: VFX_Slash_Steel_26
+  - first:
+      213: -5984630405936429699
+    second: VFX_Slash_Steel_27
+  - first:
+      213: 5199724532657620641
+    second: VFX_Slash_Steel_28
+  - first:
+      213: 2284073841638561983
+    second: VFX_Slash_Steel_29
+  - first:
+      213: -3974440790193862522
+    second: VFX_Slash_Steel_30
+  - first:
+      213: -8491541602422352741
+    second: VFX_Slash_Steel_31
+  - first:
+      213: -2837038594150765845
+    second: VFX_Slash_Steel_32
+  - first:
+      213: -6952986685491738879
+    second: VFX_Slash_Steel_33
+  - first:
+      213: 8881604069400051866
+    second: VFX_Slash_Steel_34
+  - first:
+      213: -1583200563477929186
+    second: VFX_Slash_Steel_35
+  - first:
+      213: 2024739380764896088
+    second: VFX_Slash_Steel_36
+  - first:
+      213: -7939208335477158945
+    second: VFX_Slash_Steel_37
+  - first:
+      213: 4385310953374124421
+    second: VFX_Slash_Steel_38
+  - first:
+      213: 3185661213226618772
+    second: VFX_Slash_Steel_39
+  - first:
+      213: 2239498900107942711
+    second: VFX_Slash_Steel_40
+  - first:
+      213: 8576134723210954820
+    second: VFX_Slash_Steel_41
+  - first:
+      213: -7253097293958898792
+    second: VFX_Slash_Steel_42
+  - first:
+      213: 6601127802967743360
+    second: VFX_Slash_Steel_43
+  - first:
+      213: 2424858548062997509
+    second: VFX_Slash_Steel_44
+  - first:
+      213: 905301151018292177
+    second: VFX_Slash_Steel_45
+  - first:
+      213: 6419374132296499912
+    second: VFX_Slash_Steel_46
+  - first:
+      213: -2237823102216412106
+    second: VFX_Slash_Steel_47
+  - first:
+      213: -3397933613228275047
+    second: VFX_Slash_Steel_48
+  - first:
+      213: 5697201078958022522
+    second: VFX_Slash_Steel_49
+  - first:
+      213: 8667485561577013673
+    second: VFX_Slash_Steel_50
+  - first:
+      213: -7551229810106311554
+    second: VFX_Slash_Steel_51
+  - first:
+      213: -6065116054074356033
+    second: VFX_Slash_Steel_52
+  - first:
+      213: 5189945736626498654
+    second: VFX_Slash_Steel_53
+  - first:
+      213: -8654238813870658452
+    second: VFX_Slash_Steel_54
+  - first:
+      213: 1196150760322949888
+    second: VFX_Slash_Steel_55
+  - first:
+      213: -6863880765044285425
+    second: VFX_Slash_Steel_56
+  - first:
+      213: 6694955322893417936
+    second: VFX_Slash_Steel_57
+  - first:
+      213: -4950409160434412443
+    second: VFX_Slash_Steel_58
+  - first:
+      213: 5279404538798875585
+    second: VFX_Slash_Steel_59
+  - first:
+      213: 7309156093900284451
+    second: VFX_Slash_Steel_60
+  - first:
+      213: -1967967326096918537
+    second: VFX_Slash_Steel_61
+  - first:
+      213: -5010121059030345571
+    second: VFX_Slash_Steel_62
+  - first:
+      213: 9079947787136644529
+    second: VFX_Slash_Steel_63
+  - first:
+      213: 7547487696734989331
+    second: VFX_Slash_Steel_64
+  - first:
+      213: -3658158541600317348
+    second: VFX_Slash_Steel_65
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_0
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 89
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c81ff500053e156a0800000000000000
+      internalID: -6462134057556774516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_1
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 93
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fede0081acdda4cf0800000000000000
+      internalID: -267157367819276817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 91
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d05b2f5c31bf3d5f0800000000000000
+      internalID: -732966251987290867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_3
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 90
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e85c74e1dc2e52c0800000000000000
+      internalID: -4441062902547588892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_4
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 96
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1124cc540b36fb3f0800000000000000
+      internalID: -882877393204919791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_5
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 95
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 474ced618e99dd5d0800000000000000
+      internalID: -3036101351682685836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_6
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 80
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08db9cfeec57ae280800000000000000
+      internalID: -9013262172581937792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_7
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 80
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cbec75b81bb89720800000000000000
+      internalID: 2853236078737681344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_8
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 83
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cac627dce0d48400800000000000000
+      internalID: 325614788718021319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_9
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 83
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47962ae4dc6c52bf0800000000000000
+      internalID: -349654810961483404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_10
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 88
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddf26820ba398e6a0800000000000000
+      internalID: -6419718906125602851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_11
+      rect:
+        serializedVersion: 2
+        x: 1041
+        y: 64
+        width: 7
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8909d488a7e7f920800000000000000
+      internalID: 3024140385771915658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_12
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 72
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecb20c773506651c0800000000000000
+      internalID: -4515315664784708658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_13
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 73
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f62091b66a249740800000000000000
+      internalID: 5157794093800105715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_14
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 75
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ed05dbcc9c717530800000000000000
+      internalID: 3850996169254964708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_15
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 75
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6ef6d6f61090c0a0800000000000000
+      internalID: -6863327403807670676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_16
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 73
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bc0d27659398d020800000000000000
+      internalID: 2366803874073611449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_17
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 74
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3ca2023343013130800000000000000
+      internalID: 3544617968854019130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_18
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 75
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17e3aa0ce6361d430800000000000000
+      internalID: 3805932487434714737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_19
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 76
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d06254cc8737b770800000000000000
+      internalID: 8626424688980156626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_20
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 78
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d70e7e1378d405590800000000000000
+      internalID: -7687559320868233091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_21
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 80
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c50fbb3168f67150800000000000000
+      internalID: 5870152260821910985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_22
+      rect:
+        serializedVersion: 2
+        x: 1019
+        y: 80
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afabab6c2b96beb00800000000000000
+      internalID: 858896370503432954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_23
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 0
+        width: 104
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdc5cc6ed1be3fe20800000000000000
+      internalID: 3383306258744106204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_24
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 0
+        width: 101
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5188fb79402258510800000000000000
+      internalID: 1550683049820129301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_25
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 0
+        width: 99
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a517163cdb1ee9200800000000000000
+      internalID: 188836439539151194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_26
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 0
+        width: 99
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b1e4abbe7c165750800000000000000
+      internalID: 6293248859936448948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_27
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 1
+        width: 98
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75482e8a5252fca0800000000000000
+      internalID: -5984630405936429699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_28
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 39
+        width: 78
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a601f2c9e1292840800000000000000
+      internalID: 5199724532657620641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_29
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 26
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb8d0a3be09a2bf10800000000000000
+      internalID: 2284073841638561983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_30
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 60
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6880ca7a823f7d8c0800000000000000
+      internalID: -3974440790193862522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_31
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 37
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b941a2817ebf72a80800000000000000
+      internalID: -8491541602422352741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_32
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 53
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beae19d0e60d0a8d0800000000000000
+      internalID: -2837038594150765845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_33
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 63
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1078e33b277028f90800000000000000
+      internalID: -6952986685491738879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_34
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 49
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a90014828dbc14b70800000000000000
+      internalID: 8881604069400051866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_35
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 41
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1323b5c977570ae0800000000000000
+      internalID: -1583200563477929186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_36
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 31
+        width: 78
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85b6c314db1591c10800000000000000
+      internalID: 2024739380764896088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_37
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 26
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdb4016251442d190800000000000000
+      internalID: -7939208335477158945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_38
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 28
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5898e75e311cbdc30800000000000000
+      internalID: 4385310953374124421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_39
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 61
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49fcc1dbefdb53c20800000000000000
+      internalID: 3185661213226618772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_40
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 38
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73bdfcf526c441f10800000000000000
+      internalID: 2239498900107942711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_41
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 54
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 448c1eaa71d840770800000000000000
+      internalID: 8576134723210954820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_42
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 56
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89b9b309072d75b90800000000000000
+      internalID: -7253097293958898792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_43
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 42
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08bd8d433caeb9b50800000000000000
+      internalID: 6601127802967743360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_44
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 50
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50c4dd38004d6a120800000000000000
+      internalID: 2424858548062997509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_45
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 12
+        width: 77
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d39231b996409c00800000000000000
+      internalID: 905301151018292177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_46
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 28
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c24dd313c2361950800000000000000
+      internalID: 6419374132296499912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_47
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 63
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6346a3abeb7a1f0e0800000000000000
+      internalID: -2237823102216412106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_48
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 39
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99a4b2db16d18d0d0800000000000000
+      internalID: -3397933613228275047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_49
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 57
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7fd34d3236801f40800000000000000
+      internalID: 5697201078958022522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_50
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 43
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a100a92238194870800000000000000
+      internalID: 8667485561577013673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_51
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 52
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7cd54fee74a43790800000000000000
+      internalID: -7551229810106311554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_52
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 29
+        width: 75
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbe016b451164dba0800000000000000
+      internalID: -6065116054074356033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_53
+      rect:
+        serializedVersion: 2
+        x: 1033
+        y: 28
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5cec236624660840800000000000000
+      internalID: 5189945736626498654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_54
+      rect:
+        serializedVersion: 2
+        x: 1041
+        y: 39
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6c67d1a6a7f5e780800000000000000
+      internalID: -8654238813870658452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_55
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 59
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 003ecde67c4999010800000000000000
+      internalID: 1196150760322949888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_56
+      rect:
+        serializedVersion: 2
+        x: 1058
+        y: 43
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0026e28fc89eb0a0800000000000000
+      internalID: -6863880765044285425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_57
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 29
+        width: 84
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dd3c20156249ec50800000000000000
+      internalID: 6694955322893417936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_58
+      rect:
+        serializedVersion: 2
+        x: 1162
+        y: 40
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5649773d81d9c4bb0800000000000000
+      internalID: -4950409160434412443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_59
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 61
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c321b0e476344940800000000000000
+      internalID: 5279404538798875585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_60
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 44
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 322eec8edb65f6560800000000000000
+      internalID: 7309156093900284451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_61
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 19
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f7fa66c42060b4e0800000000000000
+      internalID: -1967967326096918537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_62
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 10
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d98daca0179787ab0800000000000000
+      internalID: -5010121059030345571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_63
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 12
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b5bf5f9764720e70800000000000000
+      internalID: 9079947787136644529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_64
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 10
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31c258662101eb860800000000000000
+      internalID: 7547487696734989331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Steel_65
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c502adb203c9b3dc0800000000000000
+      internalID: -3658158541600317348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Slash_Steel_0: -6462134057556774516
+      VFX_Slash_Steel_1: -267157367819276817
+      VFX_Slash_Steel_10: -6419718906125602851
+      VFX_Slash_Steel_11: 3024140385771915658
+      VFX_Slash_Steel_12: -4515315664784708658
+      VFX_Slash_Steel_13: 5157794093800105715
+      VFX_Slash_Steel_14: 3850996169254964708
+      VFX_Slash_Steel_15: -6863327403807670676
+      VFX_Slash_Steel_16: 2366803874073611449
+      VFX_Slash_Steel_17: 3544617968854019130
+      VFX_Slash_Steel_18: 3805932487434714737
+      VFX_Slash_Steel_19: 8626424688980156626
+      VFX_Slash_Steel_2: -732966251987290867
+      VFX_Slash_Steel_20: -7687559320868233091
+      VFX_Slash_Steel_21: 5870152260821910985
+      VFX_Slash_Steel_22: 858896370503432954
+      VFX_Slash_Steel_23: 3383306258744106204
+      VFX_Slash_Steel_24: 1550683049820129301
+      VFX_Slash_Steel_25: 188836439539151194
+      VFX_Slash_Steel_26: 6293248859936448948
+      VFX_Slash_Steel_27: -5984630405936429699
+      VFX_Slash_Steel_28: 5199724532657620641
+      VFX_Slash_Steel_29: 2284073841638561983
+      VFX_Slash_Steel_3: -4441062902547588892
+      VFX_Slash_Steel_30: -3974440790193862522
+      VFX_Slash_Steel_31: -8491541602422352741
+      VFX_Slash_Steel_32: -2837038594150765845
+      VFX_Slash_Steel_33: -6952986685491738879
+      VFX_Slash_Steel_34: 8881604069400051866
+      VFX_Slash_Steel_35: -1583200563477929186
+      VFX_Slash_Steel_36: 2024739380764896088
+      VFX_Slash_Steel_37: -7939208335477158945
+      VFX_Slash_Steel_38: 4385310953374124421
+      VFX_Slash_Steel_39: 3185661213226618772
+      VFX_Slash_Steel_4: -882877393204919791
+      VFX_Slash_Steel_40: 2239498900107942711
+      VFX_Slash_Steel_41: 8576134723210954820
+      VFX_Slash_Steel_42: -7253097293958898792
+      VFX_Slash_Steel_43: 6601127802967743360
+      VFX_Slash_Steel_44: 2424858548062997509
+      VFX_Slash_Steel_45: 905301151018292177
+      VFX_Slash_Steel_46: 6419374132296499912
+      VFX_Slash_Steel_47: -2237823102216412106
+      VFX_Slash_Steel_48: -3397933613228275047
+      VFX_Slash_Steel_49: 5697201078958022522
+      VFX_Slash_Steel_5: -3036101351682685836
+      VFX_Slash_Steel_50: 8667485561577013673
+      VFX_Slash_Steel_51: -7551229810106311554
+      VFX_Slash_Steel_52: -6065116054074356033
+      VFX_Slash_Steel_53: 5189945736626498654
+      VFX_Slash_Steel_54: -8654238813870658452
+      VFX_Slash_Steel_55: 1196150760322949888
+      VFX_Slash_Steel_56: -6863880765044285425
+      VFX_Slash_Steel_57: 6694955322893417936
+      VFX_Slash_Steel_58: -4950409160434412443
+      VFX_Slash_Steel_59: 5279404538798875585
+      VFX_Slash_Steel_6: -9013262172581937792
+      VFX_Slash_Steel_60: 7309156093900284451
+      VFX_Slash_Steel_61: -1967967326096918537
+      VFX_Slash_Steel_62: -5010121059030345571
+      VFX_Slash_Steel_63: 9079947787136644529
+      VFX_Slash_Steel_64: 7547487696734989331
+      VFX_Slash_Steel_65: -3658158541600317348
+      VFX_Slash_Steel_7: 2853236078737681344
+      VFX_Slash_Steel_8: 325614788718021319
+      VFX_Slash_Steel_9: -349654810961483404
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,1092 @@
+fileFormatVersion: 2
+guid: 867058c225c4d844da5428a3a67aa50c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8482634924145583668
+    second: VFX_Support_Heal_0
+  - first:
+      213: 2199564774517250410
+    second: VFX_Support_Heal_1
+  - first:
+      213: -4516872896112965941
+    second: VFX_Support_Heal_2
+  - first:
+      213: -5563890933148101691
+    second: VFX_Support_Heal_3
+  - first:
+      213: 6721589716277935253
+    second: VFX_Support_Heal_4
+  - first:
+      213: 2749340985371096022
+    second: VFX_Support_Heal_5
+  - first:
+      213: -5385270866950177890
+    second: VFX_Support_Heal_6
+  - first:
+      213: -7663649026504737016
+    second: VFX_Support_Heal_7
+  - first:
+      213: 5407622584011505604
+    second: VFX_Support_Heal_8
+  - first:
+      213: 4707081999842825066
+    second: VFX_Support_Heal_9
+  - first:
+      213: 820283463329798074
+    second: VFX_Support_Heal_10
+  - first:
+      213: 4521298465766198936
+    second: VFX_Support_Heal_11
+  - first:
+      213: -7172382394759961383
+    second: VFX_Support_Heal_12
+  - first:
+      213: -7611570923899012383
+    second: VFX_Support_Heal_13
+  - first:
+      213: 3476040788268511602
+    second: VFX_Support_Heal_14
+  - first:
+      213: 5387588984784073187
+    second: VFX_Support_Heal_15
+  - first:
+      213: 1922160830841487656
+    second: VFX_Support_Heal_16
+  - first:
+      213: -8523281846724010270
+    second: VFX_Support_Heal_17
+  - first:
+      213: 7317468508467518450
+    second: VFX_Support_Heal_18
+  - first:
+      213: 5572413931386796655
+    second: VFX_Support_Heal_19
+  - first:
+      213: -7437912342672529982
+    second: VFX_Support_Heal_20
+  - first:
+      213: 7713788060036314250
+    second: VFX_Support_Heal_21
+  - first:
+      213: -7658244888971883141
+    second: VFX_Support_Heal_22
+  - first:
+      213: 2667249542384298067
+    second: VFX_Support_Heal_23
+  - first:
+      213: 804128909929784459
+    second: VFX_Support_Heal_24
+  - first:
+      213: -5420205222476482871
+    second: VFX_Support_Heal_25
+  - first:
+      213: 215165190207262602
+    second: VFX_Support_Heal_26
+  - first:
+      213: 3906150356547760400
+    second: VFX_Support_Heal_27
+  - first:
+      213: -8359884184797784760
+    second: VFX_Support_Heal_28
+  - first:
+      213: -2536918993725114497
+    second: VFX_Support_Heal_29
+  - first:
+      213: -5805764481648713451
+    second: VFX_Support_Heal_30
+  - first:
+      213: -390867566507937940
+    second: VFX_Support_Heal_31
+  - first:
+      213: 4155788482112759165
+    second: VFX_Support_Heal_32
+  - first:
+      213: 2861071668401467074
+    second: VFX_Support_Heal_33
+  - first:
+      213: -397366016625254182
+    second: VFX_Support_Heal_34
+  - first:
+      213: 3124743481513262599
+    second: VFX_Support_Heal_35
+  - first:
+      213: -6916129289148027849
+    second: VFX_Support_Heal_36
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Support_Heal_0
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 0
+        width: 142
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc9dafaba70a74a80800000000000000
+      internalID: -8482634924145583668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_1
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 108
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a691095328c668e10800000000000000
+      internalID: 2199564774517250410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_2
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 0
+        width: 118
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc6c89b4808d051c0800000000000000
+      internalID: -4516872896112965941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_3
+      rect:
+        serializedVersion: 2
+        x: 1273
+        y: 101
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c3d0b0dca619c2b0800000000000000
+      internalID: -5563890933148101691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_4
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 82
+        width: 12
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59c3aa40c32e74d50800000000000000
+      internalID: 6721589716277935253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_5
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 3
+        width: 176
+        height: 97
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d3777f3f0f972620800000000000000
+      internalID: 2749340985371096022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_6
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 2
+        width: 212
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9bbc2ccdaca345b0800000000000000
+      internalID: -5385270866950177890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_7
+      rect:
+        serializedVersion: 2
+        x: 1395
+        y: 1
+        width: 226
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80fbaeb60df35a590800000000000000
+      internalID: -7663649026504737016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_8
+      rect:
+        serializedVersion: 2
+        x: 1623
+        y: 1
+        width: 698
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cfb26fd61cbb0b40800000000000000
+      internalID: 5407622584011505604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_9
+      rect:
+        serializedVersion: 2
+        x: 2330
+        y: 11
+        width: 214
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a635441c32ae25140800000000000000
+      internalID: 4707081999842825066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_10
+      rect:
+        serializedVersion: 2
+        x: 2406
+        y: 58
+        width: 20
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab756eeb67b326b00800000000000000
+      internalID: 820283463329798074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_11
+      rect:
+        serializedVersion: 2
+        x: 2430
+        y: 61
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89e438feff0eebe30800000000000000
+      internalID: 4521298465766198936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_12
+      rect:
+        serializedVersion: 2
+        x: 2482
+        y: 64
+        width: 23
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d4211f7634967c90800000000000000
+      internalID: -7172382394759961383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_13
+      rect:
+        serializedVersion: 2
+        x: 2563
+        y: 43
+        width: 24
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1eabe4292944e5690800000000000000
+      internalID: -7611570923899012383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_14
+      rect:
+        serializedVersion: 2
+        x: 2592
+        y: 45
+        width: 24
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27173891ea06d3030800000000000000
+      internalID: 3476040788268511602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_15
+      rect:
+        serializedVersion: 2
+        x: 2641
+        y: 59
+        width: 18
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e1bcd113af84ca40800000000000000
+      internalID: 5387588984784073187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_16
+      rect:
+        serializedVersion: 2
+        x: 2715
+        y: 64
+        width: 22
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8210a737713ecaa10800000000000000
+      internalID: 1922160830841487656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_17
+      rect:
+        serializedVersion: 2
+        x: 2737
+        y: 30
+        width: 39
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eeda75915837b980800000000000000
+      internalID: -8523281846724010270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_18
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 18
+        width: 50
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fb505eb6dedc8560800000000000000
+      internalID: 7317468508467518450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_19
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 34
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6a7fb952f0355d40800000000000000
+      internalID: 5572413931386796655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_20
+      rect:
+        serializedVersion: 2
+        x: 2651
+        y: 40
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c5a280d12a37c890800000000000000
+      internalID: -7437912342672529982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_21
+      rect:
+        serializedVersion: 2
+        x: 2677
+        y: 45
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a843d170f51ec0b60800000000000000
+      internalID: 7713788060036314250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_22
+      rect:
+        serializedVersion: 2
+        x: 2703
+        y: 29
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7d41ed39d278b590800000000000000
+      internalID: -7658244888971883141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_23
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 27
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 358a32db359f30520800000000000000
+      internalID: 2667249542384298067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_24
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 28
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b84acfdabf6d82b00800000000000000
+      internalID: 804128909929784459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_25
+      rect:
+        serializedVersion: 2
+        x: 2565
+        y: 34
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c67290511097c4b0800000000000000
+      internalID: -5420205222476482871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_26
+      rect:
+        serializedVersion: 2
+        x: 2578
+        y: 26
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8f455ab99b6cf200800000000000000
+      internalID: 215165190207262602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_27
+      rect:
+        serializedVersion: 2
+        x: 2618
+        y: 35
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0117b49bd0f653630800000000000000
+      internalID: 3906150356547760400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_28
+      rect:
+        serializedVersion: 2
+        x: 2678
+        y: 32
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 845d8b160a9bbfb80800000000000000
+      internalID: -8359884184797784760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_29
+      rect:
+        serializedVersion: 2
+        x: 2689
+        y: 24
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f77b21bcd9d0bccd0800000000000000
+      internalID: -2536918993725114497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_30
+      rect:
+        serializedVersion: 2
+        x: 2601
+        y: 19
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 511afb5d6f7cd6fa0800000000000000
+      internalID: -5805764481648713451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_31
+      rect:
+        serializedVersion: 2
+        x: 2644
+        y: 25
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6fa218e40c539af0800000000000000
+      internalID: -390867566507937940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_32
+      rect:
+        serializedVersion: 2
+        x: 2704
+        y: 17
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75adfd2b935ca930800000000000000
+      internalID: 4155788482112759165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_33
+      rect:
+        serializedVersion: 2
+        x: 2609
+        y: 12
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cee008168194b720800000000000000
+      internalID: 2861071668401467074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_34
+      rect:
+        serializedVersion: 2
+        x: 2626
+        y: 15
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad06d3596b54c7af0800000000000000
+      internalID: -397366016625254182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_35
+      rect:
+        serializedVersion: 2
+        x: 2676
+        y: 15
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70eb0dd04a15d5b20800000000000000
+      internalID: 3124743481513262599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Support_Heal_36
+      rect:
+        serializedVersion: 2
+        x: 2690
+        y: 15
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73c28a30e09f400a0800000000000000
+      internalID: -6916129289148027849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Support_Heal_0: -8482634924145583668
+      VFX_Support_Heal_1: 2199564774517250410
+      VFX_Support_Heal_10: 820283463329798074
+      VFX_Support_Heal_11: 4521298465766198936
+      VFX_Support_Heal_12: -7172382394759961383
+      VFX_Support_Heal_13: -7611570923899012383
+      VFX_Support_Heal_14: 3476040788268511602
+      VFX_Support_Heal_15: 5387588984784073187
+      VFX_Support_Heal_16: 1922160830841487656
+      VFX_Support_Heal_17: -8523281846724010270
+      VFX_Support_Heal_18: 7317468508467518450
+      VFX_Support_Heal_19: 5572413931386796655
+      VFX_Support_Heal_2: -4516872896112965941
+      VFX_Support_Heal_20: -7437912342672529982
+      VFX_Support_Heal_21: 7713788060036314250
+      VFX_Support_Heal_22: -7658244888971883141
+      VFX_Support_Heal_23: 2667249542384298067
+      VFX_Support_Heal_24: 804128909929784459
+      VFX_Support_Heal_25: -5420205222476482871
+      VFX_Support_Heal_26: 215165190207262602
+      VFX_Support_Heal_27: 3906150356547760400
+      VFX_Support_Heal_28: -8359884184797784760
+      VFX_Support_Heal_29: -2536918993725114497
+      VFX_Support_Heal_3: -5563890933148101691
+      VFX_Support_Heal_30: -5805764481648713451
+      VFX_Support_Heal_31: -390867566507937940
+      VFX_Support_Heal_32: 4155788482112759165
+      VFX_Support_Heal_33: 2861071668401467074
+      VFX_Support_Heal_34: -397366016625254182
+      VFX_Support_Heal_35: 3124743481513262599
+      VFX_Support_Heal_36: -6916129289148027849
+      VFX_Support_Heal_4: 6721589716277935253
+      VFX_Support_Heal_5: 2749340985371096022
+      VFX_Support_Heal_6: -5385270866950177890
+      VFX_Support_Heal_7: -7663649026504737016
+      VFX_Support_Heal_8: 5407622584011505604
+      VFX_Support_Heal_9: 4707081999842825066
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

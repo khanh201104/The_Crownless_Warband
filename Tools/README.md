@@ -33,4 +33,21 @@ Thư mục này chứa các công cụ dựng tài nguyên 2D & VFX bên ngoài 
   $env:PYTHONUTF8 = "1"
   python ".agents/skills/generate2dmedia/scripts/forge_doctor.py" --host-tools image_gen,image_edit
   ```
+## 3. `blender` (`Tools/blender/`)
+- **Công cụ cục bộ:** Blender 5.x chạy headless (`--background --python`), không cần mở GUI hay cài MCP server tốn token.
+- **Script chính:**
+  - `Tools/blender/blender_forge.py`: CLI bọc ngoài tự tìm `blender.exe`, render qua EEVEE nền trong suốt, hậu kỳ pixel (`--pixel-scale`, `--colors`, viền 1px) và xuất thẳng **strip ngang 4 frame** chuẩn `UnitSpriteAnimationSet.cs` (`--mode unit_strip`) hoặc ảnh **prop/node** (`--mode prop`).
+  - `Tools/blender/render_crownless_sprite.py`: Script chạy bên trong Blender (tự đặt Orthographic Camera theo `right`/`left`/`isometric` + ánh sáng 2 điểm ấm/lạnh).
+- **Lệnh mẫu:**
+  ```powershell
+  # Render 4-frame Idle strip từ file .blend (Player quay phải, Enemy quay trái)
+  python "Tools/blender/blender_forge.py" --blend "ArtWorkspace/hero.blend" --mode unit_strip --facing right --auto-camera --output "ArtWorkspace/Hero_Idle.png"
+
+  # Render từ .glb/.fbx (ví dụ tải từ Meshy) thành node prop bản đồ
+  python "Tools/blender/blender_forge.py" --import-mesh "ArtWorkspace/chest.glb" --mode prop --facing isometric --width 224 --height 224 --output "ArtWorkspace/MapNode_Chest.png"
+
+  # Smoke test không cần file ngoài
+  python "Tools/blender/blender_forge.py" --demo unit --mode unit_strip --facing right --output "ArtWorkspace/blender-smoke/demo_unit_idle.png"
+  ```
+
 - **Ghi chú:** Workflow chi tiết được quy định tại `.agents/rules/antigravity-art-workflow.md`; dữ liệu trung gian khi xử lý ảnh đặt trong `ArtWorkspace/` (đã bỏ qua trong `.gitignore`, nằm ngoài `Assets/`).

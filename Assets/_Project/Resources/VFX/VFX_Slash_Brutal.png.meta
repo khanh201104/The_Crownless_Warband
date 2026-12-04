@@ -1,0 +1,1196 @@
+fileFormatVersion: 2
+guid: 3de890ab2148fd243b29f63780cc0ed0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6115201280346228171
+    second: VFX_Slash_Brutal_0
+  - first:
+      213: -3500958605932722098
+    second: VFX_Slash_Brutal_1
+  - first:
+      213: -3352994317161291905
+    second: VFX_Slash_Brutal_2
+  - first:
+      213: -3703995380538066342
+    second: VFX_Slash_Brutal_3
+  - first:
+      213: -4651808997953949308
+    second: VFX_Slash_Brutal_4
+  - first:
+      213: 1159751909426912563
+    second: VFX_Slash_Brutal_5
+  - first:
+      213: -890500323055043814
+    second: VFX_Slash_Brutal_6
+  - first:
+      213: -1549542684795760399
+    second: VFX_Slash_Brutal_7
+  - first:
+      213: -8177471088562791236
+    second: VFX_Slash_Brutal_8
+  - first:
+      213: -686132722968649622
+    second: VFX_Slash_Brutal_9
+  - first:
+      213: 4235567396707574728
+    second: VFX_Slash_Brutal_10
+  - first:
+      213: 5869403563988076856
+    second: VFX_Slash_Brutal_11
+  - first:
+      213: -7448979833590161919
+    second: VFX_Slash_Brutal_12
+  - first:
+      213: 3942575054631396254
+    second: VFX_Slash_Brutal_13
+  - first:
+      213: 3452787995740093820
+    second: VFX_Slash_Brutal_14
+  - first:
+      213: -5730727941755755968
+    second: VFX_Slash_Brutal_15
+  - first:
+      213: -6283517567089863315
+    second: VFX_Slash_Brutal_16
+  - first:
+      213: 3333867399685801808
+    second: VFX_Slash_Brutal_17
+  - first:
+      213: 4096828770694445325
+    second: VFX_Slash_Brutal_18
+  - first:
+      213: 7676240942242531600
+    second: VFX_Slash_Brutal_19
+  - first:
+      213: -2203866865599257025
+    second: VFX_Slash_Brutal_20
+  - first:
+      213: -1977738988460255127
+    second: VFX_Slash_Brutal_21
+  - first:
+      213: -487060423045335411
+    second: VFX_Slash_Brutal_22
+  - first:
+      213: -3854617470258685198
+    second: VFX_Slash_Brutal_23
+  - first:
+      213: -2804949150340801748
+    second: VFX_Slash_Brutal_24
+  - first:
+      213: 7632664444260639622
+    second: VFX_Slash_Brutal_25
+  - first:
+      213: -5505023274342250806
+    second: VFX_Slash_Brutal_26
+  - first:
+      213: 1627605736015271471
+    second: VFX_Slash_Brutal_27
+  - first:
+      213: -1530850136192822846
+    second: VFX_Slash_Brutal_28
+  - first:
+      213: 1032536793842226120
+    second: VFX_Slash_Brutal_29
+  - first:
+      213: -7040737487100169257
+    second: VFX_Slash_Brutal_30
+  - first:
+      213: 4157341231113406842
+    second: VFX_Slash_Brutal_31
+  - first:
+      213: 7315549179042038417
+    second: VFX_Slash_Brutal_32
+  - first:
+      213: 4803376196173388100
+    second: VFX_Slash_Brutal_33
+  - first:
+      213: -5152936600920892807
+    second: VFX_Slash_Brutal_34
+  - first:
+      213: -7565242722312228710
+    second: VFX_Slash_Brutal_35
+  - first:
+      213: -508316875673581410
+    second: VFX_Slash_Brutal_36
+  - first:
+      213: 4384238920168602774
+    second: VFX_Slash_Brutal_37
+  - first:
+      213: -4721907335334906379
+    second: VFX_Slash_Brutal_38
+  - first:
+      213: 5029581113960164739
+    second: VFX_Slash_Brutal_39
+  - first:
+      213: -5227419384566717081
+    second: VFX_Slash_Brutal_40
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_0
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 33
+        width: 75
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53af2f2d5d0722ba0800000000000000
+      internalID: -6115201280346228171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_1
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 78
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e48880062b81a6fc0800000000000000
+      internalID: -3500958605932722098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_2
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 88
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7f92b7fe65c771d0800000000000000
+      internalID: -3352994317161291905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_3
+      rect:
+        serializedVersion: 2
+        x: 1135
+        y: 80
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5a375573d3c89cc0800000000000000
+      internalID: -3703995380538066342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_4
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 91
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4813df9dc54717fb0800000000000000
+      internalID: -4651808997953949308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_5
+      rect:
+        serializedVersion: 2
+        x: 1291
+        y: 84
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33dd8fc8734481010800000000000000
+      internalID: 1159751909426912563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_6
+      rect:
+        serializedVersion: 2
+        x: 1429
+        y: 84
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1bfeeb9cae44a3f0800000000000000
+      internalID: -890500323055043814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_7
+      rect:
+        serializedVersion: 2
+        x: 1447
+        y: 86
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f09174532bee7ae0800000000000000
+      internalID: -1549542684795760399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_8
+      rect:
+        serializedVersion: 2
+        x: 1603
+        y: 88
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbc103dfe59c38e80800000000000000
+      internalID: -8177471088562791236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_9
+      rect:
+        serializedVersion: 2
+        x: 1609
+        y: 91
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a60aeaa7ced5a76f0800000000000000
+      internalID: -686132722968649622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_10
+      rect:
+        serializedVersion: 2
+        x: 1778
+        y: 87
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c32bf63b12c7ca30800000000000000
+      internalID: 4235567396707574728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_11
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 48
+        width: 40
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 839cbeaa17f447150800000000000000
+      internalID: 5869403563988076856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_12
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 0
+        width: 116
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10e5fc7ce48ef9890800000000000000
+      internalID: -7448979833590161919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_13
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 0
+        width: 110
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e93ee9f9f17d6b630800000000000000
+      internalID: 3942575054631396254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_14
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 0
+        width: 104
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7d32d27364caef20800000000000000
+      internalID: 3452787995740093820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_15
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 0
+        width: 101
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0422e37bc4d5870b0800000000000000
+      internalID: -5730727941755755968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_16
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 72
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d659ea170167cc8a0800000000000000
+      internalID: -6283517567089863315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_17
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 0
+        width: 104
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05707868cb6444e20800000000000000
+      internalID: 3333867399685801808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_18
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 72
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d09b7de9f0cdad830800000000000000
+      internalID: 4096828770694445325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_19
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 73
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0190dac677c778a60800000000000000
+      internalID: 7676240942242531600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_20
+      rect:
+        serializedVersion: 2
+        x: 1121
+        y: 80
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f36e3b723ca4a61e0800000000000000
+      internalID: -2203866865599257025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_21
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 76
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 968d2665ed8ad84e0800000000000000
+      internalID: -1977738988460255127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_22
+      rect:
+        serializedVersion: 2
+        x: 1264
+        y: 76
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d863b34302d9d39f0800000000000000
+      internalID: -487060423045335411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_23
+      rect:
+        serializedVersion: 2
+        x: 1313
+        y: 79
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fa573c55d5a18ac0800000000000000
+      internalID: -3854617470258685198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_24
+      rect:
+        serializedVersion: 2
+        x: 1418
+        y: 77
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2b17e8eb91d219d0800000000000000
+      internalID: -2804949150340801748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_25
+      rect:
+        serializedVersion: 2
+        x: 1460
+        y: 72
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 683e8e95fdbace960800000000000000
+      internalID: 7632664444260639622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_26
+      rect:
+        serializedVersion: 2
+        x: 1467
+        y: 81
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac68294bf7a3a93b0800000000000000
+      internalID: -5505023274342250806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_27
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 1
+        width: 132
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2614912bca669610800000000000000
+      internalID: 1627605736015271471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_28
+      rect:
+        serializedVersion: 2
+        x: 1712
+        y: 1
+        width: 137
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c15ed379e351cae0800000000000000
+      internalID: -1530850136192822846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_29
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 70
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c39c7e4ebe445e00800000000000000
+      internalID: 1032536793842226120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_30
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 50
+        width: 28
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d33e941f864a4e90800000000000000
+      internalID: -7040737487100169257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_31
+      rect:
+        serializedVersion: 2
+        x: 1103
+        y: 0
+        width: 128
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a79899ab2d7d1b930800000000000000
+      internalID: 4157341231113406842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_32
+      rect:
+        serializedVersion: 2
+        x: 1259
+        y: 0
+        width: 115
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19283b9083d068560800000000000000
+      internalID: 7315549179042038417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_33
+      rect:
+        serializedVersion: 2
+        x: 1410
+        y: 1
+        width: 123
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4495b77733509a240800000000000000
+      internalID: 4803376196173388100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_34
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 55
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97a500086771d78b0800000000000000
+      internalID: -5152936600920892807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_35
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 57
+        width: 20
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9078f093dbd20790800000000000000
+      internalID: -7565242722312228710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_36
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 48
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e98c328ae7812f8f0800000000000000
+      internalID: -508316875673581410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_37
+      rect:
+        serializedVersion: 2
+        x: 1059
+        y: 24
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69c7717b112f7dc30800000000000000
+      internalID: 4384238920168602774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_38
+      rect:
+        serializedVersion: 2
+        x: 1211
+        y: 18
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f53d07db4a687eb0800000000000000
+      internalID: -4721907335334906379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_39
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 20
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38deb921069acc540800000000000000
+      internalID: 5029581113960164739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Slash_Brutal_40
+      rect:
+        serializedVersion: 2
+        x: 1058
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 765e8ea04c97477b0800000000000000
+      internalID: -5227419384566717081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Slash_Brutal_0: -6115201280346228171
+      VFX_Slash_Brutal_1: -3500958605932722098
+      VFX_Slash_Brutal_10: 4235567396707574728
+      VFX_Slash_Brutal_11: 5869403563988076856
+      VFX_Slash_Brutal_12: -7448979833590161919
+      VFX_Slash_Brutal_13: 3942575054631396254
+      VFX_Slash_Brutal_14: 3452787995740093820
+      VFX_Slash_Brutal_15: -5730727941755755968
+      VFX_Slash_Brutal_16: -6283517567089863315
+      VFX_Slash_Brutal_17: 3333867399685801808
+      VFX_Slash_Brutal_18: 4096828770694445325
+      VFX_Slash_Brutal_19: 7676240942242531600
+      VFX_Slash_Brutal_2: -3352994317161291905
+      VFX_Slash_Brutal_20: -2203866865599257025
+      VFX_Slash_Brutal_21: -1977738988460255127
+      VFX_Slash_Brutal_22: -487060423045335411
+      VFX_Slash_Brutal_23: -3854617470258685198
+      VFX_Slash_Brutal_24: -2804949150340801748
+      VFX_Slash_Brutal_25: 7632664444260639622
+      VFX_Slash_Brutal_26: -5505023274342250806
+      VFX_Slash_Brutal_27: 1627605736015271471
+      VFX_Slash_Brutal_28: -1530850136192822846
+      VFX_Slash_Brutal_29: 1032536793842226120
+      VFX_Slash_Brutal_3: -3703995380538066342
+      VFX_Slash_Brutal_30: -7040737487100169257
+      VFX_Slash_Brutal_31: 4157341231113406842
+      VFX_Slash_Brutal_32: 7315549179042038417
+      VFX_Slash_Brutal_33: 4803376196173388100
+      VFX_Slash_Brutal_34: -5152936600920892807
+      VFX_Slash_Brutal_35: -7565242722312228710
+      VFX_Slash_Brutal_36: -508316875673581410
+      VFX_Slash_Brutal_37: 4384238920168602774
+      VFX_Slash_Brutal_38: -4721907335334906379
+      VFX_Slash_Brutal_39: 5029581113960164739
+      VFX_Slash_Brutal_4: -4651808997953949308
+      VFX_Slash_Brutal_40: -5227419384566717081
+      VFX_Slash_Brutal_5: 1159751909426912563
+      VFX_Slash_Brutal_6: -890500323055043814
+      VFX_Slash_Brutal_7: -1549542684795760399
+      VFX_Slash_Brutal_8: -8177471088562791236
+      VFX_Slash_Brutal_9: -686132722968649622
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -458,8 +458,8 @@ namespace CrownlessWarband.Core.Roguelite
         {
             var roster = new List<UnitState>();
 
-            // Guardian (Front[0])
-            var guardian = new UnitState("p_guardian", "Guardian", TeamSide.Player, UnitRole.Guardian,
+            // Guardian — Arthur (Front[0])
+            var guardian = new UnitState("p_guardian", "Arthur", TeamSide.Player, UnitRole.Guardian,
                 new FormationPosition(RowType.Front, 0), 320, 28, 26, 11);
             guardian.BaseThreat = 20f;
             guardian.Skills.Add(new SkillInstance("p_g_basic", "Shield Strike", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f));
@@ -467,16 +467,16 @@ namespace CrownlessWarband.Core.Roguelite
             guardian.Skills.Add(new SkillInstance("p_g_s2", "Bastion Shield", SkillSlotType.Skill2, SkillControlMode.Auto, SkillTargetType.Self, SkillEffectType.Shield, 20, 2, 2.0f));
             roster.Add(guardian);
 
-            // Vanguard (Front[1])
-            var vanguard = new UnitState("p_vanguard", "Vanguard", TeamSide.Player, UnitRole.Vanguard,
+            // Vanguard — Roy (Front[1])
+            var vanguard = new UnitState("p_vanguard", "Roy", TeamSide.Player, UnitRole.Vanguard,
                 new FormationPosition(RowType.Front, 1), 250, 38, 18, 14);
             vanguard.BaseThreat = 25f;
             vanguard.Skills.Add(new SkillInstance("p_v_basic", "Heavy Slash", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f));
             vanguard.Skills.Add(new SkillInstance("p_v_s1", "Stunning Blow", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Stun, 20, 2, 1.2f));
             roster.Add(vanguard);
 
-            // Mage (Mid[1])
-            var mage = new UnitState("p_mage", "Mage", TeamSide.Player, UnitRole.Mage,
+            // Mage — Kalvin (Mid[1])
+            var mage = new UnitState("p_mage", "Kalvin", TeamSide.Player, UnitRole.Mage,
                 new FormationPosition(RowType.Mid, 1), 175, 45, 10, 13);
             mage.BaseThreat = 35f;
             mage.CurrentEnergy = 20;
@@ -485,8 +485,8 @@ namespace CrownlessWarband.Core.Roguelite
             mage.Skills.Add(new SkillInstance("p_m_ult", "Meteor Storm", SkillSlotType.Ultimate, SkillControlMode.Manual, SkillTargetType.AllEnemies, SkillEffectType.Damage, 30, 3, 1.8f, true));
             roster.Add(mage);
 
-            // Ranger (Back[0])
-            var ranger = new UnitState("p_ranger", "Ranger", TeamSide.Player, UnitRole.Ranger,
+            // Ranger — Celine (Back[0])
+            var ranger = new UnitState("p_ranger", "Celine", TeamSide.Player, UnitRole.Ranger,
                 new FormationPosition(RowType.Back, 0), 165, 50, 8, 16);
             ranger.BaseThreat = 40f;
             ranger.Skills.Add(new SkillInstance("p_r_basic", "Quick Shot", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, true));
@@ -494,8 +494,8 @@ namespace CrownlessWarband.Core.Roguelite
             ranger.Skills.Add(new SkillInstance("p_r_ult", "Snipe Execute", SkillSlotType.Ultimate, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.ExecuteDamage, 30, 3, 2.2f, true));
             roster.Add(ranger);
 
-            // Medic (Back[2])
-            var medic = new UnitState("p_medic", "Medic", TeamSide.Player, UnitRole.Medic,
+            // Medic — Rumy (Back[2])
+            var medic = new UnitState("p_medic", "Rumy", TeamSide.Player, UnitRole.Medic,
                 new FormationPosition(RowType.Back, 2), 180, 38, 10, 15);
             medic.BaseThreat = 35f;
             medic.Skills.Add(new SkillInstance("p_med_basic", "Light Bolt", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 0.9f, true));
@@ -710,8 +710,8 @@ namespace CrownlessWarband.Core.Roguelite
         {
             float statScale = 1.0f + (corruptionLevel * 0.005f);
 
-            // 1. Enemy Vanguard (Front[1])
-            var vanguard = new UnitState("e_van", "Outpost Guard", TeamSide.Enemy, UnitRole.Vanguard,
+            // 1. Enemy Vanguard — Orc Raider (Front[1])
+            var vanguard = new UnitState("e_van", "Orc Raider", TeamSide.Enemy, UnitRole.Vanguard,
                 new FormationPosition(RowType.Front, 1),
                 (int)(170 * statScale), (int)(28 * statScale), 14, 12);
             vanguard.BaseThreat = 25f;
@@ -743,8 +743,8 @@ namespace CrownlessWarband.Core.Roguelite
 
             state.Units.Add(vanguard);
 
-            // 2. Enemy Scout Ranger (Back[0])
-            var scout = new UnitState("e_scout", "Outpost Scout", TeamSide.Enemy, UnitRole.Ranger,
+            // 2. Enemy Scout Ranger — Goblin Crossbow (Back[0])
+            var scout = new UnitState("e_scout", "Goblin Crossbow", TeamSide.Enemy, UnitRole.Ranger,
                 new FormationPosition(RowType.Back, 0),
                 (int)(120 * statScale), (int)(34 * statScale), 8, 15);
             scout.BaseThreat = 35f;
@@ -752,8 +752,8 @@ namespace CrownlessWarband.Core.Roguelite
             scout.Skills.Add(new SkillInstance("e_s_mark", "Target Sighting", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Mark, 0, 2, 1.1f, true));
             state.Units.Add(scout);
 
-            // 3. Enemy Cultist Medic (Back[2])
-            var cultist = new UnitState("e_cult", "Rogue Cultist", TeamSide.Enemy, UnitRole.Medic,
+            // 3. Enemy Cultist Medic — Goblin Shaman (Back[2])
+            var cultist = new UnitState("e_cult", "Goblin Shaman", TeamSide.Enemy, UnitRole.Medic,
                 new FormationPosition(RowType.Back, 2),
                 (int)(130 * statScale), (int)(26 * statScale), 10, 13);
             cultist.BaseThreat = 30f;
@@ -766,8 +766,8 @@ namespace CrownlessWarband.Core.Roguelite
         {
             float statScale = 1.05f + (corruptionLevel * 0.004f);
 
-            // 1. Elite Guardian (Front[1]) - Armored
-            var tank = new UnitState("e_elite_tank", "[Armored] Ironclad Sentinel", TeamSide.Enemy, UnitRole.Guardian,
+            // 1. Elite Guardian — Ogre Bastion (Front[1]) - Armored
+            var tank = new UnitState("e_elite_tank", "[Armored] Ogre Bastion", TeamSide.Enemy, UnitRole.Guardian,
                 new FormationPosition(RowType.Front, 1),
                 (int)(270 * statScale), (int)(28 * statScale), 24 + 8, 11);
             tank.BaseThreat = 20f;
@@ -777,8 +777,8 @@ namespace CrownlessWarband.Core.Roguelite
             tank.Skills.Add(new SkillInstance("e_et_shield", "Bulwark Fortify", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.Self, SkillEffectType.Shield, 20, 2, 2.0f));
             state.Units.Add(tank);
 
-            // 2. Elite Assassin (Front[0]) - Berserker, có chiêu nhảy hàng sau (CanTargetBackline)
-            var assassin = new UnitState("e_elite_assassin", "[Berserker] Shadow Infiltrator", TeamSide.Enemy, UnitRole.Vanguard,
+            // 2. Elite Assassin — Orc Raider (Front[0]) - Berserker, có chiêu nhảy hàng sau (CanTargetBackline)
+            var assassin = new UnitState("e_elite_assassin", "[Berserker] Orc Raider", TeamSide.Enemy, UnitRole.Vanguard,
                 new FormationPosition(RowType.Front, 0),
                 (int)(150 * statScale), (int)(36 * statScale), 10, 18);
             assassin.BaseThreat = 50f;
@@ -787,8 +787,8 @@ namespace CrownlessWarband.Core.Roguelite
             assassin.Skills.Add(new SkillInstance("e_ea_dive", "Throat Slit", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.ExecuteDamage, 0, 2, 1.8f, true));
             state.Units.Add(assassin);
 
-            // 3. Elite Sniper (Back[0])
-            var sniper = new UnitState("e_elite_sniper", "Canyon Marksman", TeamSide.Enemy, UnitRole.Ranger,
+            // 3. Elite Sniper — Goblin Crossbow (Back[0])
+            var sniper = new UnitState("e_elite_sniper", "Goblin Crossbow", TeamSide.Enemy, UnitRole.Ranger,
                 new FormationPosition(RowType.Back, 0),
                 (int)(140 * statScale), (int)(36 * statScale), 8, 16);
             sniper.BaseThreat = 40f;
@@ -796,8 +796,8 @@ namespace CrownlessWarband.Core.Roguelite
             sniper.Skills.Add(new SkillInstance("e_es_crit", "Armor Piercer", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.ExecuteDamage, 20, 2, 1.9f, true));
             state.Units.Add(sniper);
 
-            // 4. Elite Mage (Mid[1]) - Regenerator
-            var mage = new UnitState("e_elite_mage", "[Regenerator] Blight Sorcerer", TeamSide.Enemy, UnitRole.Mage,
+            // 4. Elite Mage — Blight Lich (Mid[1]) - Regenerator
+            var mage = new UnitState("e_elite_mage", "[Regenerator] Blight Lich", TeamSide.Enemy, UnitRole.Mage,
                 new FormationPosition(RowType.Mid, 1),
                 (int)(150 * statScale), (int)(34 * statScale), 12, 13);
             mage.BaseThreat = 40f;
@@ -811,7 +811,7 @@ namespace CrownlessWarband.Core.Roguelite
         {
             float statScale = 1.08f + (corruptionLevel * 0.004f);
 
-            // Boss: "The Warden" (GDD Section 38 - Multi-Phase Boss)
+            // Boss: "The Warden" (GDD Section 38 - Multi-Phase Boss Minotaur)
             var warden = new UnitState("boss_warden", "The Warden", TeamSide.Enemy, UnitRole.Guardian,
                 new FormationPosition(RowType.Front, 1),
                 (int)(340 * statScale), (int)(30 * statScale), 20, 12);
@@ -824,8 +824,8 @@ namespace CrownlessWarband.Core.Roguelite
             warden.Skills.Add(new SkillInstance("bw_stun", "Oppressive Aura", SkillSlotType.Skill2, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Stun, 20, 2, 1.0f));
             state.Units.Add(warden);
 
-            // Boss Minion 1: Warden's Enforcer (Front[0])
-            var minion1 = new UnitState("boss_m_enforcer", "Warden's Enforcer", TeamSide.Enemy, UnitRole.Vanguard,
+            // Boss Minion 1: Orc Raider (Front[0])
+            var minion1 = new UnitState("boss_m_enforcer", "Orc Raider", TeamSide.Enemy, UnitRole.Vanguard,
                 new FormationPosition(RowType.Front, 0),
                 (int)(165 * statScale), (int)(26 * statScale), 16, 13);
             minion1.BaseThreat = 30f;
@@ -833,8 +833,8 @@ namespace CrownlessWarband.Core.Roguelite
             minion1.Skills.Add(new SkillInstance("be_stun", "Shield Bash", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Stun, 20, 2, 1.2f));
             state.Units.Add(minion1);
 
-            // Boss Minion 2: Warden's Arcanist (Back[1])
-            var minion2 = new UnitState("boss_m_arcanist", "Warden's Arcanist", TeamSide.Enemy, UnitRole.Mage,
+            // Boss Minion 2: Blight Lich (Back[1])
+            var minion2 = new UnitState("boss_m_arcanist", "Blight Lich", TeamSide.Enemy, UnitRole.Mage,
                 new FormationPosition(RowType.Back, 1),
                 (int)(140 * statScale), (int)(26 * statScale), 12, 14);
             minion2.BaseThreat = 35f;

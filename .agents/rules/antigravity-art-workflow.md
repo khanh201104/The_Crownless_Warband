@@ -28,6 +28,19 @@ Khi tạo mới hoặc chỉnh sửa asset đồ họa 2D (`Sprite`, `Portrait`,
    - **TUYỆT ĐỐI KHÔNG tự ý gọi `image-generator` trên Antigravity khi người dùng gửi ảnh lên.**
    - Chỉ khi nào ảnh gốc có lỗi cấu trúc/tạo hình mà script xử lý ảnh thuần túy thực sự không thể giải quyết được, agent mới được **đề xuất lý do cụ thể cho người dùng** và **bắt buộc phải chờ người dùng đồng ý rõ ràng** thì mới được phép gọi `image-generator` trong trường hợp này.
 
+### Lựa chọn C — Asset dựng bằng Blender cục bộ (`Tools/blender/`)
+Áp dụng khi người dùng có sẵn file `.blend`, `.glb`, `.fbx`, `.obj` hoặc muốn render sprite/prop nhất quán góc nhìn từ 3D thay vì gen ảnh AI (nhanh và tiết kiệm token nhất, không cần MCP):
+1. Chạy CLI headless `Tools/blender/blender_forge.py`:
+   - Character/Monster 4-frame strip (`Player` dùng `--facing right`, `Enemy` dùng `--facing left`):
+     ```powershell
+     python "Tools/blender/blender_forge.py" --blend <scene.blend> --mode unit_strip --facing right --auto-camera --output ArtWorkspace/<Unit>_Idle.png
+     ```
+   - Map Prop / Node (`224x224`, góc `isometric`):
+     ```powershell
+     python "Tools/blender/blender_forge.py" --import-mesh <mesh.glb> --mode prop --facing isometric --width 224 --height 224 --output ArtWorkspace/<Prop>.png
+     ```
+2. Đọc ảnh đầu ra bằng `read_file`, có thể chỉnh thêm bằng `agent-sprite-forge` (`palette_tool.py` / `scale_frames.py`) nếu cần, rồi copy vào `Assets/_Project/Resources/`.
+
 ---
 
 ## 2. Hậu kỳ & Chuẩn hóa bằng `agent-sprite-forge` (Python)

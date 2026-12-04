@@ -29,7 +29,7 @@ namespace CrownlessWarband.Presentation.UI
         {
             public GameObject Root;
             public UnityEngine.UI.Button Button;
-            public UnityEngine.UI.Image Outline;
+            public UnityEngine.UI.Image PortraitIcon;
             public TextMeshProUGUI Label;
             public string BoundUnitId;
         }
@@ -49,6 +49,7 @@ namespace CrownlessWarband.Presentation.UI
         // 2. AI Policy Modal controls
         private TextMeshProUGUI _policyScopeText;
         private readonly PolicyTabSlot[] _policyTabs = new PolicyTabSlot[MaxPolicyTabs];
+        private UnityEngine.UI.Image _policySummaryPortraitIcon;
         private TextMeshProUGUI _policyUnitSummaryText;
         private TextMeshProUGUI _behaviorValueText;
         private TextMeshProUGUI _behaviorDescText;
@@ -72,7 +73,8 @@ namespace CrownlessWarband.Presentation.UI
 
         private static readonly Color OrbDamageColor = new Color(0.86f, 0.30f, 0.16f, 1f);
         private static readonly Color OrbStunColor = new Color(0.56f, 0.24f, 0.78f, 1f);
-        private static readonly Color BtnActiveColor = new Color(0.14f, 0.52f, 0.62f, 1f);
+        private static readonly Color BtnActiveColor = new Color(0.16f, 0.50f, 0.68f, 1f);
+        private static readonly Color BtnTabUnselectedColor = new Color(0.24f, 0.32f, 0.44f, 0.98f);
         private static readonly Color BtnGreenColor = new Color(0.14f, 0.48f, 0.32f, 1f);
 
         private void Awake()
@@ -225,24 +227,23 @@ namespace CrownlessWarband.Presentation.UI
             dimmer.raycastTarget = true;
             StretchFull(dimmer.rectTransform, 0f, 0f);
 
-            UnityEngine.UI.Image card = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image card = UguiThemeFactory.CreateThemedPanel(
                 "RewardModalCard",
                 dimmer.rectTransform,
-                UguiThemeFactory.PanelBg,
-                true);
+                UguiThemeFactory.GetModalFrameSprite(),
+                Color.white);
             RectTransform cardRt = card.rectTransform;
             cardRt.anchorMin = new Vector2(0.5f, 0.5f);
             cardRt.anchorMax = new Vector2(0.5f, 0.5f);
             cardRt.pivot = new Vector2(0.5f, 0.5f);
-            cardRt.sizeDelta = new Vector2(1120f, 560f);
+            cardRt.sizeDelta = new Vector2(1360f, 730f);
             cardRt.anchoredPosition = Vector2.zero;
-            UguiThemeFactory.CreateOutlineFrame("Outline", cardRt, UguiThemeFactory.AccentGold);
 
             TextMeshProUGUI title = UguiThemeFactory.CreateTmpText(
                 "RewardTitle",
                 cardRt,
                 "PHẦN THƯỞNG CHIẾN THẮNG — CHỌN 1 TRONG 3",
-                27f,
+                33f,
                 Color.white,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
@@ -250,29 +251,29 @@ namespace CrownlessWarband.Presentation.UI
                 title,
                 new Color(1.00f, 0.94f, 0.65f, 1f),
                 new Color(0.92f, 0.54f, 0.04f, 1f));
-            SetTopAnchored(title.rectTransform, 24f, 38f, 32f);
+            SetTopAnchored(title.rectTransform, 40f, 46f, 44f);
 
             _rewardRelicsSubtitle = UguiThemeFactory.CreateTmpText(
                 "RelicsSubtitle",
                 cardRt,
                 string.Empty,
-                15f,
+                17f,
                 UguiThemeFactory.TextMuted,
                 TextAnchor.MiddleCenter,
                 FontStyle.Normal);
             _rewardRelicsSubtitle.enableAutoSizing = true;
-            _rewardRelicsSubtitle.fontSizeMin = 11f;
-            _rewardRelicsSubtitle.fontSizeMax = 15f;
+            _rewardRelicsSubtitle.fontSizeMin = 13f;
+            _rewardRelicsSubtitle.fontSizeMax = 17f;
             _rewardRelicsSubtitle.overflowMode = TextOverflowModes.Truncate;
-            SetTopAnchored(_rewardRelicsSubtitle.rectTransform, 66f, 26f, 32f);
+            SetTopAnchored(_rewardRelicsSubtitle.rectTransform, 90f, 30f, 44f);
 
             RectTransform cardsRowRt = UguiThemeFactory.CreateRect("RewardCardsRow", cardRt);
             _rewardCardsContainer = cardsRowRt.gameObject;
             cardsRowRt.anchorMin = new Vector2(0.5f, 0.5f);
             cardsRowRt.anchorMax = new Vector2(0.5f, 0.5f);
             cardsRowRt.pivot = new Vector2(0.5f, 0.5f);
-            cardsRowRt.sizeDelta = new Vector2(1020f, 368f);
-            cardsRowRt.anchoredPosition = new Vector2(0f, -32f);
+            cardsRowRt.sizeDelta = new Vector2(1236f, 476f);
+            cardsRowRt.anchoredPosition = new Vector2(0f, -24f);
 
             UnityEngine.UI.HorizontalLayoutGroup rowLayout = cardsRowRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             rowLayout.spacing = 30f;
@@ -287,16 +288,20 @@ namespace CrownlessWarband.Presentation.UI
                 int capturedIndex = i;
                 RewardCardSlot slot = new RewardCardSlot();
 
-                UnityEngine.UI.Image slotBg = UguiThemeFactory.CreatePanel(
+                UnityEngine.UI.Image slotBg = UguiThemeFactory.CreateThemedPanel(
                     $"RewardCard_{i}",
                     cardsRowRt,
-                    UguiThemeFactory.PanelBgSoft,
-                    true);
+                    UguiThemeFactory.GetCharacterCardSprite(),
+                    Color.white);
                 RectTransform slotRt = slotBg.rectTransform;
-                slotRt.sizeDelta = new Vector2(320f, 360f);
+                slotRt.sizeDelta = new Vector2(392f, 466f);
 
                 slot.Root = slotBg.gameObject;
-                slot.BorderOutline = UguiThemeFactory.CreateOutlineFrame("Outline", slotRt, UguiThemeFactory.AccentGold);
+                slot.BorderOutline = UguiThemeFactory.CreateOutlineFrame("Outline", slotRt, new Color(1f, 1f, 1f, 0.25f));
+                RectTransform outRt = slot.BorderOutline.rectTransform;
+                outRt.offsetMin = new Vector2(12f, 12f);
+                outRt.offsetMax = new Vector2(-12f, -12f);
+                slot.BorderOutline.gameObject.SetActive(false);
 
                 slot.BadgeBg = UguiThemeFactory.CreatePanel("TypeBadge", slotRt, UguiThemeFactory.AccentGold, true);
                 slot.BadgeBg.raycastTarget = false;
@@ -304,69 +309,69 @@ namespace CrownlessWarband.Presentation.UI
                 badgeRt.anchorMin = new Vector2(0.5f, 1f);
                 badgeRt.anchorMax = new Vector2(0.5f, 1f);
                 badgeRt.pivot = new Vector2(0.5f, 1f);
-                badgeRt.sizeDelta = new Vector2(240f, 30f);
-                badgeRt.anchoredPosition = new Vector2(0f, -20f);
+                badgeRt.sizeDelta = new Vector2(276f, 36f);
+                badgeRt.anchoredPosition = new Vector2(0f, -30f);
 
                 slot.BadgeText = UguiThemeFactory.CreateTmpText(
                     "BadgeLabel",
                     badgeRt,
                     string.Empty,
-                    13f,
+                    15f,
                     new Color(0.05f, 0.07f, 0.11f, 1f),
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
-                StretchFull(slot.BadgeText.rectTransform, 6f, 2f);
+                StretchFull(slot.BadgeText.rectTransform, 8f, 2f);
 
                 slot.TitleText = UguiThemeFactory.CreateTmpText(
                     "CardTitle",
                     slotRt,
                     string.Empty,
-                    18f,
+                    22f,
                     UguiThemeFactory.TextPrimary,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
                 slot.TitleText.enableAutoSizing = true;
-                slot.TitleText.fontSizeMin = 12f;
-                slot.TitleText.fontSizeMax = 18f;
+                slot.TitleText.fontSizeMin = 15f;
+                slot.TitleText.fontSizeMax = 22f;
                 slot.TitleText.overflowMode = TextOverflowModes.Truncate;
                 RectTransform titleRt = slot.TitleText.rectTransform;
                 titleRt.anchorMin = new Vector2(0f, 1f);
                 titleRt.anchorMax = new Vector2(1f, 1f);
                 titleRt.pivot = new Vector2(0.5f, 1f);
-                titleRt.offsetMin = new Vector2(18f, -124f);
-                titleRt.offsetMax = new Vector2(-18f, -64f);
+                titleRt.offsetMin = new Vector2(28f, -146f);
+                titleRt.offsetMax = new Vector2(-28f, -78f);
 
                 slot.DescText = UguiThemeFactory.CreateTmpText(
                     "CardDesc",
                     slotRt,
                     string.Empty,
-                    14f,
+                    17f,
                     UguiThemeFactory.TextMuted,
                     TextAnchor.UpperCenter,
                     FontStyle.Normal);
                 slot.DescText.enableAutoSizing = true;
-                slot.DescText.fontSizeMin = 11f;
-                slot.DescText.fontSizeMax = 14f;
+                slot.DescText.fontSizeMin = 13f;
+                slot.DescText.fontSizeMax = 17f;
                 slot.DescText.overflowMode = TextOverflowModes.Truncate;
                 RectTransform descRt = slot.DescText.rectTransform;
                 descRt.anchorMin = new Vector2(0f, 0f);
                 descRt.anchorMax = new Vector2(1f, 1f);
-                descRt.offsetMin = new Vector2(20f, 84f);
-                descRt.offsetMax = new Vector2(-20f, -134f);
+                descRt.offsetMin = new Vector2(30f, 122f);
+                descRt.offsetMax = new Vector2(-30f, -156f);
 
-                slot.SelectButton = UguiThemeFactory.CreateTmpButton(
+                slot.SelectButton = UguiThemeFactory.CreateThemedButton(
                     "SelectRewardButton",
                     slotRt,
                     "CHỌN NÂNG CẤP",
-                    BtnGreenColor,
-                    15f);
-                UguiThemeFactory.CreateOutlineFrame("Outline", slot.SelectButton.transform, UguiThemeFactory.HpGreen);
+                    UguiThemeFactory.GetGoldButtonSprite(),
+                    Color.white,
+                    20f);
                 RectTransform btnRt = slot.SelectButton.GetComponent<RectTransform>();
                 btnRt.anchorMin = new Vector2(0f, 0f);
                 btnRt.anchorMax = new Vector2(1f, 0f);
                 btnRt.pivot = new Vector2(0.5f, 0f);
-                btnRt.offsetMin = new Vector2(22f, 20f);
-                btnRt.offsetMax = new Vector2(-22f, 68f);
+                btnRt.offsetMin = new Vector2(30f, 30f);
+                btnRt.offsetMax = new Vector2(-30f, 104f);
                 slot.SelectButton.onClick.AddListener(() => OnClickSelectReward(capturedIndex));
 
                 _rewardCards[i] = slot;
@@ -377,7 +382,7 @@ namespace CrownlessWarband.Presentation.UI
             _rewardEmptyFallback = emptyRt.gameObject;
             emptyRt.anchorMin = new Vector2(0.5f, 0.5f);
             emptyRt.anchorMax = new Vector2(0.5f, 0.5f);
-            emptyRt.sizeDelta = new Vector2(420f, 160f);
+            emptyRt.sizeDelta = new Vector2(440f, 180f);
             emptyRt.anchoredPosition = new Vector2(0f, -20f);
 
             TextMeshProUGUI emptyMsg = UguiThemeFactory.CreateTmpText(
@@ -395,14 +400,13 @@ namespace CrownlessWarband.Presentation.UI
                 emptyRt,
                 "Quay về Bản đồ",
                 BtnActiveColor,
-                16f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", _rewardEmptyReturnButton.transform, UguiThemeFactory.AllyCyan);
+                18f);
             RectTransform retRt = _rewardEmptyReturnButton.GetComponent<RectTransform>();
             retRt.anchorMin = new Vector2(0.5f, 0f);
             retRt.anchorMax = new Vector2(0.5f, 0f);
             retRt.pivot = new Vector2(0.5f, 0f);
-            retRt.sizeDelta = new Vector2(240f, 52f);
-            retRt.anchoredPosition = new Vector2(0f, 20f);
+            retRt.sizeDelta = new Vector2(270f, 68f);
+            retRt.anchoredPosition = new Vector2(0f, 18f);
             _rewardEmptyReturnButton.onClick.AddListener(OnClickRewardEmptyReturn);
             _rewardEmptyFallback.SetActive(false);
         }
@@ -481,24 +485,23 @@ namespace CrownlessWarband.Presentation.UI
             dimmer.raycastTarget = true;
             StretchFull(dimmer.rectTransform, 0f, 0f);
 
-            UnityEngine.UI.Image modal = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image modal = UguiThemeFactory.CreateThemedPanel(
                 "AiPolicyModal",
                 dimmer.rectTransform,
-                UguiThemeFactory.PanelBg,
-                true);
+                UguiThemeFactory.GetModalFrameSprite(),
+                Color.white);
             RectTransform modalRt = modal.rectTransform;
             modalRt.anchorMin = new Vector2(0.5f, 0.5f);
             modalRt.anchorMax = new Vector2(0.5f, 0.5f);
             modalRt.pivot = new Vector2(0.5f, 0.5f);
-            modalRt.sizeDelta = new Vector2(740f, 560f);
+            modalRt.sizeDelta = new Vector2(1060f, 776f);
             modalRt.anchoredPosition = Vector2.zero;
-            UguiThemeFactory.CreateOutlineFrame("Outline", modalRt, UguiThemeFactory.AllyCyan);
 
             TextMeshProUGUI title = UguiThemeFactory.CreateTmpText(
                 "PolicyTitle",
                 modalRt,
                 "CẤU HÌNH CHIẾN THUẬT AI (UNIT AI POLICY)",
-                24f,
+                29f,
                 Color.white,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
@@ -506,23 +509,23 @@ namespace CrownlessWarband.Presentation.UI
                 title,
                 new Color(1.00f, 0.94f, 0.65f, 1f),
                 new Color(0.92f, 0.54f, 0.04f, 1f));
-            SetTopAnchored(title.rectTransform, 18f, 32f, 24f);
+            SetTopAnchored(title.rectTransform, 40f, 42f, 58f);
 
             _policyScopeText = UguiThemeFactory.CreateTmpText(
                 "PolicyScopeNote",
                 modalRt,
                 string.Empty,
-                13f,
+                15f,
                 UguiThemeFactory.TextMuted,
                 TextAnchor.MiddleCenter,
                 FontStyle.Italic);
-            SetTopAnchored(_policyScopeText.rectTransform, 50f, 22f, 24f);
+            SetTopAnchored(_policyScopeText.rectTransform, 86f, 26f, 58f);
 
-            // Top row: 5 Unit Tabs
+            // Top row: 5 Unit Tabs (taller buttons)
             RectTransform tabsRowRt = UguiThemeFactory.CreateRect("UnitTabsRow", modalRt);
-            SetTopAnchored(tabsRowRt, 82f, 40f, 24f);
+            SetTopAnchored(tabsRowRt, 120f, 62f, 58f);
             UnityEngine.UI.HorizontalLayoutGroup tabsLayout = tabsRowRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            tabsLayout.spacing = 8f;
+            tabsLayout.spacing = 12f;
             tabsLayout.childAlignment = TextAnchor.MiddleCenter;
             tabsLayout.childControlWidth = true;
             tabsLayout.childControlHeight = true;
@@ -537,31 +540,79 @@ namespace CrownlessWarband.Presentation.UI
                     $"PolicyTab_{i}",
                     tabsRowRt,
                     string.Empty,
-                    UguiThemeFactory.PanelBgSoft,
-                    13f);
+                    BtnTabUnselectedColor,
+                    16f);
+                RectTransform tabRt = tabBtn.GetComponent<RectTransform>();
                 tab.Root = tabBtn.gameObject;
                 tab.Button = tabBtn;
-                tab.Outline = UguiThemeFactory.CreateOutlineFrame("Outline", tabBtn.transform, new Color(0.4f, 0.48f, 0.60f, 0.6f));
+
+                UnityEngine.UI.Image tabPort = UguiThemeFactory.CreatePanel("Portrait", tabRt, Color.white, false);
+                tabPort.raycastTarget = false;
+                tabPort.preserveAspect = true;
+                RectTransform tpRt = tabPort.rectTransform;
+                tpRt.anchorMin = new Vector2(0f, 0.5f);
+                tpRt.anchorMax = new Vector2(0f, 0.5f);
+                tpRt.pivot = new Vector2(0f, 0.5f);
+                tpRt.sizeDelta = new Vector2(38f, 38f);
+                tpRt.anchoredPosition = new Vector2(10f, 0f);
+                tab.PortraitIcon = tabPort;
+                tab.PortraitIcon.gameObject.SetActive(false);
+
                 tab.Label = tabBtn.GetComponentInChildren<TextMeshProUGUI>();
+                RectTransform lblRt = tab.Label.rectTransform;
+                lblRt.anchorMin = Vector2.zero;
+                lblRt.anchorMax = Vector2.one;
+                lblRt.offsetMin = new Vector2(52f, 2f);
+                lblRt.offsetMax = new Vector2(-10f, -2f);
+                tab.Label.alignment = TextAlignmentOptions.MidlineLeft;
+                tab.Label.enableAutoSizing = true;
+                tab.Label.fontSizeMin = 12f;
+                tab.Label.fontSizeMax = 16f;
+                tab.Label.overflowMode = TextOverflowModes.Truncate;
+
                 tabBtn.onClick.AddListener(() => OnClickSelectPolicyTab(capturedIndex));
                 tab.Root.SetActive(false);
                 _policyTabs[i] = tab;
             }
 
+            RectTransform summaryRowRt = UguiThemeFactory.CreateRect("UnitSummaryRow", modalRt);
+            SetTopAnchored(summaryRowRt, 192f, 36f, 58f);
+
+            UnityEngine.UI.Image sumPort = UguiThemeFactory.CreatePanel("SummaryPortrait", summaryRowRt, Color.white, false);
+            sumPort.raycastTarget = false;
+            sumPort.preserveAspect = true;
+            RectTransform spRt = sumPort.rectTransform;
+            spRt.anchorMin = new Vector2(0f, 0.5f);
+            spRt.anchorMax = new Vector2(0f, 0.5f);
+            spRt.pivot = new Vector2(0f, 0.5f);
+            spRt.sizeDelta = new Vector2(32f, 32f);
+            spRt.anchoredPosition = new Vector2(12f, 0f);
+            UguiThemeFactory.CreateOutlineFrame("Outline", spRt, UguiThemeFactory.AllyCyan);
+            _policySummaryPortraitIcon = sumPort;
+            _policySummaryPortraitIcon.gameObject.SetActive(false);
+
             _policyUnitSummaryText = UguiThemeFactory.CreateTmpText(
                 "UnitSummary",
-                modalRt,
+                summaryRowRt,
                 string.Empty,
-                14f,
+                16f,
                 UguiThemeFactory.AllyCyan,
-                TextAnchor.MiddleCenter,
+                TextAnchor.MiddleLeft,
                 FontStyle.Bold);
-            SetTopAnchored(_policyUnitSummaryText.rectTransform, 130f, 26f, 24f);
+            _policyUnitSummaryText.enableAutoSizing = true;
+            _policyUnitSummaryText.fontSizeMin = 12f;
+            _policyUnitSummaryText.fontSizeMax = 16f;
+            _policyUnitSummaryText.overflowMode = TextOverflowModes.Truncate;
+            RectTransform sumTxtRt = _policyUnitSummaryText.rectTransform;
+            sumTxtRt.anchorMin = Vector2.zero;
+            sumTxtRt.anchorMax = Vector2.one;
+            sumTxtRt.offsetMin = new Vector2(54f, 0f);
+            sumTxtRt.offsetMax = new Vector2(-8f, 0f);
 
             // 3 Policy Setting Groups
             BuildPolicyRow(
                 modalRt,
-                166f,
+                236f,
                 "1. BEHAVIOR PRESET (Phong cách hành vi)",
                 out _behaviorValueText,
                 out _behaviorDescText,
@@ -570,7 +621,7 @@ namespace CrownlessWarband.Presentation.UI
 
             BuildPolicyRow(
                 modalRt,
-                268f,
+                364f,
                 "2. TARGET PRIORITY (Ưu tiên mục tiêu)",
                 out _targetValueText,
                 out _targetDescText,
@@ -579,26 +630,26 @@ namespace CrownlessWarband.Presentation.UI
 
             BuildPolicyRow(
                 modalRt,
-                370f,
+                492f,
                 "3. SKILL CONDITION (Điều kiện dùng kỹ năng)",
                 out _conditionValueText,
                 out _conditionDescText,
                 out _conditionNextButton);
             _conditionNextButton.onClick.AddListener(OnClickCycleSkillCondition);
 
-            _policySaveCloseButton = UguiThemeFactory.CreateTmpButton(
+            _policySaveCloseButton = UguiThemeFactory.CreateThemedButton(
                 "SaveClosePolicyButton",
                 modalRt,
                 "Lưu & Đóng",
-                BtnActiveColor,
-                16f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", _policySaveCloseButton.transform, UguiThemeFactory.AllyCyan);
+                UguiThemeFactory.GetGoldButtonSprite(),
+                Color.white,
+                20f);
             RectTransform closeRt = _policySaveCloseButton.GetComponent<RectTransform>();
             closeRt.anchorMin = new Vector2(0.5f, 0f);
             closeRt.anchorMax = new Vector2(0.5f, 0f);
             closeRt.pivot = new Vector2(0.5f, 0f);
-            closeRt.sizeDelta = new Vector2(220f, 44f);
-            closeRt.anchoredPosition = new Vector2(0f, 20f);
+            closeRt.sizeDelta = new Vector2(290f, 68f);
+            closeRt.anchoredPosition = new Vector2(0f, 42f);
             _policySaveCloseButton.onClick.AddListener(OnClickClosePolicyModal);
         }
 
@@ -610,75 +661,77 @@ namespace CrownlessWarband.Presentation.UI
             out TextMeshProUGUI descText,
             out UnityEngine.UI.Button nextButton)
         {
-            UnityEngine.UI.Image rowBg = UguiThemeFactory.CreatePanel("PolicyRow", parent, UguiThemeFactory.PanelBgSoft, true);
+            UnityEngine.UI.Image rowBg = UguiThemeFactory.CreateThemedPanel(
+                "PolicyRow",
+                parent,
+                UguiThemeFactory.GetFooterBarSprite(),
+                Color.white);
             RectTransform rowRt = rowBg.rectTransform;
-            SetTopAnchored(rowRt, topOffset, 90f, 24f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", rowRt, new Color(0.32f, 0.40f, 0.54f, 0.5f));
+            SetTopAnchored(rowRt, topOffset, 118f, 58f);
 
             TextMeshProUGUI label = UguiThemeFactory.CreateTmpText(
                 "GroupTitle",
                 rowRt,
                 sectionTitle,
-                13f,
+                15f,
                 UguiThemeFactory.TextMuted,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
             RectTransform lblRt = label.rectTransform;
             lblRt.anchorMin = new Vector2(0f, 1f);
-            lblRt.anchorMax = new Vector2(0.7f, 1f);
+            lblRt.anchorMax = new Vector2(0.66f, 1f);
             lblRt.pivot = new Vector2(0f, 1f);
-            lblRt.offsetMin = new Vector2(14f, -26f);
-            lblRt.offsetMax = new Vector2(0f, -6f);
+            lblRt.offsetMin = new Vector2(28f, -34f);
+            lblRt.offsetMax = new Vector2(0f, -12f);
 
             valueText = UguiThemeFactory.CreateTmpText(
                 "CurrentValue",
                 rowRt,
                 string.Empty,
-                16f,
+                19f,
                 UguiThemeFactory.AccentGold,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
             valueText.enableAutoSizing = true;
-            valueText.fontSizeMin = 12f;
-            valueText.fontSizeMax = 16f;
+            valueText.fontSizeMin = 14f;
+            valueText.fontSizeMax = 19f;
             valueText.overflowMode = TextOverflowModes.Truncate;
             RectTransform valRt = valueText.rectTransform;
-            valRt.anchorMin = new Vector2(0f, 0.44f);
-            valRt.anchorMax = new Vector2(0.70f, 0.72f);
-            valRt.offsetMin = new Vector2(14f, 0f);
+            valRt.anchorMin = new Vector2(0f, 0.42f);
+            valRt.anchorMax = new Vector2(0.66f, 0.72f);
+            valRt.offsetMin = new Vector2(28f, 0f);
             valRt.offsetMax = Vector2.zero;
 
             descText = UguiThemeFactory.CreateTmpText(
                 "PresetDesc",
                 rowRt,
                 string.Empty,
-                12f,
+                14f,
                 UguiThemeFactory.TextPrimary,
                 TextAnchor.MiddleLeft,
                 FontStyle.Normal);
             descText.enableAutoSizing = true;
-            descText.fontSizeMin = 10f;
-            descText.fontSizeMax = 12f;
+            descText.fontSizeMin = 12f;
+            descText.fontSizeMax = 14f;
             descText.overflowMode = TextOverflowModes.Truncate;
             RectTransform descRt = descText.rectTransform;
-            descRt.anchorMin = new Vector2(0f, 0.04f);
-            descRt.anchorMax = new Vector2(0.70f, 0.43f);
-            descRt.offsetMin = new Vector2(14f, 4f);
+            descRt.anchorMin = new Vector2(0f, 0.08f);
+            descRt.anchorMax = new Vector2(0.66f, 0.42f);
+            descRt.offsetMin = new Vector2(28f, 10f);
             descRt.offsetMax = Vector2.zero;
 
             nextButton = UguiThemeFactory.CreateTmpButton(
                 "NextOptionButton",
                 rowRt,
                 "Đổi / Tiếp theo ->",
-                new Color(0.16f, 0.24f, 0.36f, 1f),
-                14f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", nextButton.transform, UguiThemeFactory.AllyCyan);
+                new Color(0.22f, 0.40f, 0.58f, 1f),
+                17f);
             RectTransform btnRt = nextButton.GetComponent<RectTransform>();
             btnRt.anchorMin = new Vector2(1f, 0.5f);
             btnRt.anchorMax = new Vector2(1f, 0.5f);
             btnRt.pivot = new Vector2(1f, 0.5f);
-            btnRt.sizeDelta = new Vector2(180f, 44f);
-            btnRt.anchoredPosition = new Vector2(-14f, 0f);
+            btnRt.sizeDelta = new Vector2(230f, 68f);
+            btnRt.anchoredPosition = new Vector2(-28f, 0f);
         }
 
         private void RefreshPolicyModalContents()
@@ -739,13 +792,24 @@ namespace CrownlessWarband.Presentation.UI
                 tab.Label.text = u.IsAlive ? unitName : $"{unitName} (KO)";
                 tab.Label.color = u.IsAlive ? UguiThemeFactory.TextPrimary : UguiThemeFactory.TextMuted;
                 bool isSelected = selectedUnit != null && u.InstanceId == selectedUnit.InstanceId;
-                tab.Outline.color = isSelected ? UguiThemeFactory.AllyCyan : new Color(0.4f, 0.48f, 0.60f, 0.55f);
-                Color tabBg = isSelected ? BtnActiveColor : (u.IsAlive ? UguiThemeFactory.PanelBgSoft : new Color(0.08f, 0.10f, 0.14f, 0.72f));
+                Color tabBg = isSelected ? BtnActiveColor : (u.IsAlive ? BtnTabUnselectedColor : new Color(0.18f, 0.22f, 0.28f, 0.75f));
                 SetButtonColor(tab.Button, tabBg);
+
+                if (tab.PortraitIcon != null && UnitSpriteAnimationSet.TryGetPortrait(u, out Sprite tabSprite))
+                {
+                    tab.PortraitIcon.sprite = tabSprite;
+                    tab.PortraitIcon.color = u.IsAlive ? Color.white : new Color(0.45f, 0.45f, 0.48f, 0.78f);
+                    tab.PortraitIcon.gameObject.SetActive(true);
+                }
+                else if (tab.PortraitIcon != null)
+                {
+                    tab.PortraitIcon.gameObject.SetActive(false);
+                }
             }
 
             if (selectedUnit == null)
             {
+                if (_policySummaryPortraitIcon != null) _policySummaryPortraitIcon.gameObject.SetActive(false);
                 _policyUnitSummaryText.text = "Không có tướng khả dụng";
                 _behaviorValueText.text = "-";
                 _behaviorDescText.text = string.Empty;
@@ -762,6 +826,19 @@ namespace CrownlessWarband.Presentation.UI
             }
 
             UnitAIPolicy policy = selectedUnit.AIPolicy;
+            if (_policySummaryPortraitIcon != null)
+            {
+                if (UnitSpriteAnimationSet.TryGetPortrait(selectedUnit, out Sprite summarySprite))
+                {
+                    _policySummaryPortraitIcon.sprite = summarySprite;
+                    _policySummaryPortraitIcon.color = selectedUnit.IsAlive ? Color.white : new Color(0.45f, 0.45f, 0.48f, 0.78f);
+                    _policySummaryPortraitIcon.gameObject.SetActive(true);
+                }
+                else
+                {
+                    _policySummaryPortraitIcon.gameObject.SetActive(false);
+                }
+            }
             _policyUnitSummaryText.text =
                 $"{selectedUnit.Name} [{selectedUnit.Role}]  •  HP: {selectedUnit.CurrentHP}/{selectedUnit.MaxHP}  •  ATK {selectedUnit.Attack} / DEF {selectedUnit.Defense} / SPD {selectedUnit.Speed}";
 

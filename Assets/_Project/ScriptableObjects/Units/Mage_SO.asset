@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mage_SO
   m_EditorClassIdentifier: CrownlessWarband.Data::CrownlessWarband.Data.UnitDataSO
   CharacterId: p_mage
-  UnitName: Mage
+  UnitName: Kalvin
   DefaultTeam: 0
   Role: 3
   DefaultRow: 1

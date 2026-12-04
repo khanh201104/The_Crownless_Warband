@@ -1,22 +1,25 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CrownlessWarband.Presentation.BattleView
 {
     /// <summary>
-    /// Quản lý Object Pool 32 phần tử hiệu ứng chiến đấu 2D (Procedural Texture + Zero-GC).
-    /// Hỗ trợ vệt chém cận chiến, tia đạn tầm xa, vòng sóng xung kích, khiên chắn, hạt sáng và bùng nổ Phase Boss.
+    /// Quản lý Object Pool 32 phần tử hiệu ứng chiến đấu 2D (Pixel-Art Sprite Sheet + Procedural Fallback, Zero-GC).
+    /// Hỗ trợ vệt chém cận chiến, tia đạn tầm xa, AoE, Impact, Heal, Shield Dome, Status và bùng nổ Phase Boss.
     /// </summary>
     public class CombatVfxManager : MonoBehaviour
     {
         private const int PoolSize = 32;
-        private const int VfxSortingOrder = 3;
+        private const int VfxSortingOrder = 100;
 
         private enum VfxMotionType
         {
             ExpandAndFade,
             ProjectileLinear,
-            SlashSweep
+            SlashSweep,
+            AnimatedSheet,
+            ProjectileAnimated
         }
 
         private struct VfxInstance
@@ -36,6 +39,10 @@ namespace CrownlessWarband.Presentation.BattleView
             public float EndAngleDeg;
             public float RiseSpeed;
             public Color BaseColor;
+            public Sprite[] Frames;
+            public int FrameCount;
+            public bool LoopFrames;
+            public float AnimFps;
         }
 
         private static Sprite _slashArcSprite;
@@ -115,6 +122,48 @@ namespace CrownlessWarband.Presentation.BattleView
                         break;
                     }
 
+                    case VfxMotionType.AnimatedSheet:
+                    {
+                        Sprite[] frames = _pool[i].Frames;
+                        int frameCount = _pool[i].FrameCount;
+                        if (frames != null && frameCount > 0)
+                        {
+                            int frameIdx = _pool[i].LoopFrames
+                                ? ((int)(_pool[i].Elapsed * _pool[i].AnimFps)) % frameCount
+                                : Mathf.Clamp((int)(t * frameCount), 0, frameCount - 1);
+                            if (frameIdx < 0) frameIdx = 0;
+                            sr.sprite = frames[frameIdx];
+                        }
+
+                        tr.position = _pool[i].StartPos;
+                        tr.localRotation = Quaternion.Euler(0f, 0f, _pool[i].StartAngleDeg);
+                        tr.localScale = Vector3.Lerp(_pool[i].StartScale, _pool[i].EndScale, t);
+                        float fade = t > 0.85f ? Mathf.Clamp01((1f - t) / 0.15f) : 1f;
+                        col.a *= fade;
+                        sr.color = col;
+                        break;
+                    }
+
+                    case VfxMotionType.ProjectileAnimated:
+                    {
+                        Sprite[] frames = _pool[i].Frames;
+                        int frameCount = _pool[i].FrameCount;
+                        if (frames != null && frameCount > 0)
+                        {
+                            int frameIdx = ((int)(_pool[i].Elapsed * _pool[i].AnimFps)) % frameCount;
+                            if (frameIdx < 0) frameIdx = 0;
+                            sr.sprite = frames[frameIdx];
+                        }
+
+                        tr.position = Vector3.Lerp(_pool[i].StartPos, _pool[i].EndPos, t);
+                        tr.localRotation = Quaternion.Euler(0f, 0f, _pool[i].StartAngleDeg);
+                        tr.localScale = _pool[i].StartScale;
+                        float fade = t > 0.88f ? Mathf.Clamp01((1f - t) / 0.12f) : 1f;
+                        col.a *= fade;
+                        sr.color = col;
+                        break;
+                    }
+
                     default: // ExpandAndFade
                     {
                         float easeOut = 1f - (1f - t) * (1f - t);
@@ -156,10 +205,124 @@ namespace CrownlessWarband.Presentation.BattleView
             }
         }
 
+        public void SpawnVfx(
+            CombatVfxType type,
+            Vector3 worldPos,
+            Color? tintOverride = null,
+            float scaleMultiplier = 1f,
+            bool flipX = false,
+            float speedMultiplier = 1f)
+        {
+            EnsurePoolInitialized();
+            float speed = Mathf.Max(0.25f, speedMultiplier);
+
+            if (!CombatVfxLibrary.TryGet(type, out CombatVfxClip clip) || clip.Frames == null || clip.Frames.Length == 0)
+            {
+                SpawnProceduralFallback(type, worldPos, tintOverride ?? Color.white, speed);
+                return;
+            }
+
+            Vector3 spawnPos = new Vector3(worldPos.x, worldPos.y, -0.15f);
+            float scale = clip.WorldScale * Mathf.Max(0.1f, scaleMultiplier);
+            Color tint = tintOverride ?? Color.white;
+            float duration = clip.DefaultDuration / speed;
+            bool applyFlip = clip.SupportsFlipX && flipX;
+
+            int idx = AcquireSlot();
+            StartAnimatedSlot(
+                idx,
+                clip.Frames,
+                clip.Loop,
+                VfxMotionType.AnimatedSheet,
+                spawnPos,
+                spawnPos,
+                new Vector3(scale, scale, 1f),
+                new Vector3(scale, scale, 1f),
+                0f,
+                duration,
+                tint,
+                applyFlip);
+        }
+
+        public void SpawnAnimatedProjectile(
+            CombatVfxType type,
+            Vector3 fromPos,
+            Vector3 toPos,
+            Color? tintOverride = null,
+            float scaleMultiplier = 1f,
+            float speedMultiplier = 1f)
+        {
+            EnsurePoolInitialized();
+            float speed = Mathf.Max(0.25f, speedMultiplier);
+
+            if (!CombatVfxLibrary.TryGet(type, out CombatVfxClip clip) || clip.Frames == null || clip.Frames.Length == 0)
+            {
+                SpawnProjectile(fromPos, toPos, tintOverride ?? new Color(1.0f, 0.80f, 0.20f, 1f), speed);
+                return;
+            }
+
+            Vector3 startPos = new Vector3(fromPos.x, fromPos.y, -0.16f);
+            Vector3 endPos = new Vector3(toPos.x, toPos.y, -0.16f);
+            Vector3 delta = endPos - startPos;
+            float angleDeg = delta.sqrMagnitude > 0.0001f ? Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg : 0f;
+            float scale = clip.WorldScale * Mathf.Max(0.1f, scaleMultiplier);
+            Color tint = tintOverride ?? Color.white;
+            float duration = clip.DefaultDuration / speed;
+
+            int idx = AcquireSlot();
+            StartAnimatedSlot(
+                idx,
+                clip.Frames,
+                true,
+                VfxMotionType.ProjectileAnimated,
+                startPos,
+                endPos,
+                new Vector3(scale, scale, 1f),
+                new Vector3(scale, scale, 1f),
+                angleDeg,
+                duration,
+                tint,
+                false);
+        }
+
+        private void SpawnProceduralFallback(CombatVfxType type, Vector3 worldPos, Color tint, float speed)
+        {
+            switch (type)
+            {
+                case CombatVfxType.SlashSteel:
+                case CombatVfxType.SlashBrutal:
+                case CombatVfxType.SlamEarthshatter:
+                    SpawnSlashArc(worldPos - Vector3.right * 0.6f, worldPos, tint, speed);
+                    break;
+                case CombatVfxType.SupportHeal:
+                    SpawnHealSparkle(worldPos, speed);
+                    break;
+                case CombatVfxType.DefenseShieldDome:
+                    SpawnShieldDome(worldPos, false, speed);
+                    break;
+                case CombatVfxType.BossPhaseBurst:
+                    SpawnBossPhaseBurst(worldPos, 2, speed);
+                    break;
+                case CombatVfxType.ImpactHeavyCrit:
+                case CombatVfxType.ImpactHit:
+                    SpawnHitSpark(worldPos, tint, type == CombatVfxType.ImpactHeavyCrit, speed);
+                    break;
+                default:
+                    SpawnShockwave(worldPos, tint, 2.0f, 0.36f, speed);
+                    break;
+            }
+        }
+
         public void SpawnSlashArc(Vector3 fromPos, Vector3 targetPos, Color color, float speedMultiplier = 1f)
         {
             EnsurePoolInitialized();
             float speed = Mathf.Max(0.25f, speedMultiplier);
+
+            if (CombatVfxLibrary.TryGet(CombatVfxType.SlashSteel, out _))
+            {
+                SpawnVfx(CombatVfxType.SlashSteel, targetPos, null, 1f, targetPos.x < fromPos.x, speed);
+                return;
+            }
 
             Vector3 dir = targetPos - fromPos;
             dir.z = 0f;
@@ -488,6 +651,58 @@ namespace CrownlessWarband.Presentation.BattleView
             return bestIdx;
         }
 
+        private void StartAnimatedSlot(
+            int index,
+            Sprite[] frames,
+            bool loopFrames,
+            VfxMotionType motion,
+            Vector3 startPos,
+            Vector3 endPos,
+            Vector3 startScale,
+            Vector3 endScale,
+            float angleDeg,
+            float duration,
+            Color baseColor,
+            bool flipX)
+        {
+            if (index < 0 || index >= PoolSize || frames == null || frames.Length == 0) return;
+
+            float safeDuration = Mathf.Max(0.04f, duration);
+            _pool[index].Active = true;
+            _pool[index].Motion = motion;
+            _pool[index].Elapsed = 0f;
+            _pool[index].Duration = safeDuration;
+            _pool[index].StartPos = startPos;
+            _pool[index].EndPos = endPos;
+            _pool[index].StartScale = startScale;
+            _pool[index].EndScale = endScale;
+            _pool[index].StartAngleDeg = angleDeg;
+            _pool[index].EndAngleDeg = angleDeg;
+            _pool[index].RiseSpeed = 0f;
+            _pool[index].BaseColor = baseColor;
+            _pool[index].Frames = frames;
+            _pool[index].FrameCount = frames.Length;
+            _pool[index].LoopFrames = loopFrames;
+            _pool[index].AnimFps = frames.Length / safeDuration;
+
+            Transform tr = _pool[index].Tr;
+            if (tr != null)
+            {
+                tr.position = startPos;
+                tr.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+                tr.localScale = startScale;
+            }
+
+            SpriteRenderer sr = _pool[index].Renderer;
+            if (sr != null)
+            {
+                sr.flipX = flipX;
+                sr.sprite = frames[0];
+                sr.color = baseColor;
+                sr.enabled = true;
+            }
+        }
+
         private void StartSlot(
             int index,
             Sprite sprite,
@@ -516,6 +731,10 @@ namespace CrownlessWarband.Presentation.BattleView
             _pool[index].EndAngleDeg = endAngleDeg;
             _pool[index].RiseSpeed = riseSpeed;
             _pool[index].BaseColor = baseColor;
+            _pool[index].Frames = null;
+            _pool[index].FrameCount = 0;
+            _pool[index].LoopFrames = false;
+            _pool[index].AnimFps = 0f;
 
             Transform tr = _pool[index].Tr;
             if (tr != null)
@@ -528,6 +747,7 @@ namespace CrownlessWarband.Presentation.BattleView
             SpriteRenderer sr = _pool[index].Renderer;
             if (sr != null)
             {
+                sr.flipX = false;
                 sr.sprite = sprite;
                 sr.color = baseColor;
                 sr.enabled = true;

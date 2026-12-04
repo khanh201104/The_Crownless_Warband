@@ -1,0 +1,650 @@
+fileFormatVersion: 2
+guid: 8aee129c91966db4baed9253d9dc1043
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1681254736384586557
+    second: VFX_Env_AcidRain_0
+  - first:
+      213: -3306115661766482063
+    second: VFX_Env_AcidRain_1
+  - first:
+      213: 7955143335577611651
+    second: VFX_Env_AcidRain_2
+  - first:
+      213: 2931992854299494744
+    second: VFX_Env_AcidRain_3
+  - first:
+      213: 2447514691084419332
+    second: VFX_Env_AcidRain_4
+  - first:
+      213: 1058464380177181161
+    second: VFX_Env_AcidRain_5
+  - first:
+      213: -6618075647677604064
+    second: VFX_Env_AcidRain_6
+  - first:
+      213: -8286096139813025435
+    second: VFX_Env_AcidRain_7
+  - first:
+      213: -3167932790721253650
+    second: VFX_Env_AcidRain_8
+  - first:
+      213: 8698988946070606041
+    second: VFX_Env_AcidRain_9
+  - first:
+      213: -7555204173523369537
+    second: VFX_Env_AcidRain_10
+  - first:
+      213: -577122455092919814
+    second: VFX_Env_AcidRain_11
+  - first:
+      213: 393671239857609844
+    second: VFX_Env_AcidRain_12
+  - first:
+      213: -5735445901835644618
+    second: VFX_Env_AcidRain_13
+  - first:
+      213: -9131992862112286986
+    second: VFX_Env_AcidRain_14
+  - first:
+      213: 1806780779682903449
+    second: VFX_Env_AcidRain_15
+  - first:
+      213: -4067456591012675655
+    second: VFX_Env_AcidRain_16
+  - first:
+      213: 2336113851721390190
+    second: VFX_Env_AcidRain_17
+  - first:
+      213: 868905507428777235
+    second: VFX_Env_AcidRain_18
+  - first:
+      213: 6389631364754922030
+    second: VFX_Env_AcidRain_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_0
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 52
+        width: 20
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d33752b6644055710800000000000000
+      internalID: 1681254736384586557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_1
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 0
+        width: 102
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 177ad0a72515e12d0800000000000000
+      internalID: -3306115661766482063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_2
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 0
+        width: 88
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38d6b6e27b8566e60800000000000000
+      internalID: 7955143335577611651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_3
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 0
+        width: 101
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 859418477f780b820800000000000000
+      internalID: 2931992854299494744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_4
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 0
+        width: 102
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40103a0e4a157f120800000000000000
+      internalID: 2447514691084419332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_5
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 0
+        width: 102
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e96ddbeebb60be00800000000000000
+      internalID: 1058464380177181161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_6
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 0
+        width: 90
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f5383334fd724a0800000000000000
+      internalID: -6618075647677604064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_7
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 0
+        width: 112
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56985b3667fd10d80800000000000000
+      internalID: -8286096139813025435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_8
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 0
+        width: 112
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eee6fb849ed3904d0800000000000000
+      internalID: -3167932790721253650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_9
+      rect:
+        serializedVersion: 2
+        x: 1065
+        y: 0
+        width: 112
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d096937b5409b870800000000000000
+      internalID: 8698988946070606041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_10
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 0
+        width: 112
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb1479755d5862790800000000000000
+      internalID: -7555204173523369537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_11
+      rect:
+        serializedVersion: 2
+        x: 1301
+        y: 0
+        width: 112
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af109405f26adf7f0800000000000000
+      internalID: -577122455092919814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_12
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 12
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47c100a28e9967500800000000000000
+      internalID: 393671239857609844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_13
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 12
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 631dd98075a9760b0800000000000000
+      internalID: -5735445901835644618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_14
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 22
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f6f46210e4a44180800000000000000
+      internalID: -9131992862112286986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_15
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 21
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 995b000eb89f21910800000000000000
+      internalID: 1806780779682903449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_16
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 25
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bf3e51e7cd7d87c0800000000000000
+      internalID: -4067456591012675655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_17
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 12
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6819bebb2b8b6020800000000000000
+      internalID: 2336113851721390190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_18
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 12
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31d3ca194f8fe0c00800000000000000
+      internalID: 868905507428777235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Env_AcidRain_19
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 13
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2a59ed5fd78ca850800000000000000
+      internalID: 6389631364754922030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Env_AcidRain_0: 1681254736384586557
+      VFX_Env_AcidRain_1: -3306115661766482063
+      VFX_Env_AcidRain_10: -7555204173523369537
+      VFX_Env_AcidRain_11: -577122455092919814
+      VFX_Env_AcidRain_12: 393671239857609844
+      VFX_Env_AcidRain_13: -5735445901835644618
+      VFX_Env_AcidRain_14: -9131992862112286986
+      VFX_Env_AcidRain_15: 1806780779682903449
+      VFX_Env_AcidRain_16: -4067456591012675655
+      VFX_Env_AcidRain_17: 2336113851721390190
+      VFX_Env_AcidRain_18: 868905507428777235
+      VFX_Env_AcidRain_19: 6389631364754922030
+      VFX_Env_AcidRain_2: 7955143335577611651
+      VFX_Env_AcidRain_3: 2931992854299494744
+      VFX_Env_AcidRain_4: 2447514691084419332
+      VFX_Env_AcidRain_5: 1058464380177181161
+      VFX_Env_AcidRain_6: -6618075647677604064
+      VFX_Env_AcidRain_7: -8286096139813025435
+      VFX_Env_AcidRain_8: -3167932790721253650
+      VFX_Env_AcidRain_9: 8698988946070606041
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

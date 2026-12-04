@@ -1,0 +1,2470 @@
+fileFormatVersion: 2
+guid: 290a83df3bb96cc418868232ac7c4d50
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7239667858187337011
+    second: VFX_AoE_MeteorStorm_0
+  - first:
+      213: -1284263745563668460
+    second: VFX_AoE_MeteorStorm_1
+  - first:
+      213: 8418912972902174562
+    second: VFX_AoE_MeteorStorm_2
+  - first:
+      213: 6184995695322380701
+    second: VFX_AoE_MeteorStorm_3
+  - first:
+      213: 5809601136170570677
+    second: VFX_AoE_MeteorStorm_4
+  - first:
+      213: 5727696180302460267
+    second: VFX_AoE_MeteorStorm_5
+  - first:
+      213: -3864987117422751125
+    second: VFX_AoE_MeteorStorm_6
+  - first:
+      213: -6412785539204654071
+    second: VFX_AoE_MeteorStorm_7
+  - first:
+      213: 5327888773129035949
+    second: VFX_AoE_MeteorStorm_8
+  - first:
+      213: 8310303642839970818
+    second: VFX_AoE_MeteorStorm_9
+  - first:
+      213: 3620103813686710129
+    second: VFX_AoE_MeteorStorm_10
+  - first:
+      213: -1195623934664734563
+    second: VFX_AoE_MeteorStorm_11
+  - first:
+      213: -3341984037173866220
+    second: VFX_AoE_MeteorStorm_12
+  - first:
+      213: 4725800638010965074
+    second: VFX_AoE_MeteorStorm_13
+  - first:
+      213: -4242132414948190913
+    second: VFX_AoE_MeteorStorm_14
+  - first:
+      213: -5326497127978323659
+    second: VFX_AoE_MeteorStorm_15
+  - first:
+      213: 3510424628762409905
+    second: VFX_AoE_MeteorStorm_16
+  - first:
+      213: 6936782922034882893
+    second: VFX_AoE_MeteorStorm_17
+  - first:
+      213: -4720031161302753725
+    second: VFX_AoE_MeteorStorm_18
+  - first:
+      213: 2263988800526343823
+    second: VFX_AoE_MeteorStorm_19
+  - first:
+      213: -979682127991757167
+    second: VFX_AoE_MeteorStorm_20
+  - first:
+      213: -4696593156188564642
+    second: VFX_AoE_MeteorStorm_21
+  - first:
+      213: 4462836263374371434
+    second: VFX_AoE_MeteorStorm_22
+  - first:
+      213: 4439116663964377422
+    second: VFX_AoE_MeteorStorm_23
+  - first:
+      213: 4073618103296625308
+    second: VFX_AoE_MeteorStorm_24
+  - first:
+      213: -4147552679140679778
+    second: VFX_AoE_MeteorStorm_25
+  - first:
+      213: -5381285140599441285
+    second: VFX_AoE_MeteorStorm_26
+  - first:
+      213: 5841867800746955336
+    second: VFX_AoE_MeteorStorm_27
+  - first:
+      213: 2028116501765324194
+    second: VFX_AoE_MeteorStorm_28
+  - first:
+      213: -3270296183985903855
+    second: VFX_AoE_MeteorStorm_29
+  - first:
+      213: -3891654054621307630
+    second: VFX_AoE_MeteorStorm_30
+  - first:
+      213: 2590082053090889416
+    second: VFX_AoE_MeteorStorm_31
+  - first:
+      213: -3206278745659194459
+    second: VFX_AoE_MeteorStorm_32
+  - first:
+      213: -1758269983465928581
+    second: VFX_AoE_MeteorStorm_33
+  - first:
+      213: 3151324140733985199
+    second: VFX_AoE_MeteorStorm_34
+  - first:
+      213: 1986214422842928296
+    second: VFX_AoE_MeteorStorm_35
+  - first:
+      213: -5642600679191371045
+    second: VFX_AoE_MeteorStorm_36
+  - first:
+      213: -7640646396924422617
+    second: VFX_AoE_MeteorStorm_37
+  - first:
+      213: -7164787568723061809
+    second: VFX_AoE_MeteorStorm_38
+  - first:
+      213: -6023783022870926138
+    second: VFX_AoE_MeteorStorm_39
+  - first:
+      213: 8720960905488154518
+    second: VFX_AoE_MeteorStorm_40
+  - first:
+      213: 7522058877257071270
+    second: VFX_AoE_MeteorStorm_41
+  - first:
+      213: 8565833601497997787
+    second: VFX_AoE_MeteorStorm_42
+  - first:
+      213: -70654570602226706
+    second: VFX_AoE_MeteorStorm_43
+  - first:
+      213: -220969358275053589
+    second: VFX_AoE_MeteorStorm_44
+  - first:
+      213: -4766578821030015880
+    second: VFX_AoE_MeteorStorm_45
+  - first:
+      213: -7874588670538066454
+    second: VFX_AoE_MeteorStorm_46
+  - first:
+      213: 8138043530292588508
+    second: VFX_AoE_MeteorStorm_47
+  - first:
+      213: 8934475894959451983
+    second: VFX_AoE_MeteorStorm_48
+  - first:
+      213: -4520690297867736678
+    second: VFX_AoE_MeteorStorm_49
+  - first:
+      213: -3028053272361222279
+    second: VFX_AoE_MeteorStorm_50
+  - first:
+      213: 2809846423810989229
+    second: VFX_AoE_MeteorStorm_51
+  - first:
+      213: 4898728987038495340
+    second: VFX_AoE_MeteorStorm_52
+  - first:
+      213: -2330209550548347344
+    second: VFX_AoE_MeteorStorm_53
+  - first:
+      213: -1727796166824189520
+    second: VFX_AoE_MeteorStorm_54
+  - first:
+      213: -3765595879119691140
+    second: VFX_AoE_MeteorStorm_55
+  - first:
+      213: -5349186787680379503
+    second: VFX_AoE_MeteorStorm_56
+  - first:
+      213: 4314388922437528294
+    second: VFX_AoE_MeteorStorm_57
+  - first:
+      213: -1076532247937432803
+    second: VFX_AoE_MeteorStorm_58
+  - first:
+      213: -5136149961750509066
+    second: VFX_AoE_MeteorStorm_59
+  - first:
+      213: 8653365623261844786
+    second: VFX_AoE_MeteorStorm_60
+  - first:
+      213: -4746911473699912117
+    second: VFX_AoE_MeteorStorm_61
+  - first:
+      213: -4313980213073945694
+    second: VFX_AoE_MeteorStorm_62
+  - first:
+      213: -6062764935781577394
+    second: VFX_AoE_MeteorStorm_63
+  - first:
+      213: 8920266453210754331
+    second: VFX_AoE_MeteorStorm_64
+  - first:
+      213: 1051315268446323485
+    second: VFX_AoE_MeteorStorm_65
+  - first:
+      213: -1618069798721106133
+    second: VFX_AoE_MeteorStorm_66
+  - first:
+      213: -5454901108325931437
+    second: VFX_AoE_MeteorStorm_67
+  - first:
+      213: 474948718517926692
+    second: VFX_AoE_MeteorStorm_68
+  - first:
+      213: -659132057876490895
+    second: VFX_AoE_MeteorStorm_69
+  - first:
+      213: 1093980811593728040
+    second: VFX_AoE_MeteorStorm_70
+  - first:
+      213: 3064174953143841018
+    second: VFX_AoE_MeteorStorm_71
+  - first:
+      213: 8738719648465188268
+    second: VFX_AoE_MeteorStorm_72
+  - first:
+      213: 5512708967915669002
+    second: VFX_AoE_MeteorStorm_73
+  - first:
+      213: -7291457530427215701
+    second: VFX_AoE_MeteorStorm_74
+  - first:
+      213: -6204218366295735023
+    second: VFX_AoE_MeteorStorm_75
+  - first:
+      213: 5043151821016976758
+    second: VFX_AoE_MeteorStorm_76
+  - first:
+      213: 6239960991007172996
+    second: VFX_AoE_MeteorStorm_77
+  - first:
+      213: -6808704151957864371
+    second: VFX_AoE_MeteorStorm_78
+  - first:
+      213: -2924471681338861285
+    second: VFX_AoE_MeteorStorm_79
+  - first:
+      213: 3752150837203010165
+    second: VFX_AoE_MeteorStorm_80
+  - first:
+      213: -5879583777986828502
+    second: VFX_AoE_MeteorStorm_81
+  - first:
+      213: 8797792853262025015
+    second: VFX_AoE_MeteorStorm_82
+  - first:
+      213: 7563557590296749073
+    second: VFX_AoE_MeteorStorm_83
+  - first:
+      213: 3643734625011954519
+    second: VFX_AoE_MeteorStorm_84
+  - first:
+      213: 8117943440434047762
+    second: VFX_AoE_MeteorStorm_85
+  - first:
+      213: -2733442393929658053
+    second: VFX_AoE_MeteorStorm_86
+  - first:
+      213: -3524522455929132542
+    second: VFX_AoE_MeteorStorm_87
+  - first:
+      213: 8422035672216555951
+    second: VFX_AoE_MeteorStorm_88
+  - first:
+      213: -776664759656969205
+    second: VFX_AoE_MeteorStorm_89
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 123
+        width: 79
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33db1134f87787460800000000000000
+      internalID: 7239667858187337011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_1
+      rect:
+        serializedVersion: 2
+        x: 2115
+        y: 83
+        width: 92
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 410d3cf7de06d2ee0800000000000000
+      internalID: -1284263745563668460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 85
+        width: 93
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26f03c85ebcf5d470800000000000000
+      internalID: 8418912972902174562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_3
+      rect:
+        serializedVersion: 2
+        x: 2637
+        y: 88
+        width: 94
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d99b20db0d485d550800000000000000
+      internalID: 6184995695322380701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_4
+      rect:
+        serializedVersion: 2
+        x: 2898
+        y: 91
+        width: 95
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b31728e379df9050800000000000000
+      internalID: 5809601136170570677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_5
+      rect:
+        serializedVersion: 2
+        x: 3159
+        y: 94
+        width: 96
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b653a40545ddc7f40800000000000000
+      internalID: 5727696180302460267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_6
+      rect:
+        serializedVersion: 2
+        x: 3420
+        y: 197
+        width: 22
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b625e8cb1becc5ac0800000000000000
+      internalID: -3864987117422751125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_7
+      rect:
+        serializedVersion: 2
+        x: 3432
+        y: 189
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90cd1fa47853107a0800000000000000
+      internalID: -6412785539204654071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_8
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 95
+        width: 86
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da0e52d5c9670f940800000000000000
+      internalID: 5327888773129035949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_9
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 59
+        width: 102
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2047c1f1221245370800000000000000
+      internalID: 8310303642839970818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_10
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 169
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17f45d80d313d3230800000000000000
+      internalID: 3620103813686710129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_11
+      rect:
+        serializedVersion: 2
+        x: 1073
+        y: 172
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d988a59bd5a486fe0800000000000000
+      internalID: -1195623934664734563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_12
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 174
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 411d93b8933ee91d0800000000000000
+      internalID: -3341984037173866220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_13
+      rect:
+        serializedVersion: 2
+        x: 1341
+        y: 166
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c35f354aa659140800000000000000
+      internalID: 4725800638010965074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_14
+      rect:
+        serializedVersion: 2
+        x: 1594
+        y: 169
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f35d7dc5b0be025c0800000000000000
+      internalID: -4242132414948190913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_15
+      rect:
+        serializedVersion: 2
+        x: 1855
+        y: 172
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 531b6b5451b7416b0800000000000000
+      internalID: -5326497127978323659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_16
+      rect:
+        serializedVersion: 2
+        x: 1868
+        y: 0
+        width: 179
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bb7a20d99887b030800000000000000
+      internalID: 3510424628762409905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_17
+      rect:
+        serializedVersion: 2
+        x: 3016
+        y: 168
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d49a2ef9057644060800000000000000
+      internalID: 6936782922034882893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_18
+      rect:
+        serializedVersion: 2
+        x: 3272
+        y: 167
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34e56c5aaa41f7eb0800000000000000
+      internalID: -4720031161302753725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_19
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 174
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8ed5d6a1dd4b6f10800000000000000
+      internalID: 2263988800526343823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_20
+      rect:
+        serializedVersion: 2
+        x: 3433
+        y: 0
+        width: 167
+        height: 195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 196a0409b487762f0800000000000000
+      internalID: -979682127991757167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_21
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 162
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5399d6786952deb0800000000000000
+      internalID: -4696593156188564642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_22
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 16
+        width: 161
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6a3929bfed2fed30800000000000000
+      internalID: 4462836263374371434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_23
+      rect:
+        serializedVersion: 2
+        x: 1081
+        y: 164
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e412d102619ea9d30800000000000000
+      internalID: 4439116663964377422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_24
+      rect:
+        serializedVersion: 2
+        x: 1087
+        y: 136
+        width: 24
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9a889df416688830800000000000000
+      internalID: 4073618103296625308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_25
+      rect:
+        serializedVersion: 2
+        x: 1348
+        y: 0
+        width: 195
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9f999020dee076c0800000000000000
+      internalID: -4147552679140679778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_26
+      rect:
+        serializedVersion: 2
+        x: 1605
+        y: 1
+        width: 219
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b787b770da5d155b0800000000000000
+      internalID: -5381285140599441285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_27
+      rect:
+        serializedVersion: 2
+        x: 2753
+        y: 160
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 842905030db721150800000000000000
+      internalID: 5841867800746955336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_28
+      rect:
+        serializedVersion: 2
+        x: 3008
+        y: 161
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ad74d28631552c10800000000000000
+      internalID: 2028116501765324194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_29
+      rect:
+        serializedVersion: 2
+        x: 3273
+        y: 155
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 117643b82f29d92d0800000000000000
+      internalID: -3270296183985903855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_30
+      rect:
+        serializedVersion: 2
+        x: 3338
+        y: 156
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21d969591411ef9c0800000000000000
+      internalID: -3891654054621307630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_31
+      rect:
+        serializedVersion: 2
+        x: 3603
+        y: 161
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cec89987e1d1f320800000000000000
+      internalID: 2590082053090889416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_32
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 0
+        width: 184
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a3491ae7720183d0800000000000000
+      internalID: -3206278745659194459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_33
+      rect:
+        serializedVersion: 2
+        x: 2491
+        y: 150
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b78084804ce5997e0800000000000000
+      internalID: -1758269983465928581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_34
+      rect:
+        serializedVersion: 2
+        x: 2745
+        y: 154
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa1ff8c0c90cbbb20800000000000000
+      internalID: 3151324140733985199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_35
+      rect:
+        serializedVersion: 2
+        x: 2761
+        y: 149
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ac6f418e73709b10800000000000000
+      internalID: 1986214422842928296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_36
+      rect:
+        serializedVersion: 2
+        x: 3009
+        y: 150
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd2ab6bf39471b1b0800000000000000
+      internalID: -5642600679191371045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_37
+      rect:
+        serializedVersion: 2
+        x: 3073
+        y: 151
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72693f87598f6f590800000000000000
+      internalID: -7640646396924422617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_38
+      rect:
+        serializedVersion: 2
+        x: 2229
+        y: 137
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc3902bbaaf819c90800000000000000
+      internalID: -7164787568723061809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_39
+      rect:
+        serializedVersion: 2
+        x: 2483
+        y: 144
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ccefbd8149376ca0800000000000000
+      internalID: -6023783022870926138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_40
+      rect:
+        serializedVersion: 2
+        x: 2483
+        y: 135
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69fb0b7ecb3170970800000000000000
+      internalID: 8720960905488154518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_41
+      rect:
+        serializedVersion: 2
+        x: 2502
+        y: 139
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aa3b7ef1b8b36860800000000000000
+      internalID: 7522058877257071270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_42
+      rect:
+        serializedVersion: 2
+        x: 2540
+        y: 136
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd1a46ed644ffd670800000000000000
+      internalID: 8565833601497997787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_43
+      rect:
+        serializedVersion: 2
+        x: 2746
+        y: 143
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb1f79da0cf40ff0800000000000000
+      internalID: -70654570602226706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_44
+      rect:
+        serializedVersion: 2
+        x: 2798
+        y: 142
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7f4c51a85feecf0800000000000000
+      internalID: -220969358275053589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_45
+      rect:
+        serializedVersion: 2
+        x: 2807
+        y: 144
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87c0b9211d5b9ddb0800000000000000
+      internalID: -4766578821030015880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_46
+      rect:
+        serializedVersion: 2
+        x: 2199
+        y: 127
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae553445357d7b290800000000000000
+      internalID: -7874588670538066454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_47
+      rect:
+        serializedVersion: 2
+        x: 2221
+        y: 124
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdf61cd397320f070800000000000000
+      internalID: 8138043530292588508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_48
+      rect:
+        serializedVersion: 2
+        x: 2222
+        y: 132
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4f29555d72adfb70800000000000000
+      internalID: 8934475894959451983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_49
+      rect:
+        serializedVersion: 2
+        x: 2242
+        y: 128
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a99e90030284341c0800000000000000
+      internalID: -4520690297867736678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_50
+      rect:
+        serializedVersion: 2
+        x: 2268
+        y: 121
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97f33f397913af5d0800000000000000
+      internalID: -3028053272361222279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_51
+      rect:
+        serializedVersion: 2
+        x: 2533
+        y: 133
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dacd7ac6f649ef620800000000000000
+      internalID: 2809846423810989229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_52
+      rect:
+        serializedVersion: 2
+        x: 3013
+        y: 126
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c62b6532f08cbf340800000000000000
+      internalID: 4898728987038495340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_53
+      rect:
+        serializedVersion: 2
+        x: 3275
+        y: 131
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 036d75f72ce69afd0800000000000000
+      internalID: -2330209550548347344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_54
+      rect:
+        serializedVersion: 2
+        x: 3294
+        y: 130
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b1a9206a82a508e0800000000000000
+      internalID: -1727796166824189520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_55
+      rect:
+        serializedVersion: 2
+        x: 2201
+        y: 117
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c726569bf7aedbbc0800000000000000
+      internalID: -3765595879119691140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_56
+      rect:
+        serializedVersion: 2
+        x: 2469
+        y: 114
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19d191335fed3c5b0800000000000000
+      internalID: -5349186787680379503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_57
+      rect:
+        serializedVersion: 2
+        x: 2487
+        y: 114
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6eae4c8cdd9cfdb30800000000000000
+      internalID: 4314388922437528294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_58
+      rect:
+        serializedVersion: 2
+        x: 2726
+        y: 123
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d13cf6ccf936f01f0800000000000000
+      internalID: -1076532247937432803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_59
+      rect:
+        serializedVersion: 2
+        x: 2750
+        y: 121
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f989b082dab8b8b0800000000000000
+      internalID: -5136149961750509066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_60
+      rect:
+        serializedVersion: 2
+        x: 2773
+        y: 116
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2355916df2ee61870800000000000000
+      internalID: 8653365623261844786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_61
+      rect:
+        serializedVersion: 2
+        x: 2936
+        y: 0
+        width: 143
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4604e53a259f1eb0800000000000000
+      internalID: -4746911473699912117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_62
+      rect:
+        serializedVersion: 2
+        x: 3033
+        y: 123
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2abd9a74ad9a124c0800000000000000
+      internalID: -4313980213073945694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_63
+      rect:
+        serializedVersion: 2
+        x: 3195
+        y: 0
+        width: 144
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4d8b0ea96bbcdba0800000000000000
+      internalID: -6062764935781577394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_64
+      rect:
+        serializedVersion: 2
+        x: 2212
+        y: 105
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1de57dd3172bcb70800000000000000
+      internalID: 8920266453210754331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_65
+      rect:
+        serializedVersion: 2
+        x: 2224
+        y: 106
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1300b2aaa5079e00800000000000000
+      internalID: 1051315268446323485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_66
+      rect:
+        serializedVersion: 2
+        x: 2421
+        y: 5
+        width: 162
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2fc07947167b89e0800000000000000
+      internalID: -1618069798721106133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_67
+      rect:
+        serializedVersion: 2
+        x: 2513
+        y: 108
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3562951e75c4c44b0800000000000000
+      internalID: -5454901108325931437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_68
+      rect:
+        serializedVersion: 2
+        x: 2678
+        y: 0
+        width: 171
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42bb9c5d75b579600800000000000000
+      internalID: 474948718517926692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_69
+      rect:
+        serializedVersion: 2
+        x: 2767
+        y: 109
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1751336b2ea4ad6f0800000000000000
+      internalID: -659132057876490895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_70
+      rect:
+        serializedVersion: 2
+        x: 2165
+        y: 4
+        width: 151
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 820432280c99e2f00800000000000000
+      internalID: 1093980811593728040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_71
+      rect:
+        serializedVersion: 2
+        x: 2673
+        y: 75
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af0b9cb92e2268a20800000000000000
+      internalID: 3064174953143841018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_72
+      rect:
+        serializedVersion: 2
+        x: 2932
+        y: 80
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca57e76783b264970800000000000000
+      internalID: 8738719648465188268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_73
+      rect:
+        serializedVersion: 2
+        x: 3192
+        y: 84
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0649b64993118c40800000000000000
+      internalID: 5512708967915669002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_74
+      rect:
+        serializedVersion: 2
+        x: 2162
+        y: 63
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba0f904020a8fca90800000000000000
+      internalID: -7291457530427215701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_75
+      rect:
+        serializedVersion: 2
+        x: 2416
+        y: 70
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1150df7644036e9a0800000000000000
+      internalID: -6204218366295735023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_76
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 18
+        width: 56
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67dc4188cdfdcf540800000000000000
+      internalID: 5043151821016976758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_77
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 17
+        width: 88
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 489e649e57bc89650800000000000000
+      internalID: 6239960991007172996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_78
+      rect:
+        serializedVersion: 2
+        x: 1604
+        y: 17
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4003d9d5af9281a0800000000000000
+      internalID: -6808704151957864371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_79
+      rect:
+        serializedVersion: 2
+        x: 2051
+        y: 22
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b199b1610803a67d0800000000000000
+      internalID: -2924471681338861285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_80
+      rect:
+        serializedVersion: 2
+        x: 3069
+        y: 30
+        width: 45
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5728b238e41521430800000000000000
+      internalID: 3752150837203010165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_81
+      rect:
+        serializedVersion: 2
+        x: 3082
+        y: 23
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2722fd84b5876ea0800000000000000
+      internalID: -5879583777986828502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_82
+      rect:
+        serializedVersion: 2
+        x: 3089
+        y: 21
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7314722ccf9081a70800000000000000
+      internalID: 8797792853262025015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_83
+      rect:
+        serializedVersion: 2
+        x: 3094
+        y: 25
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 114e8df0e8727f860800000000000000
+      internalID: 7563557590296749073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_84
+      rect:
+        serializedVersion: 2
+        x: 3332
+        y: 21
+        width: 46
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 753f0ab0655219230800000000000000
+      internalID: 3643734625011954519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_85
+      rect:
+        serializedVersion: 2
+        x: 3594
+        y: 21
+        width: 45
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21ba8c16c8ab8a070800000000000000
+      internalID: 8117943440434047762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_86
+      rect:
+        serializedVersion: 2
+        x: 2230
+        y: 0
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3154d700acd01ad0800000000000000
+      internalID: -2733442393929658053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_87
+      rect:
+        serializedVersion: 2
+        x: 2254
+        y: 1
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20ae4730081661fc0800000000000000
+      internalID: -3524522455929132542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_88
+      rect:
+        serializedVersion: 2
+        x: 2493
+        y: 0
+        width: 8
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa1d22072d411e470800000000000000
+      internalID: 8422035672216555951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_MeteorStorm_89
+      rect:
+        serializedVersion: 2
+        x: 2516
+        y: 1
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0c051b148bb835f0800000000000000
+      internalID: -776664759656969205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_AoE_MeteorStorm_0: 7239667858187337011
+      VFX_AoE_MeteorStorm_1: -1284263745563668460
+      VFX_AoE_MeteorStorm_10: 3620103813686710129
+      VFX_AoE_MeteorStorm_11: -1195623934664734563
+      VFX_AoE_MeteorStorm_12: -3341984037173866220
+      VFX_AoE_MeteorStorm_13: 4725800638010965074
+      VFX_AoE_MeteorStorm_14: -4242132414948190913
+      VFX_AoE_MeteorStorm_15: -5326497127978323659
+      VFX_AoE_MeteorStorm_16: 3510424628762409905
+      VFX_AoE_MeteorStorm_17: 6936782922034882893
+      VFX_AoE_MeteorStorm_18: -4720031161302753725
+      VFX_AoE_MeteorStorm_19: 2263988800526343823
+      VFX_AoE_MeteorStorm_2: 8418912972902174562
+      VFX_AoE_MeteorStorm_20: -979682127991757167
+      VFX_AoE_MeteorStorm_21: -4696593156188564642
+      VFX_AoE_MeteorStorm_22: 4462836263374371434
+      VFX_AoE_MeteorStorm_23: 4439116663964377422
+      VFX_AoE_MeteorStorm_24: 4073618103296625308
+      VFX_AoE_MeteorStorm_25: -4147552679140679778
+      VFX_AoE_MeteorStorm_26: -5381285140599441285
+      VFX_AoE_MeteorStorm_27: 5841867800746955336
+      VFX_AoE_MeteorStorm_28: 2028116501765324194
+      VFX_AoE_MeteorStorm_29: -3270296183985903855
+      VFX_AoE_MeteorStorm_3: 6184995695322380701
+      VFX_AoE_MeteorStorm_30: -3891654054621307630
+      VFX_AoE_MeteorStorm_31: 2590082053090889416
+      VFX_AoE_MeteorStorm_32: -3206278745659194459
+      VFX_AoE_MeteorStorm_33: -1758269983465928581
+      VFX_AoE_MeteorStorm_34: 3151324140733985199
+      VFX_AoE_MeteorStorm_35: 1986214422842928296
+      VFX_AoE_MeteorStorm_36: -5642600679191371045
+      VFX_AoE_MeteorStorm_37: -7640646396924422617
+      VFX_AoE_MeteorStorm_38: -7164787568723061809
+      VFX_AoE_MeteorStorm_39: -6023783022870926138
+      VFX_AoE_MeteorStorm_4: 5809601136170570677
+      VFX_AoE_MeteorStorm_40: 8720960905488154518
+      VFX_AoE_MeteorStorm_41: 7522058877257071270
+      VFX_AoE_MeteorStorm_42: 8565833601497997787
+      VFX_AoE_MeteorStorm_43: -70654570602226706
+      VFX_AoE_MeteorStorm_44: -220969358275053589
+      VFX_AoE_MeteorStorm_45: -4766578821030015880
+      VFX_AoE_MeteorStorm_46: -7874588670538066454
+      VFX_AoE_MeteorStorm_47: 8138043530292588508
+      VFX_AoE_MeteorStorm_48: 8934475894959451983
+      VFX_AoE_MeteorStorm_49: -4520690297867736678
+      VFX_AoE_MeteorStorm_5: 5727696180302460267
+      VFX_AoE_MeteorStorm_50: -3028053272361222279
+      VFX_AoE_MeteorStorm_51: 2809846423810989229
+      VFX_AoE_MeteorStorm_52: 4898728987038495340
+      VFX_AoE_MeteorStorm_53: -2330209550548347344
+      VFX_AoE_MeteorStorm_54: -1727796166824189520
+      VFX_AoE_MeteorStorm_55: -3765595879119691140
+      VFX_AoE_MeteorStorm_56: -5349186787680379503
+      VFX_AoE_MeteorStorm_57: 4314388922437528294
+      VFX_AoE_MeteorStorm_58: -1076532247937432803
+      VFX_AoE_MeteorStorm_59: -5136149961750509066
+      VFX_AoE_MeteorStorm_6: -3864987117422751125
+      VFX_AoE_MeteorStorm_60: 8653365623261844786
+      VFX_AoE_MeteorStorm_61: -4746911473699912117
+      VFX_AoE_MeteorStorm_62: -4313980213073945694
+      VFX_AoE_MeteorStorm_63: -6062764935781577394
+      VFX_AoE_MeteorStorm_64: 8920266453210754331
+      VFX_AoE_MeteorStorm_65: 1051315268446323485
+      VFX_AoE_MeteorStorm_66: -1618069798721106133
+      VFX_AoE_MeteorStorm_67: -5454901108325931437
+      VFX_AoE_MeteorStorm_68: 474948718517926692
+      VFX_AoE_MeteorStorm_69: -659132057876490895
+      VFX_AoE_MeteorStorm_7: -6412785539204654071
+      VFX_AoE_MeteorStorm_70: 1093980811593728040
+      VFX_AoE_MeteorStorm_71: 3064174953143841018
+      VFX_AoE_MeteorStorm_72: 8738719648465188268
+      VFX_AoE_MeteorStorm_73: 5512708967915669002
+      VFX_AoE_MeteorStorm_74: -7291457530427215701
+      VFX_AoE_MeteorStorm_75: -6204218366295735023
+      VFX_AoE_MeteorStorm_76: 5043151821016976758
+      VFX_AoE_MeteorStorm_77: 6239960991007172996
+      VFX_AoE_MeteorStorm_78: -6808704151957864371
+      VFX_AoE_MeteorStorm_79: -2924471681338861285
+      VFX_AoE_MeteorStorm_8: 5327888773129035949
+      VFX_AoE_MeteorStorm_80: 3752150837203010165
+      VFX_AoE_MeteorStorm_81: -5879583777986828502
+      VFX_AoE_MeteorStorm_82: 8797792853262025015
+      VFX_AoE_MeteorStorm_83: 7563557590296749073
+      VFX_AoE_MeteorStorm_84: 3643734625011954519
+      VFX_AoE_MeteorStorm_85: 8117943440434047762
+      VFX_AoE_MeteorStorm_86: -2733442393929658053
+      VFX_AoE_MeteorStorm_87: -3524522455929132542
+      VFX_AoE_MeteorStorm_88: 8422035672216555951
+      VFX_AoE_MeteorStorm_89: -776664759656969205
+      VFX_AoE_MeteorStorm_9: 8310303642839970818
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

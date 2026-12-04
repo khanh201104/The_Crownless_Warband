@@ -317,37 +317,81 @@ namespace CrownlessWarband.Presentation.BattleView
                         {
                             sourceView.PlayAttackLunge(targetView.transform.position);
 
+                            Vector3 sourcePos = sourceView.transform.position;
+                            Vector3 targetPos = targetView.transform.position;
+                            bool flipLeft = targetPos.x < sourcePos.x;
+
+                            CombatVfxType spawnedPrimary = CombatVfxType.ImpactHit;
                             if (sourceUnit.Role == UnitRole.Ranger ||
                                 sourceUnit.Role == UnitRole.Mage ||
                                 sourceUnit.Role == UnitRole.Medic)
                             {
-                                Color projColor;
+                                CombatVfxType projType;
                                 if (sourceUnit.Role == UnitRole.Ranger)
                                 {
-                                    projColor = new Color(1.0f, 0.80f, 0.20f, 1f); // #FFCC33
+                                    projType = CombatVfxType.ProjArrow;
                                 }
                                 else if (sourceUnit.Role == UnitRole.Mage)
                                 {
-                                    projColor = new Color(0.702f, 0.40f, 1.0f, 1f); // #B366FF
+                                    projType = sourceUnit.Team == TeamSide.Player
+                                        ? CombatVfxType.ProjArcane
+                                        : CombatVfxType.ProjBlight;
                                 }
                                 else
                                 {
-                                    projColor = new Color(0.302f, 0.949f, 0.651f, 1f); // #4DF2A6
+                                    projType = sourceUnit.Team == TeamSide.Player
+                                        ? CombatVfxType.ProjHolyBolt
+                                        : CombatVfxType.ProjBlight;
                                 }
-                                vfxManager?.SpawnProjectile(sourceView.transform.position, targetView.transform.position, projColor, speedMult);
+                                spawnedPrimary = projType;
+                                Vector3 torsoOffset = new Vector3(0f, 0.42f, 0f);
+                                vfxManager?.SpawnAnimatedProjectile(projType, sourcePos + torsoOffset, targetPos + torsoOffset, null, 1f, speedMult);
                             }
                             else
                             {
-                                Color slashColor = sourceUnit.Team == TeamSide.Player
-                                    ? new Color(0.40f, 0.902f, 1.0f, 1f)  // #66E6FF
-                                    : new Color(1.0f, 0.40f, 0.251f, 1f); // #FF6640
-                                vfxManager?.SpawnSlashArc(sourceView.transform.position, targetView.transform.position, slashColor, speedMult);
+                                CombatVfxType meleeType;
+                                if (sourceUnit.BossPhase > 0)
+                                {
+                                    meleeType = CombatVfxType.SlamEarthshatter;
+                                }
+                                else if (sourceUnit.Team == TeamSide.Player)
+                                {
+                                    meleeType = CombatVfxType.SlashSteel;
+                                }
+                                else
+                                {
+                                    meleeType = CombatVfxType.SlashBrutal;
+                                }
+
+                                spawnedPrimary = meleeType;
+                                Vector3 meleePos = meleeType == CombatVfxType.SlamEarthshatter
+                                    ? targetPos + new Vector3(0f, -0.30f, 0f)
+                                    : targetPos + new Vector3(0f, 0.40f, 0f);
+                                vfxManager?.SpawnVfx(meleeType, meleePos, null, 1f, flipLeft, speedMult);
                             }
 
                             if (IsHeavyAoESkill(evt.SkillName))
                             {
-                                vfxManager?.SpawnShockwave(targetView.transform.position, new Color(1f, 0.55f, 0.20f, 1f), 2.5f, 0.40f, speedMult);
-                                TriggerCameraShake(0.22f, 0.08f);
+                                string skillName = evt.SkillName ?? string.Empty;
+                                if (skillName.IndexOf("Meteor", StringComparison.OrdinalIgnoreCase) >= 0)
+                                {
+                                    vfxManager?.SpawnVfx(CombatVfxType.AoEMeteorStorm, targetPos + new Vector3(0f, -0.35f, 0f), null, 1f, false, speedMult);
+                                    TriggerCameraShake(0.24f, 0.09f);
+                                }
+                                else if (skillName.IndexOf("Shockwave", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                         skillName.IndexOf("Nova", StringComparison.OrdinalIgnoreCase) >= 0)
+                                {
+                                    vfxManager?.SpawnVfx(CombatVfxType.AoEAbyssalNova, targetPos + new Vector3(0f, 0.35f, 0f), null, 1f, false, speedMult);
+                                    TriggerCameraShake(0.24f, 0.09f);
+                                }
+                                else
+                                {
+                                    if (spawnedPrimary != CombatVfxType.SlamEarthshatter)
+                                    {
+                                        vfxManager?.SpawnVfx(CombatVfxType.SlamEarthshatter, targetPos + new Vector3(0f, -0.30f, 0f), null, 1.15f, flipLeft, speedMult);
+                                    }
+                                    TriggerCameraShake(0.22f, 0.08f);
+                                }
                             }
                         }
                         else
@@ -381,7 +425,8 @@ namespace CrownlessWarband.Presentation.BattleView
                             guardianView.PlayInterceptSlide(allyView.transform.position);
                         }
 
-                        vfxManager?.SpawnShieldDome(guardianView.transform.position, true, speedMult);
+                        bool faceLeft = guardianView.transform.position.x > 0f;
+                        vfxManager?.SpawnVfx(CombatVfxType.DefenseShieldDome, guardianView.transform.position + new Vector3(0f, 0.42f, 0f), null, 1.15f, faceLeft, speedMult);
                         TriggerCameraShake(0.14f, 0.05f);
 
                         SpawnOutwardFloatingText(
@@ -409,10 +454,13 @@ namespace CrownlessWarband.Presentation.BattleView
                             targetView.PlayHitShake();
 
                             bool heavyHit = evt.Value >= 40;
-                            Color sparkColor = heavyHit
-                                ? new Color(1f, 0.45f, 0.15f, 1f)
-                                : new Color(1f, 0.85f, 0.45f, 1f);
-                            vfxManager?.SpawnHitSpark(targetView.transform.position, sparkColor, heavyHit, speedMult);
+                            vfxManager?.SpawnVfx(
+                                heavyHit ? CombatVfxType.ImpactHeavyCrit : CombatVfxType.ImpactHit,
+                                targetView.transform.position + new Vector3(0f, 0.42f, 0f),
+                                null,
+                                1f,
+                                false,
+                                speedMult);
                             if (heavyHit)
                             {
                                 TriggerCameraShake(0.16f, 0.06f);
@@ -433,6 +481,7 @@ namespace CrownlessWarband.Presentation.BattleView
                     }
                     else
                     {
+                        int splashCount = 0;
                         if (gridView != null && state != null)
                         {
                             for (int i = 0; i < state.Units.Count; i++)
@@ -443,10 +492,21 @@ namespace CrownlessWarband.Presentation.BattleView
                                 if (uView != null)
                                 {
                                     uView.ApplyVisualDamage(Math.Max(1, (int)(u.MaxHP * 0.05f)));
+                                    if (splashCount < 6)
+                                    {
+                                        vfxManager?.SpawnVfx(
+                                            CombatVfxType.EnvAcidRain,
+                                            uView.transform.position + new Vector3(0f, -0.35f, 0f),
+                                            null,
+                                            0.90f,
+                                            false,
+                                            speedMult);
+                                        splashCount++;
+                                    }
                                 }
                             }
                         }
-                        vfxManager?.SpawnShockwave(Vector3.zero, new Color(0.65f, 0.95f, 0.25f, 0.85f), 3.6f, 0.42f, speedMult);
+                        vfxManager?.SpawnVfx(CombatVfxType.EnvAcidRain, new Vector3(0f, -0.45f, 0f), null, 1.35f, false, speedMult);
                         if (floatingTextView != null)
                         {
                             floatingTextView.SpawnTacticalBanner("ACID RAIN (-5% HP)", new Color(0.68f, 0.95f, 0.25f, 1f), 1.6f);
@@ -462,7 +522,19 @@ namespace CrownlessWarband.Presentation.BattleView
                     {
                         targetView.ApplyVisualHeal(evt.Value);
                         targetView.PlayPulseEffect(Color.green);
-                        vfxManager?.SpawnHealSparkle(targetView.transform.position, speedMult);
+
+                        UnitState healer = FindUnitById(state, evt.SourceUnitId);
+                        Color healTint = (healer != null && healer.Team == TeamSide.Enemy)
+                            ? new Color(0.76f, 0.45f, 1.0f, 1f)
+                            : Color.white;
+                        vfxManager?.SpawnVfx(
+                            CombatVfxType.SupportHeal,
+                            targetView.transform.position + new Vector3(0f, -0.35f, 0f),
+                            healTint,
+                            1f,
+                            false,
+                            speedMult);
+
                         SpawnOutwardFloatingText(
                             targetView,
                             $"+{evt.Value} HP",
@@ -484,7 +556,8 @@ namespace CrownlessWarband.Presentation.BattleView
                     {
                         targetView.ApplyVisualShield(evt.Value);
                         targetView.PlayPulseEffect(Color.cyan);
-                        vfxManager?.SpawnShieldDome(targetView.transform.position, false, speedMult);
+                        bool faceLeft = targetView.transform.position.x > 0f;
+                        vfxManager?.SpawnVfx(CombatVfxType.DefenseShieldDome, targetView.transform.position + new Vector3(0f, 0.42f, 0f), null, 0.85f, faceLeft, speedMult);
                         SpawnOutwardFloatingText(
                             targetView,
                             $"+{evt.Value} SHD",
@@ -513,8 +586,37 @@ namespace CrownlessWarband.Presentation.BattleView
 
                         if (badgeText == "PHASE 2!" || badgeText == "PHASE 3!")
                         {
-                            vfxManager?.SpawnBossPhaseBurst(unitView.transform.position, badgeText == "PHASE 3!" ? 3 : 2, speedMult);
+                            Color phaseTint = badgeText == "PHASE 3!"
+                                ? new Color(1.0f, 0.45f, 0.45f, 1f)
+                                : Color.white;
+                            vfxManager?.SpawnVfx(
+                                CombatVfxType.BossPhaseBurst,
+                                unitView.transform.position + new Vector3(0f, -0.40f, 0f),
+                                phaseTint,
+                                1f,
+                                false,
+                                speedMult);
                             TriggerCameraShake(0.28f, 0.10f);
+                        }
+                        else if (badgeText == "STUNNED!")
+                        {
+                            vfxManager?.SpawnVfx(
+                                CombatVfxType.StatusStun,
+                                unitView.transform.position + new Vector3(0f, 0.45f, 0f),
+                                null,
+                                1f,
+                                false,
+                                speedMult);
+                        }
+                        else if (badgeText == "MARKED!")
+                        {
+                            vfxManager?.SpawnVfx(
+                                CombatVfxType.StatusMark,
+                                unitView.transform.position + new Vector3(0f, 0.42f, 0f),
+                                null,
+                                1f,
+                                false,
+                                speedMult);
                         }
                         else
                         {
@@ -543,7 +645,7 @@ namespace CrownlessWarband.Presentation.BattleView
                     {
                         deadView.ApplyVisualDeath();
                         deadView.PlayHitShake(0.40f, 0.22f);
-                        vfxManager?.SpawnShockwave(deadView.transform.position, new Color(0.95f, 0.22f, 0.25f, 1f), 1.75f, 0.36f, speedMult);
+                        vfxManager?.SpawnVfx(CombatVfxType.UnitDefeated, deadView.transform.position + new Vector3(0f, 0.38f, 0f), null, 1.15f, false, speedMult);
                         TriggerCameraShake(0.20f, 0.07f);
                         SpawnOutwardFloatingText(
                             deadView,
@@ -692,7 +794,9 @@ namespace CrownlessWarband.Presentation.BattleView
                    skillName.IndexOf("Tempest", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    skillName.IndexOf("Meteor", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    skillName.IndexOf("Breaker", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                   skillName.IndexOf("Overdrive", StringComparison.OrdinalIgnoreCase) >= 0;
+                   skillName.IndexOf("Overdrive", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   skillName.IndexOf("Shockwave", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   skillName.IndexOf("Nova", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static UnitState FindUnitById(BattleState state, string instanceId)

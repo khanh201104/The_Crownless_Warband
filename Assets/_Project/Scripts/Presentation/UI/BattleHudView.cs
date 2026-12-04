@@ -12,6 +12,7 @@ namespace CrownlessWarband.Presentation.UI
     {
         private const int MaxAllyCards = 5;
         private const int MaxSkillOrbs = 4;
+        private const int MaxTurnOrderSlots = 8;
 
         private sealed class AllyCardSlot
         {
@@ -20,6 +21,7 @@ namespace CrownlessWarband.Presentation.UI
             public UnityEngine.UI.Image Background;
             public UnityEngine.UI.Image BorderOutline;
             public UnityEngine.UI.Image PortraitBg;
+            public UnityEngine.UI.Image PortraitIcon;
             public TextMeshProUGUI NameText;
             public TextMeshProUGUI RoleCodeText;
             public TextMeshProUGUI StatusBadgeText;
@@ -40,6 +42,26 @@ namespace CrownlessWarband.Presentation.UI
             public int CachedBadgeState = -1;     // 0=none, 1=stun, 2=prot
             public UnitRole CachedRole = (UnitRole)(-1);
             public string CachedName;
+            public bool PortraitApplied;
+        }
+
+        private sealed class TurnOrderSlot
+        {
+            public GameObject Root;
+            public UnityEngine.UI.Image Background;
+            public UnityEngine.UI.Image Outline;
+            public UnityEngine.UI.Image PortraitIcon;
+            public TextMeshProUGUI FallbackText;
+            public TextMeshProUGUI OrderTagText;
+        }
+
+        private sealed class FinalResultHeroSlot
+        {
+            public GameObject Root;
+            public UnityEngine.UI.Image Outline;
+            public UnityEngine.UI.Image PortraitIcon;
+            public TextMeshProUGUI NameText;
+            public GameObject KoBadgeRoot;
         }
 
         private sealed class SkillOrbSlot
@@ -76,12 +98,24 @@ namespace CrownlessWarband.Presentation.UI
         private TextMeshProUGUI _statusLine1Text;
         private TextMeshProUGUI _statusLine2Text;
 
-        // Top-Center Banner & Boss HP
+        // Top-Center Banner, Boss HP & Turn Order Strip
         private UnityEngine.UI.Image _turnBannerOutline;
         private TextMeshProUGUI _turnBannerText;
         private GameObject _bossBarRoot;
+        private UnityEngine.UI.Image _bossPortraitIcon;
+        private bool _bossPortraitApplied;
         private RectTransform _bossHpFillRect;
         private TextMeshProUGUI _bossHpText;
+        private RectTransform _turnOrderRect;
+        private GameObject _turnOrderRoot;
+        private readonly TurnOrderSlot[] _turnOrderSlots = new TurnOrderSlot[MaxTurnOrderSlots];
+        private readonly List<UnitState> _turnOrderBuffer = new List<UnitState>(12);
+        private static readonly Comparison<UnitState> TurnOrderComparison = CompareTurnOrder;
+        private readonly string[] _cachedTurnOrderIds = new string[MaxTurnOrderSlots];
+        private readonly int[] _cachedTurnOrderSpeeds = new int[MaxTurnOrderSlots];
+        private int _cachedTurnOrderCount = -1;
+        private string _cachedTurnOrderActingId;
+        private bool _cachedTurnOrderBossOffset;
 
         // Top-Right Controls
         private UnityEngine.UI.Button _speedButton;
@@ -117,6 +151,7 @@ namespace CrownlessWarband.Presentation.UI
         private GameObject _finalGameOverModalRoot;
         private UnityEngine.UI.Image _finalGameOverCardOutline;
         private TextMeshProUGUI _finalGameOverTitleText;
+        private readonly FinalResultHeroSlot[] _finalHeroSlots = new FinalResultHeroSlot[MaxAllyCards];
         private TextMeshProUGUI _finalGameOverDescText;
         private UnityEngine.UI.Button _finalPlayAgainButton;
         private UnityEngine.UI.Button _finalMainMenuButton;
@@ -358,97 +393,96 @@ namespace CrownlessWarband.Presentation.UI
 
         private void BuildTopLeftStatus(RectTransform root)
         {
-            UnityEngine.UI.Image badgeBg = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image badgeBg = UguiThemeFactory.CreateThemedPanel(
                 "TopLeftStatusBadge",
                 root,
-                UguiThemeFactory.PanelBgSoft,
-                true);
+                UguiThemeFactory.GetHeaderBarSprite(),
+                Color.white);
             badgeBg.raycastTarget = true;
 
             RectTransform rt = badgeBg.rectTransform;
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(430f, 82f);
-            rt.anchoredPosition = new Vector2(18f, -14f);
-
-            UguiThemeFactory.CreateOutlineFrame("Outline", rt, new Color(0.13f, 0.83f, 0.93f, 0.55f));
+            rt.sizeDelta = new Vector2(610f, 98f);
+            rt.anchoredPosition = new Vector2(18f, -12f);
 
             _statusLine1Text = UguiThemeFactory.CreateTmpText(
                 "StatusLine1",
                 rt,
                 string.Empty,
-                15f,
+                18f,
                 UguiThemeFactory.TextPrimary,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
             _statusLine1Text.enableAutoSizing = true;
-            _statusLine1Text.fontSizeMin = 10f;
-            _statusLine1Text.fontSizeMax = 15f;
+            _statusLine1Text.fontSizeMin = 12f;
+            _statusLine1Text.fontSizeMax = 18f;
             _statusLine1Text.overflowMode = TextOverflowModes.Truncate;
             RectTransform line1Rt = _statusLine1Text.rectTransform;
             line1Rt.anchorMin = new Vector2(0f, 0.5f);
             line1Rt.anchorMax = new Vector2(1f, 1f);
-            line1Rt.offsetMin = new Vector2(14f, 0f);
-            line1Rt.offsetMax = new Vector2(-12f, -6f);
+            line1Rt.offsetMin = new Vector2(76f, 0f);
+            line1Rt.offsetMax = new Vector2(-76f, -12f);
 
             _statusLine2Text = UguiThemeFactory.CreateTmpText(
                 "StatusLine2",
                 rt,
                 string.Empty,
-                13f,
+                15f,
                 UguiThemeFactory.TextMuted,
                 TextAnchor.MiddleLeft,
                 FontStyle.Normal);
             _statusLine2Text.enableAutoSizing = true;
-            _statusLine2Text.fontSizeMin = 10f;
-            _statusLine2Text.fontSizeMax = 13f;
+            _statusLine2Text.fontSizeMin = 11f;
+            _statusLine2Text.fontSizeMax = 15f;
             _statusLine2Text.overflowMode = TextOverflowModes.Truncate;
             RectTransform line2Rt = _statusLine2Text.rectTransform;
             line2Rt.anchorMin = new Vector2(0f, 0f);
             line2Rt.anchorMax = new Vector2(1f, 0.5f);
-            line2Rt.offsetMin = new Vector2(14f, 6f);
-            line2Rt.offsetMax = new Vector2(-12f, 0f);
+            line2Rt.offsetMin = new Vector2(76f, 12f);
+            line2Rt.offsetMax = new Vector2(-76f, 0f);
         }
 
         private void BuildTopCenterBanner(RectTransform root)
         {
-            UnityEngine.UI.Image bannerBg = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image bannerBg = UguiThemeFactory.CreateThemedPanel(
                 "TopCenterTurnBanner",
                 root,
-                UguiThemeFactory.PanelBg,
-                true);
+                UguiThemeFactory.GetHeaderBarSprite(),
+                Color.white);
             bannerBg.raycastTarget = true;
 
             RectTransform bannerRt = bannerBg.rectTransform;
             bannerRt.anchorMin = new Vector2(0.5f, 1f);
             bannerRt.anchorMax = new Vector2(0.5f, 1f);
             bannerRt.pivot = new Vector2(0.5f, 1f);
-            bannerRt.sizeDelta = new Vector2(460f, 48f);
-            bannerRt.anchoredPosition = new Vector2(0f, -12f);
+            bannerRt.sizeDelta = new Vector2(560f, 62f);
+            bannerRt.anchoredPosition = new Vector2(0f, -10f);
 
-            _turnBannerOutline = UguiThemeFactory.CreateOutlineFrame("Outline", bannerRt, UguiThemeFactory.AccentGold);
+            _turnBannerOutline = UguiThemeFactory.CreateOutlineFrame("Outline", bannerRt, new Color(1f, 1f, 1f, 0f));
+            _turnBannerOutline.gameObject.SetActive(false);
 
             _turnBannerText = UguiThemeFactory.CreateTmpText(
                 "TurnBannerText",
                 bannerRt,
                 string.Empty,
-                20f,
+                24f,
                 UguiThemeFactory.TextPrimary,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
             _turnBannerText.enableAutoSizing = true;
-            _turnBannerText.fontSizeMin = 13f;
-            _turnBannerText.fontSizeMax = 20f;
+            _turnBannerText.fontSizeMin = 15f;
+            _turnBannerText.fontSizeMax = 24f;
             _turnBannerText.overflowMode = TextOverflowModes.Truncate;
-            StretchFull(_turnBannerText.rectTransform, 10f, 4f);
+            StretchFull(_turnBannerText.rectTransform, 64f, 6f);
 
             // Boss HP Bar right below banner
-            UnityEngine.UI.Image bossBg = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image bossBg = UguiThemeFactory.CreateThemedPanel(
                 "BossHpBar",
                 root,
-                UguiThemeFactory.PanelBg,
-                true);
+                UguiThemeFactory.GetFooterBarSprite(),
+                Color.white);
             bossBg.raycastTarget = true;
             _bossBarRoot = bossBg.gameObject;
 
@@ -456,13 +490,35 @@ namespace CrownlessWarband.Presentation.UI
             bossRt.anchorMin = new Vector2(0.5f, 1f);
             bossRt.anchorMax = new Vector2(0.5f, 1f);
             bossRt.pivot = new Vector2(0.5f, 1f);
-            bossRt.sizeDelta = new Vector2(420f, 32f);
-            bossRt.anchoredPosition = new Vector2(0f, -66f);
+            bossRt.sizeDelta = new Vector2(520f, 48f);
+            bossRt.anchoredPosition = new Vector2(0f, -76f);
 
-            UguiThemeFactory.CreateOutlineFrame("Outline", bossRt, UguiThemeFactory.EnemyCrimson);
+            UnityEngine.UI.Image bossPortFrame = UguiThemeFactory.CreatePanel(
+                "BossPortraitFrame",
+                bossRt,
+                new Color(0.10f, 0.08f, 0.12f, 1f),
+                true);
+            bossPortFrame.raycastTarget = false;
+            RectTransform bossPortRt = bossPortFrame.rectTransform;
+            bossPortRt.anchorMin = new Vector2(0f, 0.5f);
+            bossPortRt.anchorMax = new Vector2(0f, 0.5f);
+            bossPortRt.pivot = new Vector2(0f, 0.5f);
+            bossPortRt.sizeDelta = new Vector2(36f, 36f);
+            bossPortRt.anchoredPosition = new Vector2(8f, 0f);
+            UguiThemeFactory.CreateOutlineFrame("Outline", bossPortRt, UguiThemeFactory.AccentGold);
+
+            UnityEngine.UI.Image bossPortImg = UguiThemeFactory.CreatePanel("BossPortrait", bossPortRt, Color.white, false);
+            bossPortImg.raycastTarget = false;
+            bossPortImg.preserveAspect = true;
+            StretchFull(bossPortImg.rectTransform, 1f, 1f);
+            _bossPortraitIcon = bossPortImg;
+            _bossPortraitIcon.gameObject.SetActive(false);
 
             RectTransform trackRt = UguiThemeFactory.CreateRect("HpTrack", bossRt);
-            StretchFull(trackRt, 4f, 4f);
+            trackRt.anchorMin = Vector2.zero;
+            trackRt.anchorMax = Vector2.one;
+            trackRt.offsetMin = new Vector2(50f, 8f);
+            trackRt.offsetMax = new Vector2(-10f, -8f);
 
             UnityEngine.UI.Image fillImg = UguiThemeFactory.CreatePanel("HpFill", trackRt, UguiThemeFactory.EnemyCrimson, false);
             fillImg.raycastTarget = false;
@@ -478,19 +534,102 @@ namespace CrownlessWarband.Presentation.UI
 
             _bossHpText = UguiThemeFactory.CreateTmpText(
                 "BossHpLabel",
-                bossRt,
+                trackRt,
                 string.Empty,
-                13f,
+                16f,
                 UguiThemeFactory.TextPrimary,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
             _bossHpText.enableAutoSizing = true;
-            _bossHpText.fontSizeMin = 10f;
-            _bossHpText.fontSizeMax = 13f;
+            _bossHpText.fontSizeMin = 12f;
+            _bossHpText.fontSizeMax = 16f;
             _bossHpText.overflowMode = TextOverflowModes.Truncate;
-            StretchFull(_bossHpText.rectTransform, 6f, 2f);
+            StretchFull(_bossHpText.rectTransform, 8f, 2f);
 
             _bossBarRoot.SetActive(false);
+
+            // Turn Order Strip (Portrait chips below banner / boss bar)
+            UnityEngine.UI.Image turnBg = UguiThemeFactory.CreateThemedPanel(
+                "TurnOrderStrip",
+                root,
+                UguiThemeFactory.GetFooterBarSprite(),
+                Color.white);
+            turnBg.raycastTarget = false;
+            _turnOrderRoot = turnBg.gameObject;
+            _turnOrderRect = turnBg.rectTransform;
+            _turnOrderRect.anchorMin = new Vector2(0.5f, 1f);
+            _turnOrderRect.anchorMax = new Vector2(0.5f, 1f);
+            _turnOrderRect.pivot = new Vector2(0.5f, 1f);
+            _turnOrderRect.sizeDelta = new Vector2(490f, 60f);
+            _turnOrderRect.anchoredPosition = new Vector2(0f, -76f);
+
+            RectTransform slotsRow = UguiThemeFactory.CreateRect("TurnOrderRow", _turnOrderRect);
+            StretchFull(slotsRow, 12f, 5f);
+            UnityEngine.UI.HorizontalLayoutGroup rowLayout = slotsRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            rowLayout.spacing = 6f;
+            rowLayout.childAlignment = TextAnchor.MiddleCenter;
+            rowLayout.childControlWidth = false;
+            rowLayout.childControlHeight = false;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = false;
+
+            for (int i = 0; i < MaxTurnOrderSlots; i++)
+            {
+                TurnOrderSlot tSlot = new TurnOrderSlot();
+                UnityEngine.UI.Image chipBg = UguiThemeFactory.CreatePanel(
+                    $"TurnChip_{i}",
+                    slotsRow,
+                    UguiThemeFactory.PanelBgSoft,
+                    false);
+                chipBg.raycastTarget = false;
+                RectTransform chipRt = chipBg.rectTransform;
+                chipRt.sizeDelta = new Vector2(44f, 48f);
+
+                tSlot.Root = chipBg.gameObject;
+                tSlot.Background = chipBg;
+                tSlot.Outline = UguiThemeFactory.CreateOutlineFrame("Outline", chipRt, UguiThemeFactory.AllyCyan);
+
+                UnityEngine.UI.Image portImg = UguiThemeFactory.CreatePanel("Portrait", chipRt, Color.white, false);
+                portImg.raycastTarget = false;
+                portImg.preserveAspect = true;
+                RectTransform pRt = portImg.rectTransform;
+                pRt.anchorMin = new Vector2(0.5f, 1f);
+                pRt.anchorMax = new Vector2(0.5f, 1f);
+                pRt.pivot = new Vector2(0.5f, 1f);
+                pRt.sizeDelta = new Vector2(32f, 32f);
+                pRt.anchoredPosition = new Vector2(0f, -2f);
+                tSlot.PortraitIcon = portImg;
+
+                tSlot.FallbackText = UguiThemeFactory.CreateTmpText(
+                    "Fallback",
+                    pRt,
+                    string.Empty,
+                    11f,
+                    UguiThemeFactory.TextPrimary,
+                    TextAnchor.MiddleCenter,
+                    FontStyle.Bold);
+                StretchFull(tSlot.FallbackText.rectTransform, 1f, 1f);
+
+                tSlot.OrderTagText = UguiThemeFactory.CreateTmpText(
+                    "OrderTag",
+                    chipRt,
+                    string.Empty,
+                    11f,
+                    UguiThemeFactory.TextPrimary,
+                    TextAnchor.MiddleCenter,
+                    FontStyle.Bold);
+                RectTransform tagRt = tSlot.OrderTagText.rectTransform;
+                tagRt.anchorMin = new Vector2(0f, 0f);
+                tagRt.anchorMax = new Vector2(1f, 0f);
+                tagRt.pivot = new Vector2(0.5f, 0f);
+                tagRt.offsetMin = new Vector2(1f, 1f);
+                tagRt.offsetMax = new Vector2(-1f, 14f);
+
+                tSlot.Root.SetActive(false);
+                _turnOrderSlots[i] = tSlot;
+            }
+
+            _turnOrderRoot.SetActive(false);
         }
 
         private void BuildTopRightControls(RectTransform root)
@@ -499,29 +638,29 @@ namespace CrownlessWarband.Presentation.UI
             rowRt.anchorMin = new Vector2(1f, 1f);
             rowRt.anchorMax = new Vector2(1f, 1f);
             rowRt.pivot = new Vector2(1f, 1f);
-            rowRt.sizeDelta = new Vector2(280f, 44f);
+            rowRt.sizeDelta = new Vector2(352f, 52f);
             rowRt.anchoredPosition = new Vector2(-18f, -14f);
 
             UnityEngine.UI.HorizontalLayoutGroup layout = rowRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            layout.spacing = 6f;
+            layout.spacing = 8f;
             layout.childAlignment = TextAnchor.MiddleRight;
             layout.childControlWidth = false;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            _speedButton = CreateControlButton("SpeedButton", rowRt, "1x", 62f, 14);
+            _speedButton = CreateControlButton("SpeedButton", rowRt, "1x", 74f, 17);
             _speedButtonText = _speedButton.GetComponentInChildren<TextMeshProUGUI>();
             _speedButton.onClick.AddListener(OnClickCycleSpeed);
 
-            _pauseButton = CreateControlButton("PauseButton", rowRt, "PAUSE", 72f, 13);
+            _pauseButton = CreateControlButton("PauseButton", rowRt, "PAUSE", 92f, 16);
             _pauseButtonText = _pauseButton.GetComponentInChildren<TextMeshProUGUI>();
             _pauseButton.onClick.AddListener(OnClickTogglePause);
 
-            _stepButton = CreateControlButton("StepButton", rowRt, "STEP", 60f, 13);
+            _stepButton = CreateControlButton("StepButton", rowRt, "STEP", 78f, 16);
             _stepButton.onClick.AddListener(OnClickStepEvent);
 
-            _settingsButton = CreateControlButton("SettingsButton", rowRt, "SET", 56f, 13);
+            _settingsButton = CreateControlButton("SettingsButton", rowRt, "SET", 74f, 16);
             _settingsButton.onClick.AddListener(OnClickOpenSettings);
         }
 
@@ -531,26 +670,27 @@ namespace CrownlessWarband.Presentation.UI
             containerRt.anchorMin = new Vector2(0f, 0f);
             containerRt.anchorMax = new Vector2(0f, 0f);
             containerRt.pivot = new Vector2(0f, 0f);
-            containerRt.sizeDelta = new Vector2(MaxAllyCards * 88f + (MaxAllyCards - 1) * 10f, 126f);
-            containerRt.anchoredPosition = new Vector2(18f, 16f);
+            containerRt.sizeDelta = new Vector2(MaxAllyCards * 116f + (MaxAllyCards - 1) * 10f, 164f);
+            containerRt.anchoredPosition = new Vector2(18f, 14f);
 
             for (int i = 0; i < MaxAllyCards; i++)
             {
                 int capturedIndex = i;
                 AllyCardSlot slot = new AllyCardSlot();
 
-                UnityEngine.UI.Button btn = UguiThemeFactory.CreateTmpButton(
+                UnityEngine.UI.Button btn = UguiThemeFactory.CreateThemedButton(
                     $"AllyCard_{i}",
                     containerRt,
                     string.Empty,
-                    UguiThemeFactory.PanelBg,
-                    12f);
+                    UguiThemeFactory.GetCharacterCardSprite(),
+                    Color.white,
+                    14f);
                 RectTransform cardRt = btn.GetComponent<RectTransform>();
                 cardRt.anchorMin = new Vector2(0f, 0f);
                 cardRt.anchorMax = new Vector2(0f, 0f);
                 cardRt.pivot = new Vector2(0f, 0f);
-                cardRt.sizeDelta = new Vector2(88f, 126f);
-                cardRt.anchoredPosition = new Vector2(i * 98f, 0f);
+                cardRt.sizeDelta = new Vector2(116f, 164f);
+                cardRt.anchoredPosition = new Vector2(i * 126f, 0f);
 
                 slot.Root = btn.gameObject;
                 slot.SelectButton = btn;
@@ -558,26 +698,29 @@ namespace CrownlessWarband.Presentation.UI
                 slot.BorderOutline = UguiThemeFactory.CreateOutlineFrame(
                     "BorderOutline",
                     cardRt,
-                    new Color(0.30f, 0.36f, 0.46f, 0.75f));
+                    new Color(1f, 1f, 1f, 0f));
+                RectTransform outRt = slot.BorderOutline.rectTransform;
+                outRt.offsetMin = new Vector2(5f, 5f);
+                outRt.offsetMax = new Vector2(-5f, -5f);
 
                 slot.NameText = UguiThemeFactory.CreateTmpText(
                     "UnitName",
                     cardRt,
                     string.Empty,
-                    11f,
+                    15f,
                     UguiThemeFactory.TextPrimary,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
                 slot.NameText.enableAutoSizing = true;
-                slot.NameText.fontSizeMin = 8f;
-                slot.NameText.fontSizeMax = 11f;
+                slot.NameText.fontSizeMin = 11f;
+                slot.NameText.fontSizeMax = 15f;
                 slot.NameText.overflowMode = TextOverflowModes.Truncate;
                 RectTransform nameRt = slot.NameText.rectTransform;
                 nameRt.anchorMin = new Vector2(0f, 1f);
                 nameRt.anchorMax = new Vector2(1f, 1f);
                 nameRt.pivot = new Vector2(0.5f, 1f);
-                nameRt.offsetMin = new Vector2(4f, -22f);
-                nameRt.offsetMax = new Vector2(-4f, -4f);
+                nameRt.offsetMin = new Vector2(8f, -29f);
+                nameRt.offsetMax = new Vector2(-8f, -7f);
 
                 slot.PortraitBg = UguiThemeFactory.CreatePanel("PortraitBox", cardRt, GuardianColor, true);
                 slot.PortraitBg.raycastTarget = false;
@@ -585,14 +728,21 @@ namespace CrownlessWarband.Presentation.UI
                 portRt.anchorMin = new Vector2(0.5f, 1f);
                 portRt.anchorMax = new Vector2(0.5f, 1f);
                 portRt.pivot = new Vector2(0.5f, 1f);
-                portRt.sizeDelta = new Vector2(56f, 44f);
-                portRt.anchoredPosition = new Vector2(0f, -25f);
+                portRt.sizeDelta = new Vector2(74f, 68f);
+                portRt.anchoredPosition = new Vector2(0f, -31f);
+
+                UnityEngine.UI.Image portIcon = UguiThemeFactory.CreatePanel("PortraitIcon", portRt, Color.white, false);
+                portIcon.raycastTarget = false;
+                portIcon.preserveAspect = true;
+                StretchFull(portIcon.rectTransform, 2f, 2f);
+                slot.PortraitIcon = portIcon;
+                slot.PortraitIcon.gameObject.SetActive(false);
 
                 slot.RoleCodeText = UguiThemeFactory.CreateTmpText(
                     "RoleCode",
                     portRt,
                     "GRD",
-                    16f,
+                    18f,
                     UguiThemeFactory.TextPrimary,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
@@ -608,7 +758,7 @@ namespace CrownlessWarband.Presentation.UI
                 badgeRt.anchorMin = new Vector2(0f, 1f);
                 badgeRt.anchorMax = new Vector2(1f, 1f);
                 badgeRt.pivot = new Vector2(0.5f, 1f);
-                badgeRt.sizeDelta = new Vector2(0f, 14f);
+                badgeRt.sizeDelta = new Vector2(0f, 18f);
                 badgeRt.anchoredPosition = new Vector2(0f, 1f);
                 slot.StatusBadgeRoot = badgeBg.gameObject;
 
@@ -616,11 +766,11 @@ namespace CrownlessWarband.Presentation.UI
                     "BadgeText",
                     badgeRt,
                     string.Empty,
-                    10f,
+                    11f,
                     UguiThemeFactory.AccentGold,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
-                StretchFull(slot.StatusBadgeText.rectTransform, 1f, 0f);
+                StretchFull(slot.StatusBadgeText.rectTransform, 2f, 0f);
                 slot.StatusBadgeRoot.SetActive(false);
 
                 // HP Track + Fill + Shield Overlay
@@ -634,8 +784,8 @@ namespace CrownlessWarband.Presentation.UI
                 hpTrackRt.anchorMin = new Vector2(0f, 0f);
                 hpTrackRt.anchorMax = new Vector2(1f, 0f);
                 hpTrackRt.pivot = new Vector2(0.5f, 0f);
-                hpTrackRt.offsetMin = new Vector2(8f, 36f);
-                hpTrackRt.offsetMax = new Vector2(-8f, 46f);
+                hpTrackRt.offsetMin = new Vector2(12f, 44f);
+                hpTrackRt.offsetMax = new Vector2(-12f, 54f);
 
                 UnityEngine.UI.Image hpFill = UguiThemeFactory.CreatePanel("HpFill", hpTrackRt, UguiThemeFactory.HpGreen, false);
                 hpFill.raycastTarget = false;
@@ -664,8 +814,8 @@ namespace CrownlessWarband.Presentation.UI
                 energyTrackRt.anchorMin = new Vector2(0f, 0f);
                 energyTrackRt.anchorMax = new Vector2(1f, 0f);
                 energyTrackRt.pivot = new Vector2(0.5f, 0f);
-                energyTrackRt.offsetMin = new Vector2(8f, 26f);
-                energyTrackRt.offsetMax = new Vector2(-8f, 32f);
+                energyTrackRt.offsetMin = new Vector2(12f, 32f);
+                energyTrackRt.offsetMax = new Vector2(-12f, 38f);
 
                 UnityEngine.UI.Image energyFill = UguiThemeFactory.CreatePanel("EnergyFill", energyTrackRt, UguiThemeFactory.EnergyGold, false);
                 energyFill.raycastTarget = false;
@@ -679,20 +829,20 @@ namespace CrownlessWarband.Presentation.UI
                     "HpValueText",
                     cardRt,
                     string.Empty,
-                    11f,
+                    14f,
                     UguiThemeFactory.TextPrimary,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
                 slot.HpValueText.enableAutoSizing = true;
-                slot.HpValueText.fontSizeMin = 8f;
-                slot.HpValueText.fontSizeMax = 11f;
+                slot.HpValueText.fontSizeMin = 10f;
+                slot.HpValueText.fontSizeMax = 14f;
                 slot.HpValueText.overflowMode = TextOverflowModes.Truncate;
                 RectTransform hpTxtRt = slot.HpValueText.rectTransform;
                 hpTxtRt.anchorMin = new Vector2(0f, 0f);
                 hpTxtRt.anchorMax = new Vector2(1f, 0f);
                 hpTxtRt.pivot = new Vector2(0.5f, 0f);
-                hpTxtRt.offsetMin = new Vector2(4f, 4f);
-                hpTxtRt.offsetMax = new Vector2(-4f, 24f);
+                hpTxtRt.offsetMin = new Vector2(8f, 7f);
+                hpTxtRt.offsetMax = new Vector2(-8f, 29f);
 
                 btn.onClick.AddListener(() => OnClickAllyCard(capturedIndex));
                 slot.Root.SetActive(false);
@@ -706,48 +856,47 @@ namespace CrownlessWarband.Presentation.UI
             clusterRt.anchorMin = new Vector2(1f, 0f);
             clusterRt.anchorMax = new Vector2(1f, 0f);
             clusterRt.pivot = new Vector2(1f, 0f);
-            clusterRt.sizeDelta = new Vector2(470f, 134f);
-            clusterRt.anchoredPosition = new Vector2(-18f, 16f);
+            clusterRt.sizeDelta = new Vector2(582f, 162f);
+            clusterRt.anchoredPosition = new Vector2(-18f, 14f);
 
             _focusedAllyLabel = UguiThemeFactory.CreateTmpText(
                 "FocusedAllyLabel",
                 clusterRt,
                 string.Empty,
-                14f,
+                18f,
                 UguiThemeFactory.AllyCyan,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
             _focusedAllyLabel.enableAutoSizing = true;
-            _focusedAllyLabel.fontSizeMin = 10f;
-            _focusedAllyLabel.fontSizeMax = 14f;
+            _focusedAllyLabel.fontSizeMin = 12f;
+            _focusedAllyLabel.fontSizeMax = 18f;
             _focusedAllyLabel.overflowMode = TextOverflowModes.Truncate;
             RectTransform focusRt = _focusedAllyLabel.rectTransform;
             focusRt.anchorMin = new Vector2(0f, 1f);
             focusRt.anchorMax = new Vector2(0f, 1f);
             focusRt.pivot = new Vector2(0f, 1f);
-            focusRt.sizeDelta = new Vector2(190f, 24f);
+            focusRt.sizeDelta = new Vector2(228f, 28f);
             focusRt.anchoredPosition = new Vector2(6f, 0f);
 
             _policyButton = UguiThemeFactory.CreateTmpButton(
                 "PolicyButton",
                 clusterRt,
                 "POLICY",
-                UguiThemeFactory.PanelBgSoft,
-                11f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", _policyButton.transform, UguiThemeFactory.AllyCyan);
+                new Color(0.24f, 0.38f, 0.54f, 1f),
+                14f);
             RectTransform policyRt = _policyButton.GetComponent<RectTransform>();
             policyRt.anchorMin = new Vector2(0f, 1f);
             policyRt.anchorMax = new Vector2(0f, 1f);
             policyRt.pivot = new Vector2(0f, 1f);
-            policyRt.sizeDelta = new Vector2(76f, 22f);
-            policyRt.anchoredPosition = new Vector2(202f, -1f);
+            policyRt.sizeDelta = new Vector2(104f, 30f);
+            policyRt.anchoredPosition = new Vector2(240f, 0f);
             _policyButton.onClick.AddListener(OnClickOpenPolicy);
 
             _orbStatusHintText = UguiThemeFactory.CreateTmpText(
                 "OrbHintText",
                 clusterRt,
                 string.Empty,
-                12f,
+                14f,
                 UguiThemeFactory.AccentGold,
                 TextAnchor.MiddleRight,
                 FontStyle.Normal);
@@ -756,7 +905,7 @@ namespace CrownlessWarband.Presentation.UI
             hintRt.anchorMax = new Vector2(1f, 1f);
             hintRt.pivot = new Vector2(1f, 0f);
             hintRt.offsetMin = new Vector2(0f, 4f);
-            hintRt.offsetMax = new Vector2(-4f, 26f);
+            hintRt.offsetMax = new Vector2(-4f, 30f);
             _orbStatusHintText.gameObject.SetActive(false);
 
             // 4 Skill Orbs on the left side of Bottom-Right cluster
@@ -769,23 +918,22 @@ namespace CrownlessWarband.Presentation.UI
                 slotRt.anchorMin = new Vector2(0f, 0f);
                 slotRt.anchorMax = new Vector2(0f, 0f);
                 slotRt.pivot = new Vector2(0f, 0f);
-                slotRt.sizeDelta = new Vector2(68f, 98f);
-                slotRt.anchoredPosition = new Vector2(i * 80f, 0f);
+                slotRt.sizeDelta = new Vector2(84f, 118f);
+                slotRt.anchoredPosition = new Vector2(i * 94f, 0f);
                 orbSlot.Root = slotRt.gameObject;
 
-                // Mode Pill above Orb (68 x 22)
+                // Mode Pill above Orb (84 x 26)
                 UnityEngine.UI.Button pillBtn = UguiThemeFactory.CreateTmpButton(
                     "ModePill",
                     slotRt,
                     "AUTO",
-                    UguiThemeFactory.PanelBgSoft,
-                    11f);
-                UguiThemeFactory.CreateOutlineFrame("Outline", pillBtn.transform, new Color(1f, 1f, 1f, 0.25f));
+                    new Color(0.24f, 0.34f, 0.46f, 1f),
+                    13f);
                 RectTransform pillRt = pillBtn.GetComponent<RectTransform>();
                 pillRt.anchorMin = new Vector2(0.5f, 1f);
                 pillRt.anchorMax = new Vector2(0.5f, 1f);
                 pillRt.pivot = new Vector2(0.5f, 1f);
-                pillRt.sizeDelta = new Vector2(68f, 22f);
+                pillRt.sizeDelta = new Vector2(84f, 26f);
                 pillRt.anchoredPosition = Vector2.zero;
 
                 orbSlot.ModePillRoot = pillBtn.gameObject;
@@ -793,12 +941,12 @@ namespace CrownlessWarband.Presentation.UI
                 orbSlot.ModePillText = pillBtn.GetComponentInChildren<TextMeshProUGUI>();
                 pillBtn.onClick.AddListener(() => OnClickSkillModePill(capturedIndex));
 
-                // Circular Manual Ready Glow Ring behind Orb (76 x 76)
+                // Circular Manual Ready Glow Ring behind Orb (92 x 92)
                 RectTransform readyRingRt = UguiThemeFactory.CreateRect("ManualReadyRing", slotRt);
                 readyRingRt.anchorMin = new Vector2(0.5f, 0f);
                 readyRingRt.anchorMax = new Vector2(0.5f, 0f);
                 readyRingRt.pivot = new Vector2(0.5f, 0f);
-                readyRingRt.sizeDelta = new Vector2(76f, 76f);
+                readyRingRt.sizeDelta = new Vector2(92f, 92f);
                 readyRingRt.anchoredPosition = new Vector2(0f, -4f);
                 UnityEngine.UI.Image readyRingImg = readyRingRt.gameObject.AddComponent<UnityEngine.UI.Image>();
                 readyRingImg.sprite = UguiThemeFactory.GetCircleSprite();
@@ -807,19 +955,19 @@ namespace CrownlessWarband.Presentation.UI
                 orbSlot.ManualReadyRing = readyRingRt.gameObject;
                 orbSlot.ManualReadyRing.SetActive(false);
 
-                // Circular Orb Button (68 x 68)
+                // Circular Orb Button (84 x 84)
                 UnityEngine.UI.Button orbBtn = UguiThemeFactory.CreateTmpButton(
                     "SkillOrb",
                     slotRt,
                     string.Empty,
                     OrbDamageColor,
-                    14f,
+                    18f,
                     true);
                 RectTransform orbRt = orbBtn.GetComponent<RectTransform>();
                 orbRt.anchorMin = new Vector2(0.5f, 0f);
                 orbRt.anchorMax = new Vector2(0.5f, 0f);
                 orbRt.pivot = new Vector2(0.5f, 0f);
-                orbRt.sizeDelta = new Vector2(68f, 68f);
+                orbRt.sizeDelta = new Vector2(84f, 84f);
                 orbRt.anchoredPosition = Vector2.zero;
 
                 orbSlot.OrbButton = orbBtn;
@@ -835,13 +983,13 @@ namespace CrownlessWarband.Presentation.UI
                     "CodeText",
                     orbRt,
                     "ATK",
-                    14f,
+                    18f,
                     UguiThemeFactory.TextPrimary,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
                 RectTransform codeRt = orbSlot.OrbCodeText.rectTransform;
                 codeRt.anchorMin = new Vector2(0f, 0.42f);
-                codeRt.anchorMax = new Vector2(1f, 0.92f);
+                codeRt.anchorMax = new Vector2(1f, 0.90f);
                 codeRt.offsetMin = Vector2.zero;
                 codeRt.offsetMax = Vector2.zero;
 
@@ -849,12 +997,12 @@ namespace CrownlessWarband.Presentation.UI
                     "CostText",
                     orbRt,
                     "E:0",
-                    12f,
+                    13f,
                     UguiThemeFactory.EnergyGold,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
                 RectTransform costRt = orbSlot.OrbCostText.rectTransform;
-                costRt.anchorMin = new Vector2(0f, 0.08f);
+                costRt.anchorMin = new Vector2(0f, 0.12f);
                 costRt.anchorMax = new Vector2(1f, 0.46f);
                 costRt.offsetMin = Vector2.zero;
                 costRt.offsetMax = Vector2.zero;
@@ -864,32 +1012,33 @@ namespace CrownlessWarband.Presentation.UI
                 _skillOrbs[i] = orbSlot;
             }
 
-            // Main Action Button on the far right (132 x 76): Pause / Resume [SPACE]
-            _runTurnButton = UguiThemeFactory.CreateTmpButton(
+            // Main Action Button on the far right (164 x 88): Start / Pause / Resume [SPACE]
+            _runTurnButton = UguiThemeFactory.CreateThemedButton(
                 "RunTurnButton",
                 clusterRt,
                 "TẠM DỪNG\n[SPACE]",
-                ActionNormalColor,
-                14f);
-            _runTurnOutline = UguiThemeFactory.CreateOutlineFrame("Outline", _runTurnButton.transform, UguiThemeFactory.AllyCyan);
+                UguiThemeFactory.GetGoldButtonSprite(),
+                Color.white,
+                18f);
+            _runTurnOutline = UguiThemeFactory.CreateOutlineFrame("Outline", _runTurnButton.transform, new Color(1f, 1f, 1f, 0f));
             _runTurnButtonText = _runTurnButton.GetComponentInChildren<TextMeshProUGUI>();
             RectTransform runRt = _runTurnButton.GetComponent<RectTransform>();
             runRt.anchorMin = new Vector2(1f, 0f);
             runRt.anchorMax = new Vector2(1f, 0f);
             runRt.pivot = new Vector2(1f, 0f);
-            runRt.sizeDelta = new Vector2(132f, 76f);
+            runRt.sizeDelta = new Vector2(164f, 88f);
             runRt.anchoredPosition = Vector2.zero;
             _runTurnButton.onClick.AddListener(OnClickRunTurn);
         }
 
         private void BuildEndBattleOverlay(RectTransform root)
         {
-            // Khối 1: Victory Modal Overlay (540 x 142)
-            UnityEngine.UI.Image victoryPanel = UguiThemeFactory.CreatePanel(
+            // Khối 1: Victory Modal Overlay (680 x 204)
+            UnityEngine.UI.Image victoryPanel = UguiThemeFactory.CreateThemedPanel(
                 "VictoryModalOverlay",
                 root,
-                UguiThemeFactory.PanelBg,
-                true);
+                UguiThemeFactory.GetModalFrameSprite(),
+                Color.white);
             victoryPanel.raycastTarget = true;
             _victoryModalRoot = victoryPanel.gameObject;
 
@@ -897,15 +1046,14 @@ namespace CrownlessWarband.Presentation.UI
             vRt.anchorMin = new Vector2(0.5f, 1f);
             vRt.anchorMax = new Vector2(0.5f, 1f);
             vRt.pivot = new Vector2(0.5f, 1f);
-            vRt.sizeDelta = new Vector2(540f, 142f);
-            vRt.anchoredPosition = new Vector2(0f, -108f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", vRt, UguiThemeFactory.AccentGold);
+            vRt.sizeDelta = new Vector2(680f, 204f);
+            vRt.anchoredPosition = new Vector2(0f, -134f);
 
             _victoryTitleText = UguiThemeFactory.CreateTmpText(
                 "VictoryTitle",
                 vRt,
                 "CHIẾN THẮNG TRẬN ĐẤU!",
-                22f,
+                26f,
                 Color.white,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
@@ -917,50 +1065,49 @@ namespace CrownlessWarband.Presentation.UI
             vTitleRt.anchorMin = new Vector2(0f, 1f);
             vTitleRt.anchorMax = new Vector2(1f, 1f);
             vTitleRt.pivot = new Vector2(0.5f, 1f);
-            vTitleRt.offsetMin = new Vector2(16f, -46f);
-            vTitleRt.offsetMax = new Vector2(-16f, -12f);
+            vTitleRt.offsetMin = new Vector2(28f, -66f);
+            vTitleRt.offsetMax = new Vector2(-28f, -24f);
 
             RectTransform vBtnRow = UguiThemeFactory.CreateRect("ButtonRow", vRt);
             vBtnRow.anchorMin = new Vector2(0f, 0f);
             vBtnRow.anchorMax = new Vector2(1f, 0f);
             vBtnRow.pivot = new Vector2(0.5f, 0f);
-            vBtnRow.offsetMin = new Vector2(18f, 18f);
-            vBtnRow.offsetMax = new Vector2(-18f, 70f);
+            vBtnRow.offsetMin = new Vector2(34f, 28f);
+            vBtnRow.offsetMax = new Vector2(-34f, 104f);
 
             UnityEngine.UI.HorizontalLayoutGroup vLayout = vBtnRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            vLayout.spacing = 12f;
+            vLayout.spacing = 14f;
             vLayout.childAlignment = TextAnchor.MiddleCenter;
             vLayout.childControlWidth = true;
             vLayout.childControlHeight = true;
             vLayout.childForceExpandWidth = true;
             vLayout.childForceExpandHeight = true;
 
-            _victoryClaimButton = UguiThemeFactory.CreateTmpButton(
+            _victoryClaimButton = UguiThemeFactory.CreateThemedButton(
                 "ClaimVictoryButton",
                 vBtnRow,
                 "CHIẾN THẮNG! NHẬN THƯỞNG ->",
-                new Color(0.14f, 0.52f, 0.34f, 1f),
-                14f);
+                UguiThemeFactory.GetGoldButtonSprite(),
+                Color.white,
+                18f);
             _victoryClaimButtonText = _victoryClaimButton.GetComponentInChildren<TextMeshProUGUI>();
-            UguiThemeFactory.CreateOutlineFrame("Outline", _victoryClaimButton.transform, UguiThemeFactory.HpGreen);
             _victoryClaimButton.onClick.AddListener(OnClickClaimVictory);
 
             _endlessButton = UguiThemeFactory.CreateTmpButton(
                 "EnterEndlessButton",
                 vBtnRow,
                 "VÀO ENDLESS MODE (FLOOR 5+) ->",
-                new Color(0.66f, 0.42f, 0.08f, 1f),
-                13f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", _endlessButton.transform, UguiThemeFactory.AccentGold);
+                new Color(0.66f, 0.44f, 0.14f, 1f),
+                17f);
             _endlessButton.onClick.AddListener(OnClickEnterEndless);
             _victoryModalRoot.SetActive(false);
 
-            // Khối 2: Defeat Modal Overlay (460 x 142) — nút kết thúc trò chơi
-            UnityEngine.UI.Image defeatPanel = UguiThemeFactory.CreatePanel(
+            // Khối 2: Defeat Modal Overlay (600 x 204) — nút kết thúc trò chơi
+            UnityEngine.UI.Image defeatPanel = UguiThemeFactory.CreateThemedPanel(
                 "DefeatModalOverlay",
                 root,
-                UguiThemeFactory.PanelBg,
-                true);
+                UguiThemeFactory.GetModalFrameSprite(),
+                Color.white);
             defeatPanel.raycastTarget = true;
             _defeatModalRoot = defeatPanel.gameObject;
 
@@ -968,15 +1115,14 @@ namespace CrownlessWarband.Presentation.UI
             dRt.anchorMin = new Vector2(0.5f, 1f);
             dRt.anchorMax = new Vector2(0.5f, 1f);
             dRt.pivot = new Vector2(0.5f, 1f);
-            dRt.sizeDelta = new Vector2(460f, 142f);
-            dRt.anchoredPosition = new Vector2(0f, -108f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", dRt, UguiThemeFactory.EnemyCrimson);
+            dRt.sizeDelta = new Vector2(600f, 204f);
+            dRt.anchoredPosition = new Vector2(0f, -134f);
 
             TextMeshProUGUI defeatTitle = UguiThemeFactory.CreateTmpText(
                 "DefeatTitle",
                 dRt,
                 "THẤT BẠI — ĐỘI HÌNH GỤC NGÃ",
-                20f,
+                24f,
                 UguiThemeFactory.EnemyCrimson,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
@@ -984,15 +1130,15 @@ namespace CrownlessWarband.Presentation.UI
             dTitleRt.anchorMin = new Vector2(0f, 1f);
             dTitleRt.anchorMax = new Vector2(1f, 1f);
             dTitleRt.pivot = new Vector2(0.5f, 1f);
-            dTitleRt.offsetMin = new Vector2(16f, -46f);
-            dTitleRt.offsetMax = new Vector2(-16f, -12f);
+            dTitleRt.offsetMin = new Vector2(28f, -66f);
+            dTitleRt.offsetMax = new Vector2(-28f, -24f);
 
             RectTransform dBtnRow = UguiThemeFactory.CreateRect("ButtonRow", dRt);
             dBtnRow.anchorMin = new Vector2(0f, 0f);
             dBtnRow.anchorMax = new Vector2(1f, 0f);
             dBtnRow.pivot = new Vector2(0.5f, 0f);
-            dBtnRow.offsetMin = new Vector2(28f, 18f);
-            dBtnRow.offsetMax = new Vector2(-28f, 70f);
+            dBtnRow.offsetMin = new Vector2(38f, 28f);
+            dBtnRow.offsetMax = new Vector2(-38f, 104f);
 
             UnityEngine.UI.HorizontalLayoutGroup dLayout = dBtnRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             dLayout.spacing = 12f;
@@ -1006,13 +1152,12 @@ namespace CrownlessWarband.Presentation.UI
                 "DefeatReturnButton",
                 dBtnRow,
                 "KẾT THÚC TRÒ CHƠI",
-                new Color(0.56f, 0.18f, 0.20f, 1f),
-                14f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", _defeatReturnButton.transform, UguiThemeFactory.EnemyCrimson);
+                new Color(0.62f, 0.20f, 0.22f, 1f),
+                19f);
             _defeatReturnButton.onClick.AddListener(OnClickReturnOnDefeat);
             _defeatModalRoot.SetActive(false);
 
-            // Khối 3: Final Campaign Victory / Defeat Game Over Summary Modal (Bước 2)
+            // Khối 3: Final Campaign Victory / Defeat Game Over Summary Modal (800 x 486)
             RectTransform finalOverlayRt = UguiThemeFactory.CreateRect("FinalGameOverModalOverlay", root);
             StretchFull(finalOverlayRt, 0f, 0f);
             _finalGameOverModalRoot = finalOverlayRt.gameObject;
@@ -1025,25 +1170,25 @@ namespace CrownlessWarband.Presentation.UI
             dimmer.raycastTarget = true;
             StretchFull(dimmer.rectTransform, 0f, 0f);
 
-            UnityEngine.UI.Image finalCard = UguiThemeFactory.CreatePanel(
+            UnityEngine.UI.Image finalCard = UguiThemeFactory.CreateThemedPanel(
                 "FinalSummaryCard",
                 finalOverlayRt,
-                UguiThemeFactory.PanelBg,
-                true);
+                UguiThemeFactory.GetModalFrameSprite(),
+                Color.white);
             finalCard.raycastTarget = true;
             RectTransform fRt = finalCard.rectTransform;
             fRt.anchorMin = new Vector2(0.5f, 0.5f);
             fRt.anchorMax = new Vector2(0.5f, 0.5f);
             fRt.pivot = new Vector2(0.5f, 0.5f);
-            fRt.sizeDelta = new Vector2(580f, 300f);
+            fRt.sizeDelta = new Vector2(800f, 486f);
             fRt.anchoredPosition = Vector2.zero;
-            _finalGameOverCardOutline = UguiThemeFactory.CreateOutlineFrame("Outline", fRt, UguiThemeFactory.AccentGold);
+            _finalGameOverCardOutline = UguiThemeFactory.CreateOutlineFrame("Outline", fRt, new Color(1f, 1f, 1f, 0f));
 
             _finalGameOverTitleText = UguiThemeFactory.CreateTmpText(
                 "FinalGameOverTitle",
                 fRt,
                 "CHIẾN THẮNG TRÒ CHƠI!",
-                26f,
+                31f,
                 Color.white,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
@@ -1055,54 +1200,127 @@ namespace CrownlessWarband.Presentation.UI
             fTitleRt.anchorMin = new Vector2(0f, 1f);
             fTitleRt.anchorMax = new Vector2(1f, 1f);
             fTitleRt.pivot = new Vector2(0.5f, 1f);
-            fTitleRt.offsetMin = new Vector2(20f, -64f);
-            fTitleRt.offsetMax = new Vector2(-20f, -18f);
+            fTitleRt.offsetMin = new Vector2(34f, -80f);
+            fTitleRt.offsetMax = new Vector2(-34f, -28f);
+
+            // Warband Portraits Row on Final Result Card
+            RectTransform fPortRow = UguiThemeFactory.CreateRect("FinalWarbandPortraits", fRt);
+            fPortRow.anchorMin = new Vector2(0.5f, 1f);
+            fPortRow.anchorMax = new Vector2(0.5f, 1f);
+            fPortRow.pivot = new Vector2(0.5f, 1f);
+            fPortRow.sizeDelta = new Vector2(560f, 92f);
+            fPortRow.anchoredPosition = new Vector2(0f, -92f);
+            UnityEngine.UI.HorizontalLayoutGroup fPortLayout = fPortRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            fPortLayout.spacing = 18f;
+            fPortLayout.childAlignment = TextAnchor.MiddleCenter;
+            fPortLayout.childControlWidth = false;
+            fPortLayout.childControlHeight = false;
+            fPortLayout.childForceExpandWidth = false;
+            fPortLayout.childForceExpandHeight = false;
+
+            for (int i = 0; i < MaxAllyCards; i++)
+            {
+                FinalResultHeroSlot hSlot = new FinalResultHeroSlot();
+                RectTransform slotRt = UguiThemeFactory.CreateRect($"ResultHero_{i}", fPortRow);
+                slotRt.sizeDelta = new Vector2(76f, 90f);
+                hSlot.Root = slotRt.gameObject;
+
+                UnityEngine.UI.Image frameBg = UguiThemeFactory.CreatePanel("Frame", slotRt, UguiThemeFactory.PanelBgSoft, true);
+                frameBg.raycastTarget = false;
+                RectTransform frameRt = frameBg.rectTransform;
+                frameRt.anchorMin = new Vector2(0.5f, 1f);
+                frameRt.anchorMax = new Vector2(0.5f, 1f);
+                frameRt.pivot = new Vector2(0.5f, 1f);
+                frameRt.sizeDelta = new Vector2(64f, 64f);
+                frameRt.anchoredPosition = Vector2.zero;
+                hSlot.Outline = UguiThemeFactory.CreateOutlineFrame("Outline", frameRt, UguiThemeFactory.AllyCyan);
+
+                UnityEngine.UI.Image portImg = UguiThemeFactory.CreatePanel("Portrait", frameRt, Color.white, false);
+                portImg.raycastTarget = false;
+                portImg.preserveAspect = true;
+                StretchFull(portImg.rectTransform, 2f, 2f);
+                hSlot.PortraitIcon = portImg;
+
+                UnityEngine.UI.Image koBg = UguiThemeFactory.CreatePanel("KoBadge", frameRt, new Color(0.55f, 0.12f, 0.14f, 0.92f), false);
+                koBg.raycastTarget = false;
+                RectTransform koRt = koBg.rectTransform;
+                koRt.anchorMin = new Vector2(0f, 0f);
+                koRt.anchorMax = new Vector2(1f, 0f);
+                koRt.pivot = new Vector2(0.5f, 0f);
+                koRt.offsetMin = new Vector2(2f, 2f);
+                koRt.offsetMax = new Vector2(-2f, 18f);
+                TextMeshProUGUI koTxt = UguiThemeFactory.CreateTmpText("KoText", koRt, "KO", 11f, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                StretchFull(koTxt.rectTransform, 1f, 0f);
+                hSlot.KoBadgeRoot = koBg.gameObject;
+                hSlot.KoBadgeRoot.SetActive(false);
+
+                hSlot.NameText = UguiThemeFactory.CreateTmpText(
+                    "HeroName",
+                    slotRt,
+                    string.Empty,
+                    14f,
+                    UguiThemeFactory.TextPrimary,
+                    TextAnchor.MiddleCenter,
+                    FontStyle.Bold);
+                hSlot.NameText.enableAutoSizing = true;
+                hSlot.NameText.fontSizeMin = 10f;
+                hSlot.NameText.fontSizeMax = 14f;
+                hSlot.NameText.overflowMode = TextOverflowModes.Truncate;
+                RectTransform hNameRt = hSlot.NameText.rectTransform;
+                hNameRt.anchorMin = new Vector2(0f, 0f);
+                hNameRt.anchorMax = new Vector2(1f, 0f);
+                hNameRt.pivot = new Vector2(0.5f, 0f);
+                hNameRt.offsetMin = new Vector2(0f, 0f);
+                hNameRt.offsetMax = new Vector2(0f, 24f);
+
+                hSlot.Root.SetActive(false);
+                _finalHeroSlots[i] = hSlot;
+            }
 
             _finalGameOverDescText = UguiThemeFactory.CreateTmpText(
                 "FinalGameOverDesc",
                 fRt,
                 string.Empty,
-                15f,
+                18f,
                 UguiThemeFactory.TextPrimary,
                 TextAnchor.MiddleCenter,
                 FontStyle.Normal);
             RectTransform fDescRt = _finalGameOverDescText.rectTransform;
             fDescRt.anchorMin = new Vector2(0f, 0f);
             fDescRt.anchorMax = new Vector2(1f, 1f);
-            fDescRt.offsetMin = new Vector2(28f, 90f);
-            fDescRt.offsetMax = new Vector2(-28f, -72f);
+            fDescRt.offsetMin = new Vector2(44f, 126f);
+            fDescRt.offsetMax = new Vector2(-44f, -196f);
 
             RectTransform fBtnRow = UguiThemeFactory.CreateRect("ButtonRow", fRt);
             fBtnRow.anchorMin = new Vector2(0f, 0f);
             fBtnRow.anchorMax = new Vector2(1f, 0f);
             fBtnRow.pivot = new Vector2(0.5f, 0f);
-            fBtnRow.offsetMin = new Vector2(28f, 22f);
-            fBtnRow.offsetMax = new Vector2(-28f, 74f);
+            fBtnRow.offsetMin = new Vector2(48f, 36f);
+            fBtnRow.offsetMax = new Vector2(-48f, 110f);
 
             UnityEngine.UI.HorizontalLayoutGroup fLayout = fBtnRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            fLayout.spacing = 16f;
+            fLayout.spacing = 18f;
             fLayout.childAlignment = TextAnchor.MiddleCenter;
             fLayout.childControlWidth = true;
             fLayout.childControlHeight = true;
             fLayout.childForceExpandWidth = true;
             fLayout.childForceExpandHeight = true;
 
-            _finalPlayAgainButton = UguiThemeFactory.CreateTmpButton(
+            _finalPlayAgainButton = UguiThemeFactory.CreateThemedButton(
                 "FinalPlayAgainButton",
                 fBtnRow,
                 "CHƠI LẠI",
-                new Color(0.14f, 0.52f, 0.34f, 1f),
-                15f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", _finalPlayAgainButton.transform, UguiThemeFactory.HpGreen);
+                UguiThemeFactory.GetGoldButtonSprite(),
+                Color.white,
+                20f);
             _finalPlayAgainButton.onClick.AddListener(OnClickFinalPlayAgain);
 
             _finalMainMenuButton = UguiThemeFactory.CreateTmpButton(
                 "FinalMainMenuButton",
                 fBtnRow,
                 "VỀ MAIN MENU",
-                new Color(0.16f, 0.24f, 0.36f, 1f),
-                15f);
-            UguiThemeFactory.CreateOutlineFrame("Outline", _finalMainMenuButton.transform, UguiThemeFactory.AllyCyan);
+                new Color(0.24f, 0.36f, 0.52f, 1f),
+                19f);
             _finalMainMenuButton.onClick.AddListener(OnClickFinalReturnMainMenu);
             _finalGameOverModalRoot.SetActive(false);
         }
@@ -1240,6 +1458,16 @@ namespace CrownlessWarband.Presentation.UI
 
             if (boss != null)
             {
+                if (!_bossPortraitApplied && _bossPortraitIcon != null)
+                {
+                    _bossPortraitApplied = true;
+                    if (UnitSpriteAnimationSet.TryGetPortrait(boss, out Sprite bossPortrait))
+                    {
+                        _bossPortraitIcon.sprite = bossPortrait;
+                        _bossPortraitIcon.gameObject.SetActive(true);
+                    }
+                }
+
                 bool bossDirty = _cachedBossHp != boss.CurrentHP ||
                                  _cachedBossMaxHp != boss.MaxHP ||
                                  _cachedBossPhase != boss.BossPhase ||
@@ -1260,6 +1488,127 @@ namespace CrownlessWarband.Presentation.UI
                     {
                         _bossHpText.text = $"{boss.Name}  |  PHASE {boss.BossPhase} ({boss.CurrentHP}/{boss.MaxHP})";
                     }
+                }
+            }
+
+            UpdateTurnOrderStrip(state, isBattleOver, isPlayingEvents, bossVisible);
+        }
+
+        private void UpdateTurnOrderStrip(BattleState state, bool isBattleOver, bool isPlayingEvents, bool bossVisible)
+        {
+            if (_turnOrderRoot == null) return;
+
+            bool shouldShow = !isBattleOver || isPlayingEvents;
+            if (_turnOrderRoot.activeSelf != shouldShow)
+            {
+                _turnOrderRoot.SetActive(shouldShow);
+            }
+            if (!shouldShow) return;
+
+            if (_turnOrderRect != null && (_cachedTurnOrderBossOffset != bossVisible || _cachedTurnOrderCount < 0))
+            {
+                _cachedTurnOrderBossOffset = bossVisible;
+                _turnOrderRect.anchoredPosition = new Vector2(0f, bossVisible ? -130f : -76f);
+            }
+
+            _turnOrderBuffer.Clear();
+            for (int i = 0; i < state.Units.Count; i++)
+            {
+                UnitState u = state.Units[i];
+                if (u != null && u.IsAlive)
+                {
+                    _turnOrderBuffer.Add(u);
+                }
+            }
+
+            int count = Mathf.Min(_turnOrderBuffer.Count, MaxTurnOrderSlots);
+            if (_turnOrderBuffer.Count > 1)
+            {
+                _turnOrderBuffer.Sort(TurnOrderComparison);
+            }
+
+            string actingId = eventPresenter != null ? eventPresenter.CurrentActingUnitId : null;
+            bool dirty = _cachedTurnOrderCount != count || !string.Equals(_cachedTurnOrderActingId, actingId, StringComparison.Ordinal);
+            if (!dirty)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    UnitState u = _turnOrderBuffer[i];
+                    if (!string.Equals(_cachedTurnOrderIds[i], u.InstanceId, StringComparison.Ordinal) ||
+                        _cachedTurnOrderSpeeds[i] != u.Speed)
+                    {
+                        dirty = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!dirty) return;
+
+            _cachedTurnOrderCount = count;
+            _cachedTurnOrderActingId = actingId;
+
+            if (_turnOrderRect != null)
+            {
+                float stripWidth = Mathf.Max(180f, count * 44f + Mathf.Max(0, count - 1) * 6f + 26f);
+                _turnOrderRect.sizeDelta = new Vector2(stripWidth, 60f);
+            }
+
+            for (int i = 0; i < MaxTurnOrderSlots; i++)
+            {
+                TurnOrderSlot slot = _turnOrderSlots[i];
+                if (slot == null) continue;
+
+                bool active = i < count;
+                if (slot.Root.activeSelf != active)
+                {
+                    slot.Root.SetActive(active);
+                }
+                if (!active)
+                {
+                    _cachedTurnOrderIds[i] = null;
+                    _cachedTurnOrderSpeeds[i] = -1;
+                    continue;
+                }
+
+                UnitState u = _turnOrderBuffer[i];
+                _cachedTurnOrderIds[i] = u.InstanceId;
+                _cachedTurnOrderSpeeds[i] = u.Speed;
+
+                bool isActing = !string.IsNullOrEmpty(actingId) && string.Equals(u.InstanceId, actingId, StringComparison.Ordinal);
+                Color teamColor = u.Team == TeamSide.Player ? UguiThemeFactory.AllyCyan : UguiThemeFactory.EnemyCrimson;
+
+                if (slot.Outline != null)
+                {
+                    slot.Outline.color = isActing ? UguiThemeFactory.AccentGold : teamColor;
+                }
+                if (slot.Background != null)
+                {
+                    slot.Background.color = isActing
+                        ? new Color(0.24f, 0.20f, 0.08f, 0.96f)
+                        : (u.Team == TeamSide.Player
+                            ? new Color(0.08f, 0.14f, 0.22f, 0.94f)
+                            : new Color(0.18f, 0.09f, 0.12f, 0.94f));
+                }
+
+                if (UnitSpriteAnimationSet.TryGetPortrait(u, out Sprite portrait))
+                {
+                    slot.PortraitIcon.sprite = portrait;
+                    slot.PortraitIcon.color = u.IsStunned ? new Color(0.75f, 0.72f, 0.85f, 1f) : Color.white;
+                    slot.PortraitIcon.gameObject.SetActive(true);
+                    slot.FallbackText.gameObject.SetActive(false);
+                }
+                else
+                {
+                    slot.PortraitIcon.gameObject.SetActive(false);
+                    slot.FallbackText.text = GetRoleCode(u.Role);
+                    slot.FallbackText.gameObject.SetActive(true);
+                }
+
+                if (slot.OrderTagText != null)
+                {
+                    slot.OrderTagText.text = isActing ? "ACT" : $"{u.Speed}";
+                    slot.OrderTagText.color = isActing ? UguiThemeFactory.AccentGold : UguiThemeFactory.TextMuted;
                 }
             }
         }
@@ -1351,13 +1700,41 @@ namespace CrownlessWarband.Presentation.UI
                     slot.NameText.text = u.Name ?? string.Empty;
                 }
 
-                if (slot.CachedRole != u.Role || slot.CachedAlive != u.IsAlive)
+                if (!slot.PortraitApplied || slot.CachedRole != u.Role || slot.CachedAlive != u.IsAlive)
                 {
                     slot.CachedRole = u.Role;
                     slot.PortraitBg.color = u.IsAlive
                         ? GetRoleColor(u.Role)
                         : new Color(0.28f, 0.30f, 0.34f, 0.7f);
-                    slot.RoleCodeText.text = GetRoleCode(u.Role);
+
+                    if (slot.PortraitIcon != null && UnitSpriteAnimationSet.TryGetPortrait(u, out Sprite portrait))
+                    {
+                        slot.PortraitIcon.sprite = portrait;
+                        slot.PortraitIcon.color = u.IsAlive
+                            ? Color.white
+                            : new Color(0.45f, 0.46f, 0.50f, 0.78f);
+                        if (!slot.PortraitIcon.gameObject.activeSelf)
+                        {
+                            slot.PortraitIcon.gameObject.SetActive(true);
+                        }
+                        if (slot.RoleCodeText.gameObject.activeSelf)
+                        {
+                            slot.RoleCodeText.gameObject.SetActive(false);
+                        }
+                    }
+                    else
+                    {
+                        if (slot.PortraitIcon != null && slot.PortraitIcon.gameObject.activeSelf)
+                        {
+                            slot.PortraitIcon.gameObject.SetActive(false);
+                        }
+                        slot.RoleCodeText.text = GetRoleCode(u.Role);
+                        if (!slot.RoleCodeText.gameObject.activeSelf)
+                        {
+                            slot.RoleCodeText.gameObject.SetActive(true);
+                        }
+                    }
+                    slot.PortraitApplied = true;
                 }
 
                 int badgeState = u.IsStunned ? 1 : (!string.IsNullOrEmpty(u.ProtectingAllyId) ? 2 : 0);
@@ -1408,20 +1785,20 @@ namespace CrownlessWarband.Presentation.UI
                     switch (highlightState)
                     {
                         case 3:
-                            slot.BorderOutline.color = new Color(0.35f, 0.38f, 0.42f, 0.6f);
-                            SetButtonColor(slot.SelectButton, new Color(0.10f, 0.11f, 0.14f, 0.72f));
+                            slot.BorderOutline.color = new Color(0.35f, 0.38f, 0.42f, 0.55f);
+                            SetButtonColor(slot.SelectButton, new Color(0.42f, 0.44f, 0.48f, 0.72f));
                             break;
                         case 2:
                             slot.BorderOutline.color = UguiThemeFactory.AccentGold;
-                            SetButtonColor(slot.SelectButton, new Color(0.14f, 0.16f, 0.22f, 0.96f));
+                            SetButtonColor(slot.SelectButton, Color.white);
                             break;
                         case 1:
                             slot.BorderOutline.color = UguiThemeFactory.AllyCyan;
-                            SetButtonColor(slot.SelectButton, new Color(0.12f, 0.17f, 0.25f, 0.96f));
+                            SetButtonColor(slot.SelectButton, Color.white);
                             break;
                         default:
-                            slot.BorderOutline.color = new Color(0.30f, 0.36f, 0.46f, 0.75f);
-                            SetButtonColor(slot.SelectButton, UguiThemeFactory.PanelBg);
+                            slot.BorderOutline.color = new Color(1f, 1f, 1f, 0f);
+                            SetButtonColor(slot.SelectButton, Color.white);
                             break;
                     }
                 }
@@ -1617,10 +1994,10 @@ namespace CrownlessWarband.Presentation.UI
                 _runTurnButtonText.text = isInitialPrep
                     ? "BẮT ĐẦU\n[SPACE]"
                     : (isPaused ? "TIẾP TỤC\n[SPACE]" : "TẠM DỪNG\n[SPACE]");
-                SetButtonColor(_runTurnButton, isPaused ? PauseActiveColor : ActionNormalColor);
+                SetButtonColor(_runTurnButton, isPaused ? Color.white : new Color(0.76f, 0.84f, 0.94f, 1f));
                 if (_runTurnOutline != null)
                 {
-                    _runTurnOutline.color = isPaused ? UguiThemeFactory.AccentGold : UguiThemeFactory.AllyCyan;
+                    _runTurnOutline.color = new Color(1f, 1f, 1f, 0f);
                 }
             }
 
@@ -1900,6 +2277,8 @@ namespace CrownlessWarband.Presentation.UI
                     $"Số trận thắng: {wins}   |   Di vật thu thập: {relics}";
             }
 
+            PopulateFinalResultHeroPortraits();
+
             if (_victoryModalRoot != null)
             {
                 _victoryModalRoot.SetActive(false);
@@ -1979,10 +2358,9 @@ namespace CrownlessWarband.Presentation.UI
 
         private static UnityEngine.UI.Button CreateControlButton(string name, Transform parent, string label, float width, int fontSize)
         {
-            UnityEngine.UI.Button btn = UguiThemeFactory.CreateTmpButton(name, parent, label, UguiThemeFactory.PanelBgSoft, fontSize);
-            UguiThemeFactory.CreateOutlineFrame("Outline", btn.transform, new Color(0.45f, 0.55f, 0.72f, 0.6f));
+            UnityEngine.UI.Button btn = UguiThemeFactory.CreateTmpButton(name, parent, label, new Color(0.30f, 0.40f, 0.54f, 1f), fontSize);
             RectTransform rt = btn.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(width, 40f);
+            rt.sizeDelta = new Vector2(width, 48f);
             return btn;
         }
 
@@ -1996,6 +2374,71 @@ namespace CrownlessWarband.Presentation.UI
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(2f, 0f);
             rt.anchoredPosition = Vector2.zero;
+        }
+
+        private static int CompareTurnOrder(UnitState a, UnitState b)
+        {
+            int spd = b.Speed.CompareTo(a.Speed);
+            if (spd != 0) return spd;
+            int team = ((int)a.Team).CompareTo((int)b.Team);
+            if (team != 0) return team;
+            return string.Compare(a.InstanceId, b.InstanceId, StringComparison.Ordinal);
+        }
+
+        private void PopulateFinalResultHeroPortraits()
+        {
+            _playerUnitsBuffer.Clear();
+            BattleState state = sandboxController != null ? sandboxController.CurrentState : null;
+            if (state != null && state.Units != null)
+            {
+                for (int i = 0; i < state.Units.Count; i++)
+                {
+                    UnitState u = state.Units[i];
+                    if (u != null && u.Team == TeamSide.Player)
+                    {
+                        _playerUnitsBuffer.Add(u);
+                    }
+                }
+            }
+            else if (sandboxController != null && sandboxController.CurrentRun != null && sandboxController.CurrentRun.PlayerRoster != null)
+            {
+                List<UnitState> roster = sandboxController.CurrentRun.PlayerRoster;
+                for (int i = 0; i < roster.Count; i++)
+                {
+                    if (roster[i] != null)
+                    {
+                        _playerUnitsBuffer.Add(roster[i]);
+                    }
+                }
+            }
+
+            int count = Mathf.Min(_playerUnitsBuffer.Count, MaxAllyCards);
+            for (int i = 0; i < MaxAllyCards; i++)
+            {
+                FinalResultHeroSlot hSlot = _finalHeroSlots[i];
+                if (hSlot == null) continue;
+
+                bool active = i < count;
+                hSlot.Root.SetActive(active);
+                if (!active) continue;
+
+                UnitState u = _playerUnitsBuffer[i];
+                hSlot.NameText.text = u.Name ?? u.Role.ToString();
+                hSlot.NameText.color = u.IsAlive ? UguiThemeFactory.TextPrimary : UguiThemeFactory.TextMuted;
+                hSlot.Outline.color = u.IsAlive ? GetRoleColor(u.Role) : UguiThemeFactory.EnemyCrimson;
+                hSlot.KoBadgeRoot.SetActive(!u.IsAlive);
+
+                if (UnitSpriteAnimationSet.TryGetPortrait(u, out Sprite portrait))
+                {
+                    hSlot.PortraitIcon.sprite = portrait;
+                    hSlot.PortraitIcon.color = u.IsAlive ? Color.white : new Color(0.45f, 0.45f, 0.48f, 0.78f);
+                    hSlot.PortraitIcon.gameObject.SetActive(true);
+                }
+                else
+                {
+                    hSlot.PortraitIcon.gameObject.SetActive(false);
+                }
+            }
         }
 
         private static Color GetRoleColor(UnitRole role)

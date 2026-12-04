@@ -407,35 +407,35 @@ namespace CrownlessWarband.Presentation.BattleView
                 }
             }
 
-            // 2. PHE ĐỊCH (Enemy Team chuẩn GDD 53)
-            var eTank = new UnitState("e_tank", "Enemy Tank", TeamSide.Enemy, UnitRole.Guardian,
+            // 2. PHE ĐỊCH (6 chủng tộc Quái vật / Boss chuẩn đồng bộ Roster & Portraits)
+            var eTank = new UnitState("e_tank", "Ogre Bastion", TeamSide.Enemy, UnitRole.Guardian,
                 new FormationPosition(RowType.Front, 1), 260, 26, 22, 10);
             eTank.BaseThreat = 15f;
             eTank.Skills.Add(new SkillInstance("e_t_basic", "Mace Smash", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f));
             eTank.Skills.Add(new SkillInstance("e_t_s1", "Iron Guard", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.Self, SkillEffectType.Shield, 20, 2, 1.8f));
             CurrentState.Units.Add(eTank);
 
-            var eAssassin = new UnitState("e_assassin", "Enemy Assassin", TeamSide.Enemy, UnitRole.Vanguard,
+            var eAssassin = new UnitState("e_assassin", "Orc Raider", TeamSide.Enemy, UnitRole.Vanguard,
                 new FormationPosition(RowType.Front, 0), 135, 48, 8, 18);
             eAssassin.BaseThreat = 45f;
             eAssassin.Skills.Add(new SkillInstance("e_a_basic", "Shadow Stab", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.1f, true));
             eAssassin.Skills.Add(new SkillInstance("e_a_s1", "Backline Ambush", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.ExecuteDamage, 0, 2, 1.7f, true));
             CurrentState.Units.Add(eAssassin);
 
-            var eSniper = new UnitState("e_sniper", "Enemy Sniper", TeamSide.Enemy, UnitRole.Ranger,
+            var eSniper = new UnitState("e_sniper", "Goblin Crossbow", TeamSide.Enemy, UnitRole.Ranger,
                 new FormationPosition(RowType.Back, 0), 130, 42, 8, 15);
             eSniper.BaseThreat = 35f;
             eSniper.Skills.Add(new SkillInstance("e_s_basic", "Piercing Shot", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, true));
             CurrentState.Units.Add(eSniper);
 
-            var eMage = new UnitState("e_mage", "Enemy Mage", TeamSide.Enemy, UnitRole.Mage,
+            var eMage = new UnitState("e_mage", "Blight Lich", TeamSide.Enemy, UnitRole.Mage,
                 new FormationPosition(RowType.Mid, 1), 145, 40, 10, 12);
             eMage.BaseThreat = 35f;
             eMage.Skills.Add(new SkillInstance("e_m_basic", "Dark Bolt", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, true));
             eMage.Skills.Add(new SkillInstance("e_m_s1", "Shockwave", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.AllEnemies, SkillEffectType.Damage, 20, 2, 1.3f, true));
             CurrentState.Units.Add(eMage);
 
-            var eSupport = new UnitState("e_support", "Enemy Support", TeamSide.Enemy, UnitRole.Medic,
+            var eSupport = new UnitState("e_support", "Goblin Shaman", TeamSide.Enemy, UnitRole.Medic,
                 new FormationPosition(RowType.Back, 2), 140, 32, 10, 14);
             eSupport.BaseThreat = 35f;
             eSupport.Skills.Add(new SkillInstance("e_sup_basic", "Zap", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 0.8f, true));

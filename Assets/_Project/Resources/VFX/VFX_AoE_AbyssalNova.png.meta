@@ -1,0 +1,2600 @@
+fileFormatVersion: 2
+guid: d9ce1854fbcdd1540ab3dc9b6d494c6b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 9005392815938031003
+    second: VFX_AoE_AbyssalNova_0
+  - first:
+      213: -5397227469283920603
+    second: VFX_AoE_AbyssalNova_1
+  - first:
+      213: 3927217312392540743
+    second: VFX_AoE_AbyssalNova_2
+  - first:
+      213: 8524732498172803515
+    second: VFX_AoE_AbyssalNova_3
+  - first:
+      213: -2212998738228895077
+    second: VFX_AoE_AbyssalNova_4
+  - first:
+      213: 6457286368204531734
+    second: VFX_AoE_AbyssalNova_5
+  - first:
+      213: -4261902016916177094
+    second: VFX_AoE_AbyssalNova_6
+  - first:
+      213: 155267893358999122
+    second: VFX_AoE_AbyssalNova_7
+  - first:
+      213: -626848629779162173
+    second: VFX_AoE_AbyssalNova_8
+  - first:
+      213: 1702173978815138299
+    second: VFX_AoE_AbyssalNova_9
+  - first:
+      213: -1306236352272706629
+    second: VFX_AoE_AbyssalNova_10
+  - first:
+      213: -4406481725726510065
+    second: VFX_AoE_AbyssalNova_11
+  - first:
+      213: 7894415346145083428
+    second: VFX_AoE_AbyssalNova_12
+  - first:
+      213: -4708268725367833928
+    second: VFX_AoE_AbyssalNova_13
+  - first:
+      213: 4852713345058110762
+    second: VFX_AoE_AbyssalNova_14
+  - first:
+      213: -7798504090844779925
+    second: VFX_AoE_AbyssalNova_15
+  - first:
+      213: 8896372583431756169
+    second: VFX_AoE_AbyssalNova_16
+  - first:
+      213: 2833158695434417011
+    second: VFX_AoE_AbyssalNova_17
+  - first:
+      213: 460021922727443779
+    second: VFX_AoE_AbyssalNova_18
+  - first:
+      213: 188644121359008215
+    second: VFX_AoE_AbyssalNova_19
+  - first:
+      213: -8239564633684718138
+    second: VFX_AoE_AbyssalNova_20
+  - first:
+      213: -5783461469833260903
+    second: VFX_AoE_AbyssalNova_21
+  - first:
+      213: 3564669945198332287
+    second: VFX_AoE_AbyssalNova_22
+  - first:
+      213: 3317197235567467172
+    second: VFX_AoE_AbyssalNova_23
+  - first:
+      213: -1340929265926893006
+    second: VFX_AoE_AbyssalNova_24
+  - first:
+      213: 6023176006055016621
+    second: VFX_AoE_AbyssalNova_25
+  - first:
+      213: -6887651776993074735
+    second: VFX_AoE_AbyssalNova_26
+  - first:
+      213: 5785405838363693659
+    second: VFX_AoE_AbyssalNova_27
+  - first:
+      213: -4804764003151863667
+    second: VFX_AoE_AbyssalNova_28
+  - first:
+      213: 7721949512045738744
+    second: VFX_AoE_AbyssalNova_29
+  - first:
+      213: -8173956331309877427
+    second: VFX_AoE_AbyssalNova_30
+  - first:
+      213: -1035277854506351442
+    second: VFX_AoE_AbyssalNova_31
+  - first:
+      213: 8050952816459856212
+    second: VFX_AoE_AbyssalNova_32
+  - first:
+      213: -8727365243506179303
+    second: VFX_AoE_AbyssalNova_33
+  - first:
+      213: 3720761765881287134
+    second: VFX_AoE_AbyssalNova_34
+  - first:
+      213: -6467846211714760559
+    second: VFX_AoE_AbyssalNova_35
+  - first:
+      213: 2634469333377308886
+    second: VFX_AoE_AbyssalNova_36
+  - first:
+      213: 136911972551879690
+    second: VFX_AoE_AbyssalNova_37
+  - first:
+      213: -2568199190386433423
+    second: VFX_AoE_AbyssalNova_38
+  - first:
+      213: -8420590867989392127
+    second: VFX_AoE_AbyssalNova_39
+  - first:
+      213: 6556177587291583282
+    second: VFX_AoE_AbyssalNova_40
+  - first:
+      213: -2861493446501474021
+    second: VFX_AoE_AbyssalNova_41
+  - first:
+      213: 4850727345249781136
+    second: VFX_AoE_AbyssalNova_42
+  - first:
+      213: -1294978122146368401
+    second: VFX_AoE_AbyssalNova_43
+  - first:
+      213: -756459601123387707
+    second: VFX_AoE_AbyssalNova_44
+  - first:
+      213: -2941288970220772053
+    second: VFX_AoE_AbyssalNova_45
+  - first:
+      213: 8937898864646161683
+    second: VFX_AoE_AbyssalNova_46
+  - first:
+      213: 1059380887283275975
+    second: VFX_AoE_AbyssalNova_47
+  - first:
+      213: -4393699538640356200
+    second: VFX_AoE_AbyssalNova_48
+  - first:
+      213: -3837864021878031805
+    second: VFX_AoE_AbyssalNova_49
+  - first:
+      213: 8911693958306855461
+    second: VFX_AoE_AbyssalNova_50
+  - first:
+      213: -6421200907336093754
+    second: VFX_AoE_AbyssalNova_51
+  - first:
+      213: 4623857212787639830
+    second: VFX_AoE_AbyssalNova_52
+  - first:
+      213: 1028936839220864909
+    second: VFX_AoE_AbyssalNova_53
+  - first:
+      213: -7208112515407092956
+    second: VFX_AoE_AbyssalNova_54
+  - first:
+      213: -876918404456327123
+    second: VFX_AoE_AbyssalNova_55
+  - first:
+      213: 1486923238108204767
+    second: VFX_AoE_AbyssalNova_56
+  - first:
+      213: -3419195605929349344
+    second: VFX_AoE_AbyssalNova_57
+  - first:
+      213: 2791466872724876806
+    second: VFX_AoE_AbyssalNova_58
+  - first:
+      213: -7762662339830078839
+    second: VFX_AoE_AbyssalNova_59
+  - first:
+      213: 7181203456430582261
+    second: VFX_AoE_AbyssalNova_60
+  - first:
+      213: 2997638758377583839
+    second: VFX_AoE_AbyssalNova_61
+  - first:
+      213: 5911569658898907618
+    second: VFX_AoE_AbyssalNova_62
+  - first:
+      213: -4054592180073015557
+    second: VFX_AoE_AbyssalNova_63
+  - first:
+      213: 4695070860366574102
+    second: VFX_AoE_AbyssalNova_64
+  - first:
+      213: -8965757944356053349
+    second: VFX_AoE_AbyssalNova_65
+  - first:
+      213: -633562628734300850
+    second: VFX_AoE_AbyssalNova_66
+  - first:
+      213: -7980188669325993432
+    second: VFX_AoE_AbyssalNova_67
+  - first:
+      213: 8078936557104046202
+    second: VFX_AoE_AbyssalNova_68
+  - first:
+      213: -6137186060233216673
+    second: VFX_AoE_AbyssalNova_69
+  - first:
+      213: -6144651029676751488
+    second: VFX_AoE_AbyssalNova_70
+  - first:
+      213: -16052272848777246
+    second: VFX_AoE_AbyssalNova_71
+  - first:
+      213: -8164161084723710868
+    second: VFX_AoE_AbyssalNova_72
+  - first:
+      213: 7978150300652837668
+    second: VFX_AoE_AbyssalNova_73
+  - first:
+      213: -1121698864759628794
+    second: VFX_AoE_AbyssalNova_74
+  - first:
+      213: -8655469395033302068
+    second: VFX_AoE_AbyssalNova_75
+  - first:
+      213: -6795195147065589528
+    second: VFX_AoE_AbyssalNova_76
+  - first:
+      213: 6448245762455652629
+    second: VFX_AoE_AbyssalNova_77
+  - first:
+      213: -4904932212104825335
+    second: VFX_AoE_AbyssalNova_78
+  - first:
+      213: -1144177054164320758
+    second: VFX_AoE_AbyssalNova_79
+  - first:
+      213: 8889610762019812518
+    second: VFX_AoE_AbyssalNova_80
+  - first:
+      213: -1196651969943417578
+    second: VFX_AoE_AbyssalNova_81
+  - first:
+      213: 2492953774469247864
+    second: VFX_AoE_AbyssalNova_82
+  - first:
+      213: -7697353241929562892
+    second: VFX_AoE_AbyssalNova_83
+  - first:
+      213: 4287147052944084214
+    second: VFX_AoE_AbyssalNova_84
+  - first:
+      213: -5451150232800073599
+    second: VFX_AoE_AbyssalNova_85
+  - first:
+      213: -804712883463952683
+    second: VFX_AoE_AbyssalNova_86
+  - first:
+      213: -4366858927926247758
+    second: VFX_AoE_AbyssalNova_87
+  - first:
+      213: 7914557109561753548
+    second: VFX_AoE_AbyssalNova_88
+  - first:
+      213: 5847720634791629338
+    second: VFX_AoE_AbyssalNova_89
+  - first:
+      213: -1118652107069272787
+    second: VFX_AoE_AbyssalNova_90
+  - first:
+      213: -5998141149366966846
+    second: VFX_AoE_AbyssalNova_91
+  - first:
+      213: 2416095910999117320
+    second: VFX_AoE_AbyssalNova_92
+  - first:
+      213: -5333130613608646969
+    second: VFX_AoE_AbyssalNova_93
+  - first:
+      213: 4631041822787946496
+    second: VFX_AoE_AbyssalNova_94
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_0
+      rect:
+        serializedVersion: 2
+        x: 3175
+        y: 212
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9d47d0bd0599fc70800000000000000
+      internalID: 9005392815938031003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_1
+      rect:
+        serializedVersion: 2
+        x: 3432
+        y: 216
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 525f95166323915b0800000000000000
+      internalID: -5397227469283920603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_2
+      rect:
+        serializedVersion: 2
+        x: 1533
+        y: 30
+        width: 249
+        height: 179
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 742fbec9657408630800000000000000
+      internalID: 3927217312392540743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_3
+      rect:
+        serializedVersion: 2
+        x: 2660
+        y: 202
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb971d68a0fed4670800000000000000
+      internalID: 8524732498172803515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_4
+      rect:
+        serializedVersion: 2
+        x: 2917
+        y: 207
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b92aa7f5f59d941e0800000000000000
+      internalID: -2212998738228895077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_5
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 174
+        width: 116
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 618adcd5db3ec9950800000000000000
+      internalID: 6457286368204531734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_6
+      rect:
+        serializedVersion: 2
+        x: 2147
+        y: 187
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3fb03632beaad4c0800000000000000
+      internalID: -4261902016916177094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_7
+      rect:
+        serializedVersion: 2
+        x: 2403
+        y: 195
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 256bfac835f972200800000000000000
+      internalID: 155267893358999122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_8
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 18
+        width: 206
+        height: 169
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cb921e0e7cfc47f0800000000000000
+      internalID: -626848629779162173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_9
+      rect:
+        serializedVersion: 2
+        x: 1332
+        y: 176
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf9803917365f9710800000000000000
+      internalID: 1702173978815138299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_10
+      rect:
+        serializedVersion: 2
+        x: 1337
+        y: 180
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb3551655f05fdde0800000000000000
+      internalID: -1306236352272706629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_11
+      rect:
+        serializedVersion: 2
+        x: 1460
+        y: 178
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0432dc873809d2c0800000000000000
+      internalID: -4406481725726510065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_12
+      rect:
+        serializedVersion: 2
+        x: 1471
+        y: 172
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 420ce505ee89e8d60800000000000000
+      internalID: 7894415346145083428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_13
+      rect:
+        serializedVersion: 2
+        x: 1893
+        y: 177
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ba7e5d2a8ed8aeb0800000000000000
+      internalID: -4708268725367833928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_14
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 0
+        width: 170
+        height: 169
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2d7cf8931d485340800000000000000
+      internalID: 4852713345058110762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_15
+      rect:
+        serializedVersion: 2
+        x: 1308
+        y: 128
+        width: 47
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6a24cdf8d526c390800000000000000
+      internalID: -7798504090844779925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_16
+      rect:
+        serializedVersion: 2
+        x: 1449
+        y: 128
+        width: 49
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98959f8cab3467b70800000000000000
+      internalID: 8896372583431756169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_17
+      rect:
+        serializedVersion: 2
+        x: 2203
+        y: 159
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3737da1a2d6615720800000000000000
+      internalID: 2833158695434417011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_18
+      rect:
+        serializedVersion: 2
+        x: 2458
+        y: 166
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34dbf0d5083526600800000000000000
+      internalID: 460021922727443779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_19
+      rect:
+        serializedVersion: 2
+        x: 2840
+        y: 0
+        width: 186
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d1c19234d23e9200800000000000000
+      internalID: 188644121359008215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_20
+      rect:
+        serializedVersion: 2
+        x: 3161
+        y: 159
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cdc959ee9f27ad80800000000000000
+      internalID: -8239564633684718138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_21
+      rect:
+        serializedVersion: 2
+        x: 3192
+        y: 161
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9901e6e6f640dbfa0800000000000000
+      internalID: -5783461469833260903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_22
+      rect:
+        serializedVersion: 2
+        x: 3207
+        y: 159
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f79ce01cd60487130800000000000000
+      internalID: 3564669945198332287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_23
+      rect:
+        serializedVersion: 2
+        x: 3222
+        y: 162
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aa18eb7f4d090e20800000000000000
+      internalID: 3317197235567467172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_24
+      rect:
+        serializedVersion: 2
+        x: 3390
+        y: 21
+        width: 120
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 232908befef046de0800000000000000
+      internalID: -1340929265926893006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_25
+      rect:
+        serializedVersion: 2
+        x: 3445
+        y: 166
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da8b0945aae969350800000000000000
+      internalID: 6023176006055016621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_26
+      rect:
+        serializedVersion: 2
+        x: 3479
+        y: 166
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d16dbf73352a60a0800000000000000
+      internalID: -6887651776993074735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_27
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 126
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b52932525f3e94050800000000000000
+      internalID: 5785405838363693659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_28
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 142
+        width: 79
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d80ac8a889c025db0800000000000000
+      internalID: -4804764003151863667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_29
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 138
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fabcf62b20e92b60800000000000000
+      internalID: 7721949512045738744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_30
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 0
+        width: 134
+        height: 153
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4738be2606409e80800000000000000
+      internalID: -8173956331309877427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_31
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 149
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea40256c644f1a1f0800000000000000
+      internalID: -1035277854506351442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_32
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 147
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45935884eeababf60800000000000000
+      internalID: 8050952816459856212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_33
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 0
+        width: 148
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91349b3fc8b22e680800000000000000
+      internalID: -8727365243506179303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_34
+      rect:
+        serializedVersion: 2
+        x: 1073
+        y: 0
+        width: 150
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed19535dc1dc2a330800000000000000
+      internalID: 3720761765881287134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_35
+      rect:
+        serializedVersion: 2
+        x: 1285
+        y: 31
+        width: 26
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 190c2e873289d36a0800000000000000
+      internalID: -6467846211714760559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_36
+      rect:
+        serializedVersion: 2
+        x: 1305
+        y: 148
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d85d9396e38f8420800000000000000
+      internalID: 2634469333377308886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_37
+      rect:
+        serializedVersion: 2
+        x: 1338
+        y: 0
+        width: 147
+        height: 147
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0ce371b6b866e100800000000000000
+      internalID: 136911972551879690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_38
+      rect:
+        serializedVersion: 2
+        x: 1387
+        y: 151
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1722298717ceb5cd0800000000000000
+      internalID: -2568199190386433423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_39
+      rect:
+        serializedVersion: 2
+        x: 1491
+        y: 152
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1051892483d042b80800000000000000
+      internalID: -8420590867989392127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_40
+      rect:
+        serializedVersion: 2
+        x: 1495
+        y: 29
+        width: 26
+        height: 123
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23374ee87c83cfa50800000000000000
+      internalID: 6556177587291583282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_41
+      rect:
+        serializedVersion: 2
+        x: 1583
+        y: 0
+        width: 165
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b11eb2a0fdee948d0800000000000000
+      internalID: -2861493446501474021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_42
+      rect:
+        serializedVersion: 2
+        x: 1691
+        y: 141
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09503ebf1de315340800000000000000
+      internalID: 4850727345249781136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_43
+      rect:
+        serializedVersion: 2
+        x: 1831
+        y: 0
+        width: 185
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f64309d4240570ee0800000000000000
+      internalID: -1294978122146368401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_44
+      rect:
+        serializedVersion: 2
+        x: 1948
+        y: 151
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c65b1c20048085f0800000000000000
+      internalID: -756459601123387707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_45
+      rect:
+        serializedVersion: 2
+        x: 2087
+        y: 0
+        width: 159
+        height: 153
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b256734e3417e27d0800000000000000
+      internalID: -2941288970220772053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_46
+      rect:
+        serializedVersion: 2
+        x: 2340
+        y: 0
+        width: 164
+        height: 152
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3150a9199abc90c70800000000000000
+      internalID: 8937898864646161683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_47
+      rect:
+        serializedVersion: 2
+        x: 2392
+        y: 147
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c89b5cdd4da3be00800000000000000
+      internalID: 1059380887283275975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_48
+      rect:
+        serializedVersion: 2
+        x: 2433
+        y: 146
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89c3b856c817603c0800000000000000
+      internalID: -4393699538640356200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_49
+      rect:
+        serializedVersion: 2
+        x: 2454
+        y: 147
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34a35b7810b2dbac0800000000000000
+      internalID: -3837864021878031805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_50
+      rect:
+        serializedVersion: 2
+        x: 2592
+        y: 0
+        width: 171
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52affdb5072bcab70800000000000000
+      internalID: 8911693958306855461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_51
+      rect:
+        serializedVersion: 2
+        x: 2648
+        y: 151
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cfe0d6bbcf43e6a0800000000000000
+      internalID: -6421200907336093754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_52
+      rect:
+        serializedVersion: 2
+        x: 2686
+        y: 151
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 616c55403ad3b2040800000000000000
+      internalID: 4623857212787639830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_53
+      rect:
+        serializedVersion: 2
+        x: 2710
+        y: 153
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d87a21e8a94874e00800000000000000
+      internalID: 1028936839220864909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_54
+      rect:
+        serializedVersion: 2
+        x: 3097
+        y: 0
+        width: 181
+        height: 164
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 423ec128bd3a7fb90800000000000000
+      internalID: -7208112515407092956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_55
+      rect:
+        serializedVersion: 2
+        x: 3358
+        y: 147
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d28d0657b5f84d3f0800000000000000
+      internalID: -876918404456327123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_56
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 46
+        width: 15
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fde86b79ecc92a410800000000000000
+      internalID: 1486923238108204767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_57
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 0
+        width: 128
+        height: 138
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f210b46b39c80d0800000000000000
+      internalID: -3419195605929349344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_58
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 123
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60e6907b4584db620800000000000000
+      internalID: 2791466872724876806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_59
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 95
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9822023fabb754490800000000000000
+      internalID: -7762662339830078839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_60
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 99
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f92a58fe72c8a360800000000000000
+      internalID: 7181203456430582261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_61
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 84
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd4f90e8190c99920800000000000000
+      internalID: 2997638758377583839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_62
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 84
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e185afa84d1a0250800000000000000
+      internalID: 5911569658898907618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_63
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 53
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf6dba5f4e13bb7c0800000000000000
+      internalID: -4054592180073015557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_64
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 50
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 612ff6b621e382140800000000000000
+      internalID: 4695070860366574102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_65
+      rect:
+        serializedVersion: 2
+        x: 1300
+        y: 46
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9e5588f6aa339380800000000000000
+      internalID: -8965757944356053349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_66
+      rect:
+        serializedVersion: 2
+        x: 1498
+        y: 46
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4d445b55222537f0800000000000000
+      internalID: -633562628734300850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_67
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 55
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82a1a34afaca04190800000000000000
+      internalID: -7980188669325993432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_68
+      rect:
+        serializedVersion: 2
+        x: 3023
+        y: 36
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a70aa11aef52e1070800000000000000
+      internalID: 8078936557104046202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_69
+      rect:
+        serializedVersion: 2
+        x: 3279
+        y: 37
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5de15f5bc554daa0800000000000000
+      internalID: -6137186060233216673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_70
+      rect:
+        serializedVersion: 2
+        x: 3350
+        y: 26
+        width: 50
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 085016bb170d9baa0800000000000000
+      internalID: -6144651029676751488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_71
+      rect:
+        serializedVersion: 2
+        x: 3499
+        y: 26
+        width: 36
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2efc20bfa88f6cff0800000000000000
+      internalID: -16052272848777246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_72
+      rect:
+        serializedVersion: 2
+        x: 3537
+        y: 39
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c64b9ffbfb213be80800000000000000
+      internalID: -8164161084723710868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_73
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 38
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42b961bad6518be60800000000000000
+      internalID: 7978150300652837668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_74
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 42
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60c1b0553dcee60f0800000000000000
+      internalID: -1121698864759628794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_75
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 38
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccb56c0a17891e780800000000000000
+      internalID: -8655469395033302068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_76
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 36
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e082b7240e92b1a0800000000000000
+      internalID: -6795195147065589528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_77
+      rect:
+        serializedVersion: 2
+        x: 2248
+        y: 23
+        width: 25
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 519469f4b55cc7950800000000000000
+      internalID: 6448245762455652629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_78
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 24
+        width: 23
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 906fe1af32e2eebb0800000000000000
+      internalID: -4904932212104825335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_79
+      rect:
+        serializedVersion: 2
+        x: 2761
+        y: 24
+        width: 23
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0ef16608011f10f0800000000000000
+      internalID: -1144177054164320758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_80
+      rect:
+        serializedVersion: 2
+        x: 1309
+        y: 22
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a43ead83ed3e5b70800000000000000
+      internalID: 8889610762019812518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_81
+      rect:
+        serializedVersion: 2
+        x: 1332
+        y: 29
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61d40cb9f53a46fe0800000000000000
+      internalID: -1196651969943417578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_82
+      rect:
+        serializedVersion: 2
+        x: 1480
+        y: 26
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87375b8ef30c89220800000000000000
+      internalID: 2492953774469247864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_83
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 28
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f4461042028d2590800000000000000
+      internalID: -7697353241929562892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_84
+      rect:
+        serializedVersion: 2
+        x: 1749
+        y: 29
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fc4896c7810f7b30800000000000000
+      internalID: 4287147052944084214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_85
+      rect:
+        serializedVersion: 2
+        x: 1813
+        y: 27
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 188e9a4aebf9954b0800000000000000
+      internalID: -5451150232800073599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_86
+      rect:
+        serializedVersion: 2
+        x: 2063
+        y: 26
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d663f265e515d4f0800000000000000
+      internalID: -804712883463952683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_87
+      rect:
+        serializedVersion: 2
+        x: 2316
+        y: 26
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2be76b011fcc563c0800000000000000
+      internalID: -4366858927926247758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_88
+      rect:
+        serializedVersion: 2
+        x: 2571
+        y: 26
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccf78fd02c726dd60800000000000000
+      internalID: 7914557109561753548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_89
+      rect:
+        serializedVersion: 2
+        x: 2826
+        y: 26
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a121a7e4fe6472150800000000000000
+      internalID: 5847720634791629338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_90
+      rect:
+        serializedVersion: 2
+        x: 3016
+        y: 25
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2dc4e2e5dfb970f0800000000000000
+      internalID: -1118652107069272787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_91
+      rect:
+        serializedVersion: 2
+        x: 3083
+        y: 28
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c52457776252cca0800000000000000
+      internalID: -5998141149366966846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_92
+      rect:
+        serializedVersion: 2
+        x: 3272
+        y: 26
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80e40661e62b78120800000000000000
+      internalID: 2416095910999117320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_93
+      rect:
+        serializedVersion: 2
+        x: 3338
+        y: 28
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c6781b86f9ecf5b0800000000000000
+      internalID: -5333130613608646969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_AoE_AbyssalNova_94
+      rect:
+        serializedVersion: 2
+        x: 3527
+        y: 28
+        width: 15
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 008c0436004c44040800000000000000
+      internalID: 4631041822787946496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_AoE_AbyssalNova_0: 9005392815938031003
+      VFX_AoE_AbyssalNova_1: -5397227469283920603
+      VFX_AoE_AbyssalNova_10: -1306236352272706629
+      VFX_AoE_AbyssalNova_11: -4406481725726510065
+      VFX_AoE_AbyssalNova_12: 7894415346145083428
+      VFX_AoE_AbyssalNova_13: -4708268725367833928
+      VFX_AoE_AbyssalNova_14: 4852713345058110762
+      VFX_AoE_AbyssalNova_15: -7798504090844779925
+      VFX_AoE_AbyssalNova_16: 8896372583431756169
+      VFX_AoE_AbyssalNova_17: 2833158695434417011
+      VFX_AoE_AbyssalNova_18: 460021922727443779
+      VFX_AoE_AbyssalNova_19: 188644121359008215
+      VFX_AoE_AbyssalNova_2: 3927217312392540743
+      VFX_AoE_AbyssalNova_20: -8239564633684718138
+      VFX_AoE_AbyssalNova_21: -5783461469833260903
+      VFX_AoE_AbyssalNova_22: 3564669945198332287
+      VFX_AoE_AbyssalNova_23: 3317197235567467172
+      VFX_AoE_AbyssalNova_24: -1340929265926893006
+      VFX_AoE_AbyssalNova_25: 6023176006055016621
+      VFX_AoE_AbyssalNova_26: -6887651776993074735
+      VFX_AoE_AbyssalNova_27: 5785405838363693659
+      VFX_AoE_AbyssalNova_28: -4804764003151863667
+      VFX_AoE_AbyssalNova_29: 7721949512045738744
+      VFX_AoE_AbyssalNova_3: 8524732498172803515
+      VFX_AoE_AbyssalNova_30: -8173956331309877427
+      VFX_AoE_AbyssalNova_31: -1035277854506351442
+      VFX_AoE_AbyssalNova_32: 8050952816459856212
+      VFX_AoE_AbyssalNova_33: -8727365243506179303
+      VFX_AoE_AbyssalNova_34: 3720761765881287134
+      VFX_AoE_AbyssalNova_35: -6467846211714760559
+      VFX_AoE_AbyssalNova_36: 2634469333377308886
+      VFX_AoE_AbyssalNova_37: 136911972551879690
+      VFX_AoE_AbyssalNova_38: -2568199190386433423
+      VFX_AoE_AbyssalNova_39: -8420590867989392127
+      VFX_AoE_AbyssalNova_4: -2212998738228895077
+      VFX_AoE_AbyssalNova_40: 6556177587291583282
+      VFX_AoE_AbyssalNova_41: -2861493446501474021
+      VFX_AoE_AbyssalNova_42: 4850727345249781136
+      VFX_AoE_AbyssalNova_43: -1294978122146368401
+      VFX_AoE_AbyssalNova_44: -756459601123387707
+      VFX_AoE_AbyssalNova_45: -2941288970220772053
+      VFX_AoE_AbyssalNova_46: 8937898864646161683
+      VFX_AoE_AbyssalNova_47: 1059380887283275975
+      VFX_AoE_AbyssalNova_48: -4393699538640356200
+      VFX_AoE_AbyssalNova_49: -3837864021878031805
+      VFX_AoE_AbyssalNova_5: 6457286368204531734
+      VFX_AoE_AbyssalNova_50: 8911693958306855461
+      VFX_AoE_AbyssalNova_51: -6421200907336093754
+      VFX_AoE_AbyssalNova_52: 4623857212787639830
+      VFX_AoE_AbyssalNova_53: 1028936839220864909
+      VFX_AoE_AbyssalNova_54: -7208112515407092956
+      VFX_AoE_AbyssalNova_55: -876918404456327123
+      VFX_AoE_AbyssalNova_56: 1486923238108204767
+      VFX_AoE_AbyssalNova_57: -3419195605929349344
+      VFX_AoE_AbyssalNova_58: 2791466872724876806
+      VFX_AoE_AbyssalNova_59: -7762662339830078839
+      VFX_AoE_AbyssalNova_6: -4261902016916177094
+      VFX_AoE_AbyssalNova_60: 7181203456430582261
+      VFX_AoE_AbyssalNova_61: 2997638758377583839
+      VFX_AoE_AbyssalNova_62: 5911569658898907618
+      VFX_AoE_AbyssalNova_63: -4054592180073015557
+      VFX_AoE_AbyssalNova_64: 4695070860366574102
+      VFX_AoE_AbyssalNova_65: -8965757944356053349
+      VFX_AoE_AbyssalNova_66: -633562628734300850
+      VFX_AoE_AbyssalNova_67: -7980188669325993432
+      VFX_AoE_AbyssalNova_68: 8078936557104046202
+      VFX_AoE_AbyssalNova_69: -6137186060233216673
+      VFX_AoE_AbyssalNova_7: 155267893358999122
+      VFX_AoE_AbyssalNova_70: -6144651029676751488
+      VFX_AoE_AbyssalNova_71: -16052272848777246
+      VFX_AoE_AbyssalNova_72: -8164161084723710868
+      VFX_AoE_AbyssalNova_73: 7978150300652837668
+      VFX_AoE_AbyssalNova_74: -1121698864759628794
+      VFX_AoE_AbyssalNova_75: -8655469395033302068
+      VFX_AoE_AbyssalNova_76: -6795195147065589528
+      VFX_AoE_AbyssalNova_77: 6448245762455652629
+      VFX_AoE_AbyssalNova_78: -4904932212104825335
+      VFX_AoE_AbyssalNova_79: -1144177054164320758
+      VFX_AoE_AbyssalNova_8: -626848629779162173
+      VFX_AoE_AbyssalNova_80: 8889610762019812518
+      VFX_AoE_AbyssalNova_81: -1196651969943417578
+      VFX_AoE_AbyssalNova_82: 2492953774469247864
+      VFX_AoE_AbyssalNova_83: -7697353241929562892
+      VFX_AoE_AbyssalNova_84: 4287147052944084214
+      VFX_AoE_AbyssalNova_85: -5451150232800073599
+      VFX_AoE_AbyssalNova_86: -804712883463952683
+      VFX_AoE_AbyssalNova_87: -4366858927926247758
+      VFX_AoE_AbyssalNova_88: 7914557109561753548
+      VFX_AoE_AbyssalNova_89: 5847720634791629338
+      VFX_AoE_AbyssalNova_9: 1702173978815138299
+      VFX_AoE_AbyssalNova_90: -1118652107069272787
+      VFX_AoE_AbyssalNova_91: -5998141149366966846
+      VFX_AoE_AbyssalNova_92: 2416095910999117320
+      VFX_AoE_AbyssalNova_93: -5333130613608646969
+      VFX_AoE_AbyssalNova_94: 4631041822787946496
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
