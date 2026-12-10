@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CrownlessWarband.Core.Battle;
+using CrownlessWarband.Core.Meta;
 
 namespace CrownlessWarband.Core.AI
 {
@@ -31,7 +32,9 @@ namespace CrownlessWarband.Core.AI
                 TurnNumber = state.CurrentTurn,
                 UnitId = actor.InstanceId,
                 UnitName = actor.Name,
-                ActiveSquadStrategy = activeSquadStrategy
+                ActiveSquadStrategy = activeSquadStrategy,
+                UsedFairEnemyPerception = (actor.Team == TeamSide.Enemy),
+                PerceptionSummary = BuildPerceptionSummary(state, actor)
             };
 
             // 1. Phân loại quân số còn sống của cả 2 phe (Không dùng LINQ)
@@ -64,6 +67,52 @@ namespace CrownlessWarband.Core.AI
                 }
             }
 
+            // 1b. Ưu tiên kỹ năng người chơi đã bấm chờ kích hoạt (chế độ Manual hoặc SemiAuto)
+            if (actor.Team == TeamSide.Player && !string.IsNullOrEmpty(actor.QueuedSkillId))
+            {
+                string queuedId = actor.QueuedSkillId;
+                string queuedTargetId = actor.QueuedSkillTargetId;
+                actor.QueuedSkillId = null;
+                actor.QueuedSkillTargetId = null;
+
+                SkillInstance queuedSkill = null;
+                for (int s = 0; s < actor.Skills.Count; s++)
+                {
+                    if (actor.Skills[s] != null && actor.Skills[s].SkillId == queuedId)
+                    {
+                        queuedSkill = actor.Skills[s];
+                        break;
+                    }
+                }
+
+                if (queuedSkill != null &&
+                    (queuedSkill.ControlMode == SkillControlMode.Manual || queuedSkill.ControlMode == SkillControlMode.SemiAuto) &&
+                    queuedSkill.IsReady(actor.CurrentEnergy))
+                {
+                    var queuedTargets = ResolveQueuedSkillTargets(state, actor, queuedSkill, queuedTargetId, aliveAllies, aliveEnemies, decisionLog);
+                    if (queuedTargets.Count > 0)
+                    {
+                        var queuedBreakdown = new ActionScoreBreakdown
+                        {
+                            SkillId = queuedSkill.SkillId,
+                            SkillName = queuedSkill.Name,
+                            ChosenTargetId = queuedTargets[0].InstanceId,
+                            ChosenTargetName = queuedTargets[0].Name,
+                            BaseUtilityScore = 999f
+                        };
+                        queuedBreakdown.ReasonTags.Add("PlayerQueued");
+                        decisionLog.EvaluatedActions.Add(queuedBreakdown);
+                        decisionLog.FinalChosenSkillName = queuedSkill.Name;
+                        decisionLog.FinalChosenTargetName = queuedTargets[0].Name;
+                        decisionLog.FinalTargetHpAtDecision = $"{queuedTargets[0].CurrentHP}/{queuedTargets[0].MaxHP} ({(int)Math.Round(queuedTargets[0].HPPercentage * 100f)}%)";
+                        state.LastUnitDecisions[actor.InstanceId] = decisionLog;
+
+                        CombatResolver.ExecuteSkill(state, actor, queuedSkill, queuedTargets, decisionLog.FormatForDebugUI());
+                        return;
+                    }
+                }
+            }
+
             // 2. Duyệt qua toàn bộ các kỹ năng đã sẵn sàng (Ready Skills)
             SkillInstance chosenSkill = null;
             var chosenTargets = new List<UnitState>();
@@ -76,9 +125,8 @@ namespace CrownlessWarband.Core.AI
                 // Bỏ qua kỹ năng ở chế độ Manual (chỉ người chơi được bấm kích hoạt ở Phase Planning)
                 if (skill.ControlMode == SkillControlMode.Manual) continue;
 
-                bool isOffensive = skill.TargetType == SkillTargetType.SingleEnemy ||
-                                   skill.TargetType == SkillTargetType.AllEnemies ||
-                                   skill.TargetType == SkillTargetType.EnemyRow;
+                // Phân tách rõ nhánh Tấn công (Cận chiến / Tầm xa) và nhánh Hỗ trợ theo SkillCategory
+                bool isOffensive = !skill.IsSupportSkill;
 
                 if (isOffensive)
                 {
@@ -144,12 +192,10 @@ namespace CrownlessWarband.Core.AI
                             }
                             else if (skill.TargetType == SkillTargetType.EnemyRow)
                             {
-                                for (int i = 0; i < aliveEnemies.Count; i++)
+                                var rowTargets = state.GetFrontmostEnemyRowTargets(actor.Team);
+                                for (int i = 0; i < rowTargets.Count; i++)
                                 {
-                                    if (aliveEnemies[i].Position.Row == bestTargetForSkill.Position.Row)
-                                    {
-                                        chosenTargets.Add(aliveEnemies[i]);
-                                    }
+                                    chosenTargets.Add(rowTargets[i]);
                                 }
                             }
                         }
@@ -176,10 +222,12 @@ namespace CrownlessWarband.Core.AI
 
                             bool isBack = ally.Position.Row == RowType.Back ||
                                           ally.Role == UnitRole.Ranger ||
-                                          ally.Role == UnitRole.Medic;
+                                          ally.Role == UnitRole.Medic ||
+                                          ally.Role == UnitRole.Mage;
 
-                            // Hàng sau được ưu tiên hơn hàng trước
-                            float priority = ally.HPPercentage + (isBack ? 0f : 1.0f);
+                            // Hàng sau được ưu tiên hơn hàng trước; đồng đội lộ tuyến không người chắn được ưu tiên cao hơn nữa
+                            float laneExposureBonus = (isBack && !state.IsBlockedByFrontAlly(ally)) ? -0.35f : 0f;
+                            float priority = ally.HPPercentage + (isBack ? 0f : 1.0f) + laneExposureBonus;
                             if (priority < lowestProtectScore)
                             {
                                 lowestProtectScore = priority;
@@ -190,18 +238,25 @@ namespace CrownlessWarband.Core.AI
                     }
                     else
                     {
-                        // LowestHpAlly hoặc SingleAlly: Tìm đồng minh có % HP thấp nhất
+                        // LowestHpAlly, SingleAlly hoặc AllAllies: Tìm đồng minh có % HP thấp nhất tại thời điểm hành động
+                        // Nếu bằng % HP thì ưu tiên người đang mất nhiều máu thực tế hơn
                         UnitState lowestHpAlly = null;
                         float minHpPct = float.MaxValue;
+                        int maxMissingHp = -1;
                         for (int i = 0; i < aliveAllies.Count; i++)
                         {
                             var ally = aliveAllies[i];
-                            if (ally.HPPercentage < minHpPct)
+                            float pct = ally.HPPercentage;
+                            int missingHp = Math.Max(0, ally.MaxHP - ally.CurrentHP);
+                            if (pct < minHpPct - 0.0001f ||
+                                (Math.Abs(pct - minHpPct) <= 0.0001f && missingHp > maxMissingHp))
                             {
-                                minHpPct = ally.HPPercentage;
+                                minHpPct = pct;
+                                maxMissingHp = missingHp;
                                 lowestHpAlly = ally;
                             }
                         }
+
                         targetAlly = lowestHpAlly ?? actor;
                     }
 
@@ -223,7 +278,17 @@ namespace CrownlessWarband.Core.AI
                             bestActionScore = actionScore.TotalScore;
                             chosenSkill = skill;
                             chosenTargets.Clear();
-                            chosenTargets.Add(targetAlly);
+                            if (skill.TargetType == SkillTargetType.AllAllies)
+                            {
+                                for (int i = 0; i < aliveAllies.Count; i++)
+                                {
+                                    chosenTargets.Add(aliveAllies[i]);
+                                }
+                            }
+                            else
+                            {
+                                chosenTargets.Add(targetAlly);
+                            }
                         }
                     }
                 }
@@ -275,9 +340,13 @@ namespace CrownlessWarband.Core.AI
                 }
             }
 
-            // 4. Lưu vết tư duy vào Decision Log để phục vụ F3 Explainable AI
+            // 4. Lưu vết tư duy vào Decision Log để phục vụ F3 Explainable AI (kèm snapshot HP mục tiêu ngay lúc chọn)
             decisionLog.FinalChosenSkillName = chosenSkill != null ? chosenSkill.Name : "None";
-            decisionLog.FinalChosenTargetName = (chosenTargets.Count > 0 && chosenTargets[0] != null) ? chosenTargets[0].Name : "None";
+            UnitState primaryTarget = (chosenTargets.Count > 0 && chosenTargets[0] != null) ? chosenTargets[0] : null;
+            decisionLog.FinalChosenTargetName = primaryTarget != null ? primaryTarget.Name : "None";
+            decisionLog.FinalTargetHpAtDecision = primaryTarget != null
+                ? $"{primaryTarget.CurrentHP}/{primaryTarget.MaxHP} ({(int)Math.Round(primaryTarget.HPPercentage * 100f)}%)"
+                : string.Empty;
             state.LastUnitDecisions[actor.InstanceId] = decisionLog;
 
             // 5. Thực thi kỹ năng qua CombatResolver
@@ -285,6 +354,117 @@ namespace CrownlessWarband.Core.AI
             {
                 CombatResolver.ExecuteSkill(state, actor, chosenSkill, chosenTargets, decisionLog.FormatForDebugUI());
             }
+        }
+
+        private static List<UnitState> ResolveQueuedSkillTargets(
+            BattleState state,
+            UnitState actor,
+            SkillInstance skill,
+            string preferredTargetId,
+            List<UnitState> aliveAllies,
+            List<UnitState> aliveEnemies,
+            UnitAIDecisionLog decisionLog)
+        {
+            var targets = new List<UnitState>();
+            if (skill.TargetType == SkillTargetType.Self)
+            {
+                targets.Add(actor);
+                return targets;
+            }
+            if (skill.TargetType == SkillTargetType.AllEnemies)
+            {
+                for (int i = 0; i < aliveEnemies.Count; i++) targets.Add(aliveEnemies[i]);
+                return targets;
+            }
+            if (skill.TargetType == SkillTargetType.AllAllies)
+            {
+                for (int i = 0; i < aliveAllies.Count; i++) targets.Add(aliveAllies[i]);
+                return targets;
+            }
+            if (skill.TargetType == SkillTargetType.EnemyRow)
+            {
+                return state.GetFrontmostEnemyRowTargets(actor.Team);
+            }
+            if (skill.TargetType != SkillTargetType.SingleEnemy && skill.TargetType != SkillTargetType.EnemyRow)
+            {
+                UnitState bestAlly = null;
+                if (!string.IsNullOrEmpty(preferredTargetId))
+                {
+                    for (int i = 0; i < aliveAllies.Count; i++)
+                    {
+                        if (aliveAllies[i].InstanceId == preferredTargetId)
+                        {
+                            bestAlly = aliveAllies[i];
+                            break;
+                        }
+                    }
+                }
+                if (bestAlly == null)
+                {
+                    float lowestPct = float.MaxValue;
+                    for (int i = 0; i < aliveAllies.Count; i++)
+                    {
+                        if (aliveAllies[i].HPPercentage < lowestPct)
+                        {
+                            lowestPct = aliveAllies[i].HPPercentage;
+                            bestAlly = aliveAllies[i];
+                        }
+                    }
+                }
+                if (bestAlly != null) targets.Add(bestAlly);
+                return targets;
+            }
+
+            // SingleEnemy or EnemyRow
+            UnitState primaryEnemy = null;
+            if (!string.IsNullOrEmpty(preferredTargetId))
+            {
+                for (int i = 0; i < aliveEnemies.Count; i++)
+                {
+                    if (aliveEnemies[i].InstanceId == preferredTargetId &&
+                        CombatResolver.IsValidTarget(state, actor, skill, aliveEnemies[i]))
+                    {
+                        primaryEnemy = aliveEnemies[i];
+                        break;
+                    }
+                }
+            }
+            if (primaryEnemy == null)
+            {
+                float bestScore = float.NegativeInfinity;
+                for (int i = 0; i < aliveEnemies.Count; i++)
+                {
+                    var e = aliveEnemies[i];
+                    if (!CombatResolver.IsValidTarget(state, actor, skill, e)) continue;
+                    var tb = TargetEvaluator.EvaluateEnemyTarget(state, actor, skill, e);
+                    AddOrUpdateEvaluatedTarget(decisionLog.EvaluatedTargets, tb);
+                    if (tb.TotalScore > bestScore)
+                    {
+                        bestScore = tb.TotalScore;
+                        primaryEnemy = e;
+                    }
+                }
+            }
+
+            if (primaryEnemy != null)
+            {
+                if (skill.TargetType == SkillTargetType.EnemyRow)
+                {
+                    for (int i = 0; i < aliveEnemies.Count; i++)
+                    {
+                        if (aliveEnemies[i].Position.Row == primaryEnemy.Position.Row)
+                        {
+                            targets.Add(aliveEnemies[i]);
+                        }
+                    }
+                }
+                else
+                {
+                    targets.Add(primaryEnemy);
+                }
+            }
+
+            return targets;
         }
 
         private static void AddOrUpdateEvaluatedTarget(List<TargetScoreBreakdown> list, TargetScoreBreakdown tb)
@@ -302,6 +482,22 @@ namespace CrownlessWarband.Core.AI
                 }
             }
             list.Add(tb);
+        }
+
+        private static string BuildPerceptionSummary(BattleState state, UnitState actor)
+        {
+            if (state == null || actor == null) return string.Empty;
+
+            if (actor.Team == TeamSide.Enemy)
+            {
+                int thornsCount = state.ObservedThornsUnitIds != null ? state.ObservedThornsUnitIds.Count : 0;
+                int backlineObs = state.ObservedBacklineAttackerIds != null ? state.ObservedBacklineAttackerIds.Count : 0;
+                return $"Public[Mod={state.ActiveModifier}, ObsThorns={thornsCount}, ObsBackline={backlineObs}] (No Player Relics/Meta/Policy)";
+            }
+
+            int relicCount = state.ActiveRelics != null ? state.ActiveRelics.Count : 0;
+            int metaLv = state.ActiveMeta != null ? state.ActiveMeta.GetTotalUpgradedLevels() : 0;
+            return $"Player[Mod={state.ActiveModifier}, Relics={relicCount}, Meta={metaLv}/{MetaSkillCatalog.TotalMaxLevels}]";
         }
     }
 }

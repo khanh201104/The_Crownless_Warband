@@ -12,8 +12,17 @@ namespace CrownlessWarband.Presentation.UI
     public class CampaignWorldMapView : MonoBehaviour
     {
         private const int MaxMiniRosterPills = 5;
+        private const int MaxMapRelicTraySlots = 24;
         private const float NormalTravelStepDuration = 0.17f;
         private const float ShortHopDuration = 0.32f;
+
+        private sealed class MapRelicSlot
+        {
+            public GameObject Root;
+            public UnityEngine.UI.Image Outline;
+            public UnityEngine.UI.Image IconImage;
+            public RelicType BoundRelic;
+        }
 
         // Unity 2D Tilemap Fixed Viewport Grid (Method A: Sector Paging, 26 x 14 tiles)
         private const float TileCellWorldSize = 0.8f;
@@ -72,6 +81,7 @@ namespace CrownlessWarband.Presentation.UI
         private sealed class MiniRosterPill
         {
             public GameObject Root;
+            public string BoundUnitId;
             public UnityEngine.UI.Image RoleBadge;
             public UnityEngine.UI.Image PortraitOutline;
             public UnityEngine.UI.Image PortraitIcon;
@@ -136,11 +146,20 @@ namespace CrownlessWarband.Presentation.UI
         private Tilemap _decorTilemap;
 
         // Top Header Bar
+        private RectTransform _headerLeftGroupRt;
         private TextMeshProUGUI _headerSummaryText;
+        private TextMeshProUGUI _headerGoldText;
+        private TextMeshProUGUI _headerShardText;
+        private UnityEngine.UI.Button _surrenderButton;
         private UnityEngine.UI.Button _policyButton;
         private UnityEngine.UI.Button _saveButton;
         private UnityEngine.UI.Button _unlockEndlessButton;
         private UnityEngine.UI.Button _settingsButton;
+
+        // Surrender Confirmation Modal
+        private GameObject _surrenderConfirmModalRoot;
+        private UnityEngine.UI.Button _surrenderCancelButton;
+        private UnityEngine.UI.Button _surrenderConfirmButton;
 
         // Screen-space Node Overlay Layer above Tilemap
         private RectTransform _mapContent;
@@ -164,13 +183,17 @@ namespace CrownlessWarband.Presentation.UI
         private TextMeshProUGUI _travelToastText;
         private float _travelToastTimer;
 
-        // Mini Roster Strip Bottom-Left (Footer without right-side status box)
+        // Mini Roster Strip Bottom-Left + Bottom-Right Relic Tray & Map Legend
         private readonly MiniRosterPill[] _miniRosterPills = new MiniRosterPill[MaxMiniRosterPills];
+        private readonly MapRelicSlot[] _mapRelicSlots = new MapRelicSlot[MaxMapRelicTraySlots];
+        private UiWheelScroller _mapRelicScroller;
+        private TextMeshProUGUI _mapRelicEmptyText;
 
         // Floating Hover Tooltip Card
         private GameObject _tooltipRoot;
         private RectTransform _tooltipRt;
         private UnityEngine.UI.Image _tooltipOutline;
+        private UnityEngine.UI.Image _tooltipTypeIcon;
         private TextMeshProUGUI _tooltipTitleText;
         private TextMeshProUGUI _tooltipMetaText;
         private TextMeshProUGUI _tooltipStatusText;
@@ -181,7 +204,11 @@ namespace CrownlessWarband.Presentation.UI
         private readonly DecorPropKind[,] _decorGrid = new DecorPropKind[GridWidth, GridHeight];
         private readonly RoadVisualState[,] _roadStateGrid = new RoadVisualState[GridWidth, GridHeight];
         private readonly bool[,] _nodeReservedMask = new bool[GridWidth, GridHeight];
+        private readonly bool[,] _decorBlockedMask = new bool[GridWidth, GridHeight];
         private readonly bool[,] _roadTurnCells = new bool[GridWidth, GridHeight];
+
+        public int ActiveSectorIndex { get; private set; } = 0;
+        public int ActiveMapPresetIndex { get; private set; } = 1;
 
         private readonly List<MapNodeMarkerView> _spawnedMarkers = new List<MapNodeMarkerView>(16);
         private readonly List<MarkerCellBinding> _markerBindings = new List<MarkerCellBinding>(16);
@@ -212,6 +239,9 @@ namespace CrownlessWarband.Presentation.UI
         private int _lastEndlessDepth = -1;
         private bool _lastRunCompleted;
         private int _lastRelicCount = -1;
+        private int _lastRunShards = -1;
+        private int _lastBankedShards = -1;
+        private int _lastGold = -1;
         private int _lastScreenWidth = -1;
         private int _lastScreenHeight = -1;
         private readonly Vector3[] _worldCornersBuffer = new Vector3[4];
@@ -256,6 +286,10 @@ namespace CrownlessWarband.Presentation.UI
                     CancelPendingTravel();
                     HideTooltip();
                     HideTravelToast();
+                    if (_surrenderConfirmModalRoot != null)
+                    {
+                        _surrenderConfirmModalRoot.SetActive(false);
+                    }
                 }
             }
 
@@ -274,6 +308,9 @@ namespace CrownlessWarband.Presentation.UI
 
         private void OnDestroy()
         {
+            UnbindButton(_surrenderButton);
+            UnbindButton(_surrenderCancelButton);
+            UnbindButton(_surrenderConfirmButton);
             UnbindButton(_policyButton);
             UnbindButton(_saveButton);
             UnbindButton(_unlockEndlessButton);
@@ -484,7 +521,9 @@ namespace CrownlessWarband.Presentation.UI
             BuildPlayerAvatar(_avatarLayer);
             BuildTopStatusHeader(_canvasRect);
             BuildBottomMiniRosterStrip(_canvasRect);
+            BuildBottomRightInfoDock(_canvasRect);
             BuildTooltipCard(_canvasRect);
+            BuildSurrenderConfirmModal(_canvasRect);
         }
 
         private void BuildTopStatusHeader(RectTransform root)
@@ -501,29 +540,116 @@ namespace CrownlessWarband.Presentation.UI
             hdrRt.offsetMin = new Vector2(8f, -86f);
             hdrRt.offsetMax = new Vector2(-8f, -4f);
 
+            // Left Group: Map Title & Floor -> Gold Pill -> Shard Pill
+            _headerLeftGroupRt = UguiThemeFactory.CreateRect("HeaderLeftGroup", hdrRt);
+            _headerLeftGroupRt.anchorMin = new Vector2(0f, 0.5f);
+            _headerLeftGroupRt.anchorMax = new Vector2(0f, 0.5f);
+            _headerLeftGroupRt.pivot = new Vector2(0f, 0.5f);
+            _headerLeftGroupRt.sizeDelta = new Vector2(960f, 52f);
+            _headerLeftGroupRt.anchoredPosition = new Vector2(62f, 0f);
+
+            UnityEngine.UI.HorizontalLayoutGroup leftLayout = _headerLeftGroupRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            leftLayout.spacing = 12f;
+            leftLayout.childAlignment = TextAnchor.MiddleLeft;
+            leftLayout.childControlWidth = false;
+            leftLayout.childControlHeight = false;
+            leftLayout.childForceExpandWidth = false;
+            leftLayout.childForceExpandHeight = false;
+
             _headerSummaryText = UguiThemeFactory.CreateTmpText(
                 "HeaderSummaryText",
-                hdrRt,
+                _headerLeftGroupRt,
                 string.Empty,
-                25f,
+                21f,
                 UguiThemeFactory.AccentGold,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
-            _headerSummaryText.enableAutoSizing = true;
-            _headerSummaryText.fontSizeMin = 18f;
-            _headerSummaryText.fontSizeMax = 25f;
+            _headerSummaryText.enableAutoSizing = false;
+            _headerSummaryText.textWrappingMode = TextWrappingModes.NoWrap;
             _headerSummaryText.overflowMode = TextOverflowModes.Truncate;
+            _headerSummaryText.raycastTarget = false;
             RectTransform sumRt = _headerSummaryText.rectTransform;
-            sumRt.anchorMin = new Vector2(0f, 0f);
-            sumRt.anchorMax = new Vector2(1f, 1f);
-            sumRt.offsetMin = new Vector2(76f, 6f);
-            sumRt.offsetMax = new Vector2(-690f, -6f);
+            sumRt.sizeDelta = new Vector2(420f, 44f);
+            UnityEngine.UI.ContentSizeFitter sumFitter = _headerSummaryText.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+            sumFitter.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            sumFitter.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.Unconstrained;
 
+            UnityEngine.UI.Image mapGoldPill = UguiThemeFactory.CreatePanel("HeaderGoldPill", _headerLeftGroupRt, new Color(0.06f, 0.09f, 0.14f, 0.94f), true);
+            mapGoldPill.rectTransform.sizeDelta = new Vector2(142f, 44f);
+            UguiThemeFactory.CreateOutlineFrame("Outline", mapGoldPill.rectTransform, UguiThemeFactory.AccentGold);
+
+            Sprite mapGoldSprite = UiIconCatalog.GetGoldCoinIcon();
+            UnityEngine.UI.Image mapGoldIcon = UguiThemeFactory.CreatePanel("GoldIcon", mapGoldPill.rectTransform, Color.white, false);
+            mapGoldIcon.sprite = mapGoldSprite;
+            mapGoldIcon.preserveAspect = true;
+            mapGoldIcon.raycastTarget = false;
+            mapGoldIcon.gameObject.SetActive(mapGoldSprite != null);
+            RectTransform mgiRt = mapGoldIcon.rectTransform;
+            mgiRt.anchorMin = new Vector2(0f, 0.5f);
+            mgiRt.anchorMax = new Vector2(0f, 0.5f);
+            mgiRt.pivot = new Vector2(0f, 0.5f);
+            mgiRt.sizeDelta = new Vector2(24f, 24f);
+            mgiRt.anchoredPosition = new Vector2(10f, 0f);
+
+            _headerGoldText = UguiThemeFactory.CreateTmpText(
+                "HeaderGoldText",
+                mapGoldPill.rectTransform,
+                string.Empty,
+                14.5f,
+                UguiThemeFactory.EnergyGold,
+                TextAnchor.MiddleCenter,
+                FontStyle.Bold);
+            _headerGoldText.richText = true;
+            _headerGoldText.enableAutoSizing = true;
+            _headerGoldText.fontSizeMin = 11.5f;
+            _headerGoldText.fontSizeMax = 14.5f;
+            RectTransform mgtRt = _headerGoldText.rectTransform;
+            mgtRt.anchorMin = Vector2.zero;
+            mgtRt.anchorMax = Vector2.one;
+            mgtRt.offsetMin = new Vector2(mapGoldSprite != null ? 38f : 8f, 2f);
+            mgtRt.offsetMax = new Vector2(-8f, -2f);
+
+            UnityEngine.UI.Image mapShardPill = UguiThemeFactory.CreatePanel("HeaderShardPill", _headerLeftGroupRt, new Color(0.06f, 0.09f, 0.14f, 0.94f), true);
+            mapShardPill.rectTransform.sizeDelta = new Vector2(142f, 44f);
+            UguiThemeFactory.CreateOutlineFrame("Outline", mapShardPill.rectTransform, UguiThemeFactory.AccentGold);
+
+            Sprite mapShardSprite = UiIconCatalog.GetCrownShardIcon();
+            UnityEngine.UI.Image mapShardIcon = UguiThemeFactory.CreatePanel("ShardIcon", mapShardPill.rectTransform, Color.white, false);
+            mapShardIcon.sprite = mapShardSprite;
+            mapShardIcon.preserveAspect = true;
+            mapShardIcon.raycastTarget = false;
+            mapShardIcon.gameObject.SetActive(mapShardSprite != null);
+            RectTransform msiRt = mapShardIcon.rectTransform;
+            msiRt.anchorMin = new Vector2(0f, 0.5f);
+            msiRt.anchorMax = new Vector2(0f, 0.5f);
+            msiRt.pivot = new Vector2(0f, 0.5f);
+            msiRt.sizeDelta = new Vector2(26f, 26f);
+            msiRt.anchoredPosition = new Vector2(10f, 0f);
+
+            _headerShardText = UguiThemeFactory.CreateTmpText(
+                "HeaderShardText",
+                mapShardPill.rectTransform,
+                string.Empty,
+                14.5f,
+                UguiThemeFactory.EnergyGold,
+                TextAnchor.MiddleCenter,
+                FontStyle.Bold);
+            _headerShardText.richText = true;
+            _headerShardText.enableAutoSizing = true;
+            _headerShardText.fontSizeMin = 11.5f;
+            _headerShardText.fontSizeMax = 14.5f;
+            RectTransform mstRt = _headerShardText.rectTransform;
+            mstRt.anchorMin = Vector2.zero;
+            mstRt.anchorMax = Vector2.one;
+            mstRt.offsetMin = new Vector2(mapShardSprite != null ? 40f : 8f, 2f);
+            mstRt.offsetMax = new Vector2(-8f, -2f);
+
+            // Right Group: Đầu hàng -> Chiến thuật -> Đội Hình -> Lưu Run -> (Mở Tầng Endless) -> Cài Đặt
             RectTransform btnsRt = UguiThemeFactory.CreateRect("HeaderButtonsRow", hdrRt);
             btnsRt.anchorMin = new Vector2(1f, 0.5f);
             btnsRt.anchorMax = new Vector2(1f, 0.5f);
             btnsRt.pivot = new Vector2(1f, 0.5f);
-            btnsRt.sizeDelta = new Vector2(640f, 52f);
+            btnsRt.sizeDelta = new Vector2(880f, 52f);
             btnsRt.anchoredPosition = new Vector2(-62f, 0f);
 
             UnityEngine.UI.HorizontalLayoutGroup layout = btnsRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
@@ -534,10 +660,37 @@ namespace CrownlessWarband.Presentation.UI
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            _policyButton = CreateHeaderButton("PolicyBtn", btnsRt, "AI Policy", 130f, new Color(0.24f, 0.66f, 0.78f, 1f), UguiThemeFactory.AllyCyan);
+            _surrenderButton = UguiThemeFactory.CreateThemedButton(
+                "SurrenderBtn",
+                btnsRt,
+                "Đầu hàng",
+                UguiThemeFactory.GetRivetedDangerButtonSprite(),
+                Color.white,
+                16.5f);
+            _surrenderButton.GetComponent<RectTransform>().sizeDelta = new Vector2(124f, 50f);
+            UnityEngine.UI.Image surrenderBgImg = _surrenderButton.GetComponent<UnityEngine.UI.Image>();
+            if (surrenderBgImg != null)
+            {
+                surrenderBgImg.pixelsPerUnitMultiplier = 2.0f;
+            }
+            TextMeshProUGUI surrenderLabel = _surrenderButton.GetComponentInChildren<TextMeshProUGUI>();
+            if (surrenderLabel != null)
+            {
+                surrenderLabel.enableAutoSizing = true;
+                surrenderLabel.fontSizeMin = 12f;
+                surrenderLabel.fontSizeMax = 16.5f;
+                surrenderLabel.rectTransform.offsetMin = new Vector2(18f, 2f);
+                surrenderLabel.rectTransform.offsetMax = new Vector2(-18f, -2f);
+            }
+            _surrenderButton.onClick.AddListener(OnClickSurrenderRun);
+
+            _policyButton = CreateHeaderButton("PolicyBtn", btnsRt, "Chiến thuật", 124f, new Color(0.24f, 0.66f, 0.78f, 1f), UguiThemeFactory.AllyCyan);
             _policyButton.onClick.AddListener(OnClickOpenPolicy);
 
-            _saveButton = CreateHeaderButton("SaveBtn", btnsRt, "Lưu Run", 126f, new Color(0.24f, 0.62f, 0.42f, 1f), UguiThemeFactory.HpGreen);
+            UnityEngine.UI.Button rosterInfoBtn = CreateHeaderButton("RosterInfoBtn", btnsRt, "Đội Hình", 114f, new Color(0.24f, 0.50f, 0.68f, 1f), UguiThemeFactory.CardSelectedGold);
+            rosterInfoBtn.onClick.AddListener(OnClickOpenRosterDetail);
+
+            _saveButton = CreateHeaderButton("SaveBtn", btnsRt, "Lưu Run", 118f, new Color(0.24f, 0.62f, 0.42f, 1f), UguiThemeFactory.HpGreen);
             _saveButton.onClick.AddListener(OnClickSaveJson);
 
             _unlockEndlessButton = UguiThemeFactory.CreateThemedButton(
@@ -589,20 +742,20 @@ namespace CrownlessWarband.Presentation.UI
             toastBg.raycastTarget = false;
             _travelToastRoot = toastBg.gameObject;
             _travelToastRt = toastBg.rectTransform;
-            _travelToastRt.sizeDelta = new Vector2(380f, 58f);
+            _travelToastRt.sizeDelta = new Vector2(460f, 70f);
             UguiThemeFactory.CreateOutlineFrame("Outline", _travelToastRt, UguiThemeFactory.AccentGold);
 
             _travelToastText = UguiThemeFactory.CreateTmpText(
                 "ToastText",
                 _travelToastRt,
                 string.Empty,
-                13f,
+                14f,
                 UguiThemeFactory.AccentGold,
                 TextAnchor.MiddleCenter,
                 FontStyle.Bold);
             _travelToastText.enableAutoSizing = true;
-            _travelToastText.fontSizeMin = 10f;
-            _travelToastText.fontSizeMax = 13f;
+            _travelToastText.fontSizeMin = 11f;
+            _travelToastText.fontSizeMax = 14.5f;
             _travelToastText.overflowMode = TextOverflowModes.Truncate;
             StretchFull(_travelToastText.rectTransform, 12f, 6f);
             _travelToastRoot.SetActive(false);
@@ -610,7 +763,7 @@ namespace CrownlessWarband.Presentation.UI
 
         private void BuildBottomMiniRosterStrip(RectTransform root)
         {
-            // Compact dock strictly anchored at bottom-left; no right-side status box
+            // Compact 5-hero dock anchored at bottom-left, paired cleanly with Bottom-Right Info Dock
             UnityEngine.UI.Image bottomBackdrop = UguiThemeFactory.CreateThemedPanel(
                 "BottomBarBackdrop",
                 root,
@@ -622,30 +775,34 @@ namespace CrownlessWarband.Presentation.UI
             bdRt.anchorMax = new Vector2(0f, 0f);
             bdRt.pivot = new Vector2(0f, 0f);
             bdRt.anchoredPosition = new Vector2(14f, 10f);
-            bdRt.sizeDelta = new Vector2(1372f, 106f);
+            bdRt.sizeDelta = new Vector2(1148f, 106f);
 
             RectTransform stripRt = UguiThemeFactory.CreateRect("BottomLeftMiniRosterStrip", bdRt);
             stripRt.anchorMin = new Vector2(0f, 0.5f);
             stripRt.anchorMax = new Vector2(0f, 0.5f);
             stripRt.pivot = new Vector2(0f, 0.5f);
-            stripRt.sizeDelta = new Vector2(1340f, 86f);
-            stripRt.anchoredPosition = new Vector2(16f, 0f);
+            stripRt.sizeDelta = new Vector2(1120f, 86f);
+            stripRt.anchoredPosition = new Vector2(14f, 0f);
 
             for (int i = 0; i < MaxMiniRosterPills; i++)
             {
+                int capturedIdx = i;
                 MiniRosterPill pill = new MiniRosterPill();
                 UnityEngine.UI.Image bg = UguiThemeFactory.CreateThemedPanel(
                     $"MiniPill_{i}",
                     stripRt,
                     UguiThemeFactory.GetCharacterCardSprite(),
                     Color.white);
-                bg.raycastTarget = false;
+                bg.raycastTarget = true;
+                UnityEngine.UI.Button pillBtn = bg.gameObject.AddComponent<UnityEngine.UI.Button>();
+                pillBtn.targetGraphic = bg;
+                pillBtn.onClick.AddListener(() => OnClickMiniRosterPill(capturedIdx));
                 RectTransform pRt = bg.rectTransform;
                 pRt.anchorMin = new Vector2(0f, 0.5f);
                 pRt.anchorMax = new Vector2(0f, 0.5f);
                 pRt.pivot = new Vector2(0f, 0.5f);
-                pRt.sizeDelta = new Vector2(258f, 82f);
-                pRt.anchoredPosition = new Vector2(i * 268f, 0f);
+                pRt.sizeDelta = new Vector2(216f, 82f);
+                pRt.anchoredPosition = new Vector2(i * 224f, 0f);
 
                 UnityEngine.UI.Image roleBadge = UguiThemeFactory.CreatePanel(
                     "RoleBadge",
@@ -657,22 +814,22 @@ namespace CrownlessWarband.Presentation.UI
                 rbRt.anchorMin = new Vector2(0f, 0f);
                 rbRt.anchorMax = new Vector2(0f, 1f);
                 rbRt.pivot = new Vector2(0f, 0.5f);
-                rbRt.offsetMin = new Vector2(8f, 10f);
-                rbRt.offsetMax = new Vector2(14f, -10f);
+                rbRt.offsetMin = new Vector2(6f, 10f);
+                rbRt.offsetMax = new Vector2(12f, -10f);
 
                 UnityEngine.UI.Image portFrame = UguiThemeFactory.CreatePanel(
                     "PortraitFrame",
                     pRt,
-                    UguiThemeFactory.PanelBgSoft,
+                    UguiThemeFactory.PortraitFrameDark,
                     true);
                 portFrame.raycastTarget = false;
                 RectTransform pfRt = portFrame.rectTransform;
                 pfRt.anchorMin = new Vector2(0f, 0.5f);
                 pfRt.anchorMax = new Vector2(0f, 0.5f);
                 pfRt.pivot = new Vector2(0f, 0.5f);
-                pfRt.sizeDelta = new Vector2(58f, 58f);
-                pfRt.anchoredPosition = new Vector2(19f, 0f);
-                pill.PortraitOutline = UguiThemeFactory.CreateOutlineFrame("Outline", pfRt, UguiThemeFactory.AllyCyan);
+                pfRt.sizeDelta = new Vector2(52f, 52f);
+                pfRt.anchoredPosition = new Vector2(17f, 0f);
+                pill.PortraitOutline = UguiThemeFactory.CreateOutlineFrame("Outline", pfRt, UguiThemeFactory.CardBorderBronze);
 
                 UnityEngine.UI.Image portImg = UguiThemeFactory.CreatePanel("PortraitIcon", pfRt, Color.white, false);
                 portImg.raycastTarget = false;
@@ -687,28 +844,28 @@ namespace CrownlessWarband.Presentation.UI
                     "Name",
                     pRt,
                     string.Empty,
-                    18f,
+                    17f,
                     UguiThemeFactory.TextPrimary,
                     TextAnchor.MiddleLeft,
                     FontStyle.Bold);
                 pill.NameText.enableAutoSizing = true;
                 pill.NameText.fontSizeMin = 13f;
-                pill.NameText.fontSizeMax = 18f;
+                pill.NameText.fontSizeMax = 17f;
                 pill.NameText.overflowMode = TextOverflowModes.Truncate;
                 RectTransform nameRt = pill.NameText.rectTransform;
                 nameRt.anchorMin = new Vector2(0f, 0.48f);
                 nameRt.anchorMax = new Vector2(1f, 1f);
-                nameRt.offsetMin = new Vector2(84f, 0f);
-                nameRt.offsetMax = new Vector2(-12f, -6f);
+                nameRt.offsetMin = new Vector2(76f, 0f);
+                nameRt.offsetMax = new Vector2(-10f, -6f);
 
-                UnityEngine.UI.Image hpTrack = UguiThemeFactory.CreatePanel("HpTrack", pRt, new Color(0.04f, 0.06f, 0.10f, 1f), false);
+                UnityEngine.UI.Image hpTrack = UguiThemeFactory.CreatePanel("HpTrack", pRt, new Color(0.08f, 0.065f, 0.055f, 1f), false);
                 hpTrack.raycastTarget = false;
                 RectTransform trackRt = hpTrack.rectTransform;
                 trackRt.anchorMin = new Vector2(0f, 0f);
                 trackRt.anchorMax = new Vector2(1f, 0f);
                 trackRt.pivot = new Vector2(0.5f, 0f);
-                trackRt.offsetMin = new Vector2(84f, 12f);
-                trackRt.offsetMax = new Vector2(-14f, 34f);
+                trackRt.offsetMin = new Vector2(76f, 12f);
+                trackRt.offsetMax = new Vector2(-12f, 34f);
 
                 UnityEngine.UI.Image hpFill = UguiThemeFactory.CreatePanel("HpFill", trackRt, UguiThemeFactory.HpGreen, false);
                 hpFill.raycastTarget = false;
@@ -719,7 +876,7 @@ namespace CrownlessWarband.Presentation.UI
                     "HpValueText",
                     trackRt,
                     string.Empty,
-                    14f,
+                    13.5f,
                     Color.white,
                     TextAnchor.MiddleCenter,
                     FontStyle.Bold);
@@ -730,68 +887,249 @@ namespace CrownlessWarband.Presentation.UI
             }
         }
 
+        private void BuildBottomRightInfoDock(RectTransform root)
+        {
+            UnityEngine.UI.Image rightDock = UguiThemeFactory.CreateThemedPanel(
+                "BottomRightMapInfoDock",
+                root,
+                UguiThemeFactory.GetFooterBarSprite(),
+                Color.white);
+            RectTransform rdRt = rightDock.rectTransform;
+            rdRt.anchorMin = new Vector2(1f, 0f);
+            rdRt.anchorMax = new Vector2(1f, 0f);
+            rdRt.pivot = new Vector2(1f, 0f);
+            rdRt.anchoredPosition = new Vector2(-14f, 10f);
+            rdRt.sizeDelta = new Vector2(730f, 106f);
+
+            // Top Half: Collected Relic Tray (up to 9 relics with hover tooltips)
+            TextMeshProUGUI relicLabel = UguiThemeFactory.CreateTmpText(
+                "RelicTrayLabel",
+                rdRt,
+                "DI VẬT:",
+                16f,
+                UguiThemeFactory.AccentGold,
+                TextAnchor.MiddleLeft,
+                FontStyle.Bold);
+            relicLabel.raycastTarget = false;
+            RectTransform rlRt = relicLabel.rectTransform;
+            rlRt.anchorMin = new Vector2(0f, 1f);
+            rlRt.anchorMax = new Vector2(0f, 1f);
+            rlRt.pivot = new Vector2(0f, 1f);
+            rlRt.sizeDelta = new Vector2(92f, 42f);
+            rlRt.anchoredPosition = new Vector2(18f, -10f);
+
+            _mapRelicEmptyText = UguiThemeFactory.CreateTmpText(
+                "RelicEmptyText",
+                rdRt,
+                "Chưa có Di vật",
+                15.5f,
+                UguiThemeFactory.TextMuted,
+                TextAnchor.MiddleLeft,
+                FontStyle.Italic);
+            _mapRelicEmptyText.raycastTarget = false;
+            RectTransform retRt = _mapRelicEmptyText.rectTransform;
+            retRt.anchorMin = new Vector2(0f, 1f);
+            retRt.anchorMax = new Vector2(1f, 1f);
+            retRt.pivot = new Vector2(0f, 1f);
+            retRt.offsetMin = new Vector2(106f, -52f);
+            retRt.offsetMax = new Vector2(-18f, -10f);
+
+            // Viewport cắt + nội dung tự giãn theo số Di vật, cuộn ngang bằng con lăn chuột
+            RectTransform relicRowRt = UguiThemeFactory.CreateRect("MapRelicViewport", rdRt);
+            relicRowRt.anchorMin = new Vector2(0f, 1f);
+            relicRowRt.anchorMax = new Vector2(1f, 1f);
+            relicRowRt.pivot = new Vector2(0f, 1f);
+            relicRowRt.offsetMin = new Vector2(106f, -52f);
+            relicRowRt.offsetMax = new Vector2(-18f, -10f);
+            relicRowRt.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+
+            RectTransform relicContentRt = UguiThemeFactory.CreateRect("MapRelicIconsRow", relicRowRt);
+            relicContentRt.anchorMin = new Vector2(0f, 0f);
+            relicContentRt.anchorMax = new Vector2(0f, 1f);
+            relicContentRt.pivot = new Vector2(0f, 0.5f);
+            relicContentRt.anchoredPosition = Vector2.zero;
+            relicContentRt.sizeDelta = Vector2.zero;
+            UnityEngine.UI.HorizontalLayoutGroup rLayout = relicContentRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            rLayout.spacing = 8f;
+            rLayout.padding = new RectOffset(2, 2, 0, 0);
+            rLayout.childAlignment = TextAnchor.MiddleLeft;
+            rLayout.childControlWidth = false;
+            rLayout.childControlHeight = false;
+            rLayout.childForceExpandWidth = false;
+            rLayout.childForceExpandHeight = false;
+            UnityEngine.UI.ContentSizeFitter relicFitter = relicContentRt.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+            relicFitter.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            relicFitter.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.Unconstrained;
+
+            _mapRelicScroller = relicRowRt.gameObject.AddComponent<UiWheelScroller>();
+            _mapRelicScroller.Viewport = relicRowRt;
+            _mapRelicScroller.Content = relicContentRt;
+            _mapRelicScroller.StepPixels = 46f;
+
+            for (int i = 0; i < MaxMapRelicTraySlots; i++)
+            {
+                int capturedIdx = i;
+                MapRelicSlot rSlot = new MapRelicSlot();
+                UnityEngine.UI.Image slotBg = UguiThemeFactory.CreatePanel($"MapRelic_{i}", relicContentRt, new Color(0.06f, 0.09f, 0.15f, 0.96f), true);
+                slotBg.raycastTarget = true;
+                slotBg.rectTransform.sizeDelta = new Vector2(38f, 38f);
+                rSlot.Root = slotBg.gameObject;
+                rSlot.Outline = UguiThemeFactory.CreateOutlineFrame("Outline", slotBg.rectTransform, UguiThemeFactory.AccentGold);
+
+                UnityEngine.UI.Image ic = UguiThemeFactory.CreatePanel("Icon", slotBg.rectTransform, Color.white, false);
+                ic.preserveAspect = true;
+                ic.raycastTarget = false;
+                StretchFull(ic.rectTransform, 4f, 4f);
+                rSlot.IconImage = ic;
+
+                UiHoverTrigger trigger = slotBg.gameObject.AddComponent<UiHoverTrigger>();
+                trigger.OnEnter = () => ShowMapRelicTooltip(_mapRelicSlots[capturedIdx].BoundRelic, slotBg.rectTransform);
+                trigger.OnExit = HideTooltip;
+
+                rSlot.Root.SetActive(false);
+                _mapRelicSlots[i] = rSlot;
+            }
+
+            // Divider line
+            UnityEngine.UI.Image divider = UguiThemeFactory.CreatePanel("LegendDivider", rdRt, new Color(0.42f, 0.54f, 0.70f, 0.30f), false);
+            divider.raycastTarget = false;
+            RectTransform dvRt = divider.rectTransform;
+            dvRt.anchorMin = new Vector2(0f, 0f);
+            dvRt.anchorMax = new Vector2(1f, 0f);
+            dvRt.pivot = new Vector2(0.5f, 0f);
+            dvRt.offsetMin = new Vector2(18f, 48f);
+            dvRt.offsetMax = new Vector2(-18f, 50f);
+
+            // Bottom Half: 5-Icon Map Legend
+            RectTransform legendRowRt = UguiThemeFactory.CreateRect("MapLegendRow", rdRt);
+            legendRowRt.anchorMin = new Vector2(0f, 0f);
+            legendRowRt.anchorMax = new Vector2(1f, 0f);
+            legendRowRt.pivot = new Vector2(0.5f, 0f);
+            legendRowRt.offsetMin = new Vector2(18f, 10f);
+            legendRowRt.offsetMax = new Vector2(-18f, 44f);
+            UnityEngine.UI.HorizontalLayoutGroup lLayout = legendRowRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            lLayout.spacing = 12f;
+            lLayout.childAlignment = TextAnchor.MiddleCenter;
+            lLayout.childControlWidth = true;
+            lLayout.childControlHeight = true;
+            lLayout.childForceExpandWidth = true;
+            lLayout.childForceExpandHeight = true;
+
+            CreateLegendChip(legendRowRt, CampaignNodeType.Combat, "Thường", UguiThemeFactory.TextPrimary);
+            CreateLegendChip(legendRowRt, CampaignNodeType.EliteCombat, "Tinh Anh", new Color(0.86f, 0.64f, 1.00f, 1f));
+            CreateLegendChip(legendRowRt, CampaignNodeType.Event, "Kho Báu", new Color(1.00f, 0.84f, 0.36f, 1f));
+            CreateLegendChip(legendRowRt, CampaignNodeType.Shop, "Cửa Hàng", new Color(1.00f, 0.72f, 0.28f, 1f));
+            CreateLegendChip(legendRowRt, CampaignNodeType.Boss, "Boss", UguiThemeFactory.AccentGold);
+        }
+
+        private static void CreateLegendChip(Transform parent, CampaignNodeType nodeType, string label, Color textColor)
+        {
+            RectTransform chipRt = UguiThemeFactory.CreateRect($"Legend_{nodeType}", parent);
+            Sprite icSprite = UiIconCatalog.GetMapNodeTypeIcon(nodeType);
+            UnityEngine.UI.Image icImg = UguiThemeFactory.CreatePanel("Icon", chipRt, Color.white, false);
+            icImg.sprite = icSprite;
+            icImg.preserveAspect = true;
+            icImg.raycastTarget = false;
+            icImg.gameObject.SetActive(icSprite != null);
+            RectTransform icRt = icImg.rectTransform;
+            icRt.anchorMin = new Vector2(0f, 0.5f);
+            icRt.anchorMax = new Vector2(0f, 0.5f);
+            icRt.pivot = new Vector2(0f, 0.5f);
+            icRt.sizeDelta = new Vector2(28f, 28f);
+            icRt.anchoredPosition = new Vector2(4f, 0f);
+
+            TextMeshProUGUI txt = UguiThemeFactory.CreateTmpText("Text", chipRt, label, 16f, textColor, TextAnchor.MiddleLeft, FontStyle.Bold);
+            txt.raycastTarget = false;
+            txt.enableAutoSizing = true;
+            txt.fontSizeMin = 13.5f;
+            txt.fontSizeMax = 16.5f;
+            RectTransform tRt = txt.rectTransform;
+            tRt.anchorMin = Vector2.zero;
+            tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = new Vector2(icSprite != null ? 36f : 6f, 0f);
+            tRt.offsetMax = new Vector2(-2f, 0f);
+        }
+
         private void BuildTooltipCard(RectTransform root)
         {
-            UnityEngine.UI.Image panel = UguiThemeFactory.CreateThemedPanel(
+            UnityEngine.UI.Image panel = UguiThemeFactory.CreatePanel(
                 "FloatingTooltipCard",
                 root,
-                UguiThemeFactory.GetModalFrameSprite(),
-                Color.white);
+                UguiThemeFactory.PanelBg,
+                true);
             panel.raycastTarget = false;
             _tooltipRoot = panel.gameObject;
             _tooltipRt = panel.rectTransform;
             _tooltipRt.anchorMin = new Vector2(0.5f, 0.5f);
             _tooltipRt.anchorMax = new Vector2(0.5f, 0.5f);
             _tooltipRt.pivot = new Vector2(0.5f, 0f);
-            _tooltipRt.sizeDelta = new Vector2(450f, 186f);
+            _tooltipRt.sizeDelta = new Vector2(540f, 238f);
 
-            _tooltipOutline = UguiThemeFactory.CreateOutlineFrame("Outline", _tooltipRt, new Color(1f, 1f, 1f, 0f));
-            RectTransform outRt = _tooltipOutline.rectTransform;
-            outRt.offsetMin = new Vector2(8f, 8f);
-            outRt.offsetMax = new Vector2(-8f, -8f);
+            _tooltipOutline = UguiThemeFactory.CreateOutlineFrame("Outline", _tooltipRt, UguiThemeFactory.AccentGold);
+
+            RectTransform iconRt = UguiThemeFactory.CreateRect("TypeIcon", _tooltipRt);
+            iconRt.anchorMin = new Vector2(0f, 1f);
+            iconRt.anchorMax = new Vector2(0f, 1f);
+            iconRt.pivot = new Vector2(0f, 1f);
+            iconRt.sizeDelta = new Vector2(42f, 42f);
+            iconRt.anchoredPosition = new Vector2(20f, -14f);
+            _tooltipTypeIcon = iconRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            _tooltipTypeIcon.preserveAspect = true;
+            _tooltipTypeIcon.raycastTarget = false;
 
             _tooltipTitleText = UguiThemeFactory.CreateTmpText(
                 "Title",
                 _tooltipRt,
                 string.Empty,
-                20f,
+                22f,
                 UguiThemeFactory.AccentGold,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
             _tooltipTitleText.enableAutoSizing = true;
-            _tooltipTitleText.fontSizeMin = 15f;
-            _tooltipTitleText.fontSizeMax = 20f;
+            _tooltipTitleText.fontSizeMin = 18f;
+            _tooltipTitleText.fontSizeMax = 22f;
             _tooltipTitleText.overflowMode = TextOverflowModes.Truncate;
             RectTransform titleRt = _tooltipTitleText.rectTransform;
             titleRt.anchorMin = new Vector2(0f, 1f);
             titleRt.anchorMax = new Vector2(1f, 1f);
             titleRt.pivot = new Vector2(0.5f, 1f);
-            titleRt.offsetMin = new Vector2(24f, -48f);
-            titleRt.offsetMax = new Vector2(-24f, -16f);
+            titleRt.offsetMin = new Vector2(72f, -54f);
+            titleRt.offsetMax = new Vector2(-20f, -14f);
+
+            UnityEngine.UI.Image tipDiv = UguiThemeFactory.CreatePanel("TipDivider", _tooltipRt, new Color(0.45f, 0.58f, 0.78f, 0.35f), false);
+            tipDiv.raycastTarget = false;
+            RectTransform tdRt = tipDiv.rectTransform;
+            tdRt.anchorMin = new Vector2(0f, 1f);
+            tdRt.anchorMax = new Vector2(1f, 1f);
+            tdRt.pivot = new Vector2(0.5f, 1f);
+            tdRt.offsetMin = new Vector2(20f, -63.5f);
+            tdRt.offsetMax = new Vector2(-20f, -62f);
 
             _tooltipMetaText = UguiThemeFactory.CreateTmpText(
                 "Meta",
                 _tooltipRt,
                 string.Empty,
-                16f,
-                UguiThemeFactory.TextPrimary,
+                18f,
+                new Color(0.94f, 0.96f, 1.00f, 1f),
                 TextAnchor.UpperLeft,
                 FontStyle.Normal);
+            _tooltipMetaText.richText = true;
+            _tooltipMetaText.lineSpacing = 4f;
             _tooltipMetaText.enableAutoSizing = true;
-            _tooltipMetaText.fontSizeMin = 13f;
-            _tooltipMetaText.fontSizeMax = 16f;
+            _tooltipMetaText.fontSizeMin = 15.5f;
+            _tooltipMetaText.fontSizeMax = 18.5f;
             _tooltipMetaText.overflowMode = TextOverflowModes.Truncate;
             RectTransform metaRt = _tooltipMetaText.rectTransform;
             metaRt.anchorMin = new Vector2(0f, 0f);
             metaRt.anchorMax = new Vector2(1f, 1f);
-            metaRt.offsetMin = new Vector2(24f, 44f);
-            metaRt.offsetMax = new Vector2(-24f, -52f);
+            metaRt.offsetMin = new Vector2(20f, 48f);
+            metaRt.offsetMax = new Vector2(-20f, -72f);
 
             _tooltipStatusText = UguiThemeFactory.CreateTmpText(
                 "Status",
                 _tooltipRt,
                 string.Empty,
-                15f,
+                16.5f,
                 UguiThemeFactory.AllyCyan,
                 TextAnchor.MiddleLeft,
                 FontStyle.Bold);
@@ -799,8 +1137,8 @@ namespace CrownlessWarband.Presentation.UI
             statusRt.anchorMin = new Vector2(0f, 0f);
             statusRt.anchorMax = new Vector2(1f, 0f);
             statusRt.pivot = new Vector2(0.5f, 0f);
-            statusRt.offsetMin = new Vector2(24f, 16f);
-            statusRt.offsetMax = new Vector2(-24f, 42f);
+            statusRt.offsetMin = new Vector2(20f, 14f);
+            statusRt.offsetMax = new Vector2(-20f, 44f);
 
             _tooltipRoot.SetActive(false);
         }
@@ -824,6 +1162,9 @@ namespace CrownlessWarband.Presentation.UI
             }
 
             int relicCount = run.CollectedRelics != null ? run.CollectedRelics.Count : 0;
+            int bankedShards = (sandboxController != null && sandboxController.MetaState != null)
+                ? sandboxController.MetaState.CrownShards
+                : 0;
             bool structuralDirty = _mapDirty ||
                                    _lastRun != run ||
                                    _lastCurrentNodeId != run.CurrentNodeId ||
@@ -831,7 +1172,10 @@ namespace CrownlessWarband.Presentation.UI
                                    _lastBattlesWon != run.BattlesWon ||
                                    _lastEndlessDepth != run.EndlessFloorDepth ||
                                    _lastRunCompleted != run.IsRunCompleted ||
-                                   _lastRelicCount != relicCount;
+                                   _lastRelicCount != relicCount ||
+                                   _lastRunShards != run.ShardsEarnedThisRun ||
+                                   _lastBankedShards != bankedShards ||
+                                   _lastGold != run.Gold;
 
             if (structuralDirty)
             {
@@ -848,6 +1192,9 @@ namespace CrownlessWarband.Presentation.UI
                 _lastEndlessDepth = run.EndlessFloorDepth;
                 _lastRunCompleted = run.IsRunCompleted;
                 _lastRelicCount = relicCount;
+                _lastRunShards = run.ShardsEarnedThisRun;
+                _lastBankedShards = bankedShards;
+                _lastGold = run.Gold;
 
                 RebuildWorldMap(run);
             }
@@ -875,10 +1222,34 @@ namespace CrownlessWarband.Presentation.UI
                 _lastEndlessDepth = run.EndlessFloorDepth;
             }
 
-            int displayFloor = run.CurrentFloor + 1;
-            _headerSummaryText.text = $"TẦNG HIỆN TẠI: {displayFloor}";
+            int presetIndex = CampaignGenerator.GetMapPresetIndex(sectorIndex);
+            ActiveSectorIndex = sectorIndex;
+            ActiveMapPresetIndex = presetIndex;
 
             CampaignNode currentNode = run.GetCurrentNode();
+            // Nếu đã hoàn thành node hiện tại và có tầng tiếp theo thì hiển thị đúng số tầng đang chuẩn bị tiến tới
+            int displayFloor = (currentNode != null && currentNode.IsCompleted && currentNode.NextNodeIds.Count > 0)
+                ? (run.CurrentFloor + 2)
+                : (run.CurrentFloor + 1);
+            int bankedShards = (sandboxController != null && sandboxController.MetaState != null)
+                ? sandboxController.MetaState.CrownShards
+                : 0;
+            string presetName = GetMapPresetDisplayName(presetIndex);
+            _headerSummaryText.text = $"MAP {presetIndex}: {presetName}  •  TẦNG {displayFloor}";
+            if (_headerLeftGroupRt != null)
+            {
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(_headerLeftGroupRt);
+            }
+            if (_headerGoldText != null)
+            {
+                _headerGoldText.text = $"<color=#FFD144>{run.Gold}</color> Vàng";
+            }
+            if (_headerShardText != null)
+            {
+                int currentShards = bankedShards + (!run.ShardsBankedForRun ? run.ShardsEarnedThisRun : 0);
+                _headerShardText.text = $"<color=#FFD144>{currentShards}</color> Shards";
+            }
+
             bool canUnlockEndless = run.IsRunCompleted ||
                                     (currentNode != null && currentNode.IsCompleted && currentNode.NextNodeIds.Count == 0);
             _unlockEndlessButton.gameObject.SetActive(canUnlockEndless);
@@ -897,48 +1268,38 @@ namespace CrownlessWarband.Presentation.UI
                 _floorNodeCounts[n.FloorIndex] = existingCount + 1;
             }
 
-            int sectorSeed = unchecked(run.Seed * 7919 + sectorIndex * 6271 + 37);
+            int presetSeed = unchecked(CampaignGenerator.FixedCampaignSeed + presetIndex * 1009);
 
-            // 1. Compute asymmetric, organic tile coordinates for all visible sector nodes and trailhead per sectorSeed
-            int entryY = (CellHash(sectorIndex, -99, sectorSeed) % 3) - 1; // -1, 0, or +1
-            int exitY = (CellHash(sectorIndex, 99, sectorSeed) % 3) - 1;   // -1, 0, or +1
-            Vector2Int trailheadCell = sectorIndex == 0
-                ? new Vector2Int(-11, entryY)
-                : new Vector2Int(-10, entryY);
+            // 1. Handcrafted coordinates for Trailhead and all Nodes inside the active 1..4 preset
+            Vector2Int trailheadCell = new Vector2Int(-11, 0);
 
             for (int i = 0; i < _sectorNodesBuffer.Count; i++)
             {
                 CampaignNode n = _sectorNodesBuffer[i];
 
-                int floorCount = 1;
-                _floorNodeCounts.TryGetValue(n.FloorIndex, out floorCount);
-
-                Vector2Int nodeCell = ResolveAsymmetricNodeCell(
+                Vector2Int nodeCell = ResolveHandcraftedNodeCell(
+                    presetIndex,
                     n.FloorIndex,
                     n.LaneIndex,
-                    floorCount,
-                    sectorIndex,
-                    startFloor,
-                    endFloor,
-                    sectorSeed,
-                    entryY,
-                    exitY);
+                    startFloor);
                 _nodeGridCells[n.NodeId] = nodeCell;
                 ReserveNodeArea(nodeCell);
+                ReserveDecorExclusionForNode(nodeCell, n.NodeType == CampaignNodeType.Boss);
             }
             ReserveNodeArea(trailheadCell);
+            ReserveDecorExclusionForCell(trailheadCell, 1, 1, 1, 1);
 
-            // 2. Carve clean 1-tile winding trail network with shared hubs (zero thick 2x2 blobs, zero 1x1 grass holes)
-            CarveCleanSectorRoadNetwork(run, currentNode, sectorIndex, startFloor, endFloor, sectorSeed, trailheadCell, entryY, exitY);
+            // 2. Carve clean handcrafted 1-tile road & bridge network
+            CarveCleanSectorRoadNetwork(run, currentNode, presetIndex, sectorIndex, startFloor, endFloor, trailheadCell);
 
-            // 3. Generate Biome structure & decor props using 4 non-repeating templates
+            // 3. Apply fixed preset biome, lakes/rivers/moat and curated props
             MapStructureTemplate template;
             BiomeType sectorBiome;
-            SelectSectorTemplateAndBiome(run, sectorIndex, _sectorNodesBuffer, out template, out sectorBiome);
+            SelectSectorTemplateAndBiome(presetIndex, out template, out sectorBiome);
 
-            ApplyBiomeStructureTemplate(template, sectorSeed, endFloor, sectorIndex, startFloor);
+            ApplyBiomeStructureTemplate(template, presetIndex, presetSeed, endFloor, sectorIndex, startFloor);
             ApplyWaterShoreTransitions();
-            PlaceDecorProps(template, sectorBiome, sectorSeed, trailheadCell);
+            PlaceDecorProps(template, presetIndex, sectorBiome, presetSeed, trailheadCell);
 
             // 4. Push data to Unity 2D Tilemaps
             PaintTilemaps(sectorBiome);
@@ -1011,6 +1372,7 @@ namespace CrownlessWarband.Presentation.UI
             _lastScreenWidth = Screen.width;
             _lastScreenHeight = Screen.height;
             RefreshMiniRosterPills(run);
+            RefreshBottomRightRelicTray(run);
         }
 
         private static void ResolveCurrentSectorRange(RunState run, out int sectorIndex, out int startFloor, out int endFloor)
@@ -1070,9 +1432,9 @@ namespace CrownlessWarband.Presentation.UI
                 activeEndlessFloor = Mathf.Clamp(highestCompletedFloor + 1, 5, maxFloor);
             }
 
-            sectorIndex = 1 + ((activeEndlessFloor - 5) / 3);
-            startFloor = 5 + (sectorIndex - 1) * 3;
-            endFloor = startFloor + 2;
+            sectorIndex = 1 + ((activeEndlessFloor - 5) / CampaignGenerator.EndlessFloorsPerMap);
+            startFloor = 5 + (sectorIndex - 1) * CampaignGenerator.EndlessFloorsPerMap;
+            endFloor = startFloor + CampaignGenerator.EndlessFloorsPerMap - 1;
         }
 
         private static int GetMaxFloor(RunState run)
@@ -1094,12 +1456,21 @@ namespace CrownlessWarband.Presentation.UI
         {
             if (run == null) return;
             int safety = 0;
-            while (GetMaxFloor(run) < targetEndFloor && safety < 6)
+            while (GetMaxFloor(run) < targetEndFloor && safety < 8)
             {
-                int savedCorruption = run.CorruptionLevel;
                 CampaignGenerator.AdvanceToNextEndlessFloor(run);
-                run.CorruptionLevel = savedCorruption;
                 safety++;
+            }
+        }
+
+        private static string GetMapPresetDisplayName(int presetIndex)
+        {
+            switch (presetIndex)
+            {
+                case 1:  return "BIÊN GIỚI";
+                case 2:  return "HÀO THÀNH CỔ";
+                case 3:  return "BÁN ĐẢO TÀN TÍCH";
+                default: return "PHÁO ĐÀI CỔ NGỮ";
             }
         }
 
@@ -1117,77 +1488,91 @@ namespace CrownlessWarband.Presentation.UI
                 }
             }
 
+            int presetIndex = CampaignGenerator.GetMapPresetIndex(sectorIndex);
             int localCol = floorIndex - startFloor;
-            if (localCol <= 0) return -4;
-            if (localCol == 1) return 2;
-            return 8;
+            switch (presetIndex)
+            {
+                case 2:
+                    switch (localCol)
+                    {
+                        case 0:  return -8;
+                        case 1:  return -4;
+                        case 2:  return 2;
+                        case 3:  return 6;
+                        default: return 9;
+                    }
+                case 3:
+                    switch (localCol)
+                    {
+                        case 0:  return -8;
+                        case 1:  return -4;
+                        case 2:  return 0;
+                        case 3:  return 4;
+                        default: return 9;
+                    }
+                default: // Preset 4
+                    switch (localCol)
+                    {
+                        case 0:  return -9;
+                        case 1:  return -5;
+                        case 2:  return -1;
+                        case 3:  return 3;
+                        default: return 9;
+                    }
+            }
         }
 
-        private static Vector2Int ResolveAsymmetricNodeCell(
+        private static Vector2Int ResolveHandcraftedNodeCell(
+            int presetIndex,
             int floorIndex,
             int laneIndex,
-            int floorCount,
-            int sectorIndex,
-            int startFloor,
-            int endFloor,
-            int sectorSeed,
-            int entryY,
-            int exitY)
+            int startFloor)
         {
-            int baseX = ResolveNodeTileX(floorIndex, sectorIndex, startFloor);
-            int h = CellHash(floorIndex * 19 + laneIndex * 7, sectorIndex, sectorSeed);
-
-            if (floorCount <= 1)
+            if (presetIndex == 1)
             {
-                // Single node on floor (e.g., Floor 0 start or Boss at endFloor): organic vertical offset in [-2..+2]
-                int singleY;
-                if (floorIndex == startFloor)
+                switch (floorIndex)
                 {
-                    int delta = (h % 3) - 1; // -1, 0, +1 relative to entryY
-                    singleY = Mathf.Clamp(entryY + delta, -2, 2);
-                }
-                else if (floorIndex == endFloor)
-                {
-                    int delta = (h % 3) - 1;
-                    singleY = Mathf.Clamp(exitY + delta, -2, 2);
-                }
-                else
-                {
-                    singleY = (h % 5) - 2;
-                }
-                return new Vector2Int(baseX, singleY);
-            }
-
-            // Two-lane floor: stagger X slightly (-1 or 0 or +1) and vary Y asymmetrically per lane & floor
-            int xShift = 0;
-            if (sectorIndex > 0 || (floorIndex >= 1 && floorIndex <= 3))
-            {
-                // Stagger top vs bottom lane by up to 1 tile horizontally so columns don't look rigidly vertical
-                int laneStagger = ((h >> 3) % 3) - 1; // -1, 0, +1
-                // Ensure adequate horizontal room from neighbors
-                if (baseX + laneStagger >= -6 && baseX + laneStagger <= 6)
-                {
-                    xShift = laneStagger;
+                    case 0: return new Vector2Int(-8, 0);
+                    case 1: return laneIndex == 0 ? new Vector2Int(-4, 3) : new Vector2Int(-4, -3);
+                    case 2: return laneIndex == 0 ? new Vector2Int(0, 2) : new Vector2Int(0, -2);
+                    case 3: return laneIndex == 0 ? new Vector2Int(4, 3) : new Vector2Int(4, -3);
+                    default: return new Vector2Int(9, 0);
                 }
             }
 
-            int cellY;
-            if (laneIndex == 0)
+            int localCol = floorIndex - startFloor;
+            switch (presetIndex)
             {
-                // Top lane varies between +1 and +4 (avoiding constant +3 across all floors)
-                int[] topChoices = { 2, 3, 4, 1, 3, 4, 2 };
-                int idx = (h + floorIndex * 3 + sectorIndex * 5) % topChoices.Length;
-                cellY = topChoices[idx];
-            }
-            else
-            {
-                // Bottom lane varies between -4 and -1 (avoiding constant -3 across all floors)
-                int[] botChoices = { -3, -2, -4, -2, -3, -1, -4 };
-                int idx = (h + floorIndex * 5 + sectorIndex * 2) % botChoices.Length;
-                cellY = botChoices[idx];
-            }
+                case 2: // River Crossing (5 tầng): Entry (-8,0) -> West Bank (-4,+3/-2) -> Twin Bridges x=-1..0 -> East Bank (+2,+3/-2) -> (+6,+3/-2) -> Boss (+9,0)
+                    switch (localCol)
+                    {
+                        case 0:  return new Vector2Int(-8, 0);
+                        case 1:  return laneIndex == 0 ? new Vector2Int(-4, 3) : new Vector2Int(-4, -2);
+                        case 2:  return laneIndex == 0 ? new Vector2Int(2, 3) : new Vector2Int(2, -2);
+                        case 3:  return laneIndex == 0 ? new Vector2Int(6, 3) : new Vector2Int(6, -2);
+                        default: return new Vector2Int(9, 0);
+                    }
 
-            return new Vector2Int(baseX + xShift, cellY);
+                case 3: // Sunken Peninsula (5 tầng 1-2-1-2-1 Hourglass): (-8,0) -> (-4,±2) -> (0,0) -> (+4,±2) -> Boss (+9,0)
+                    switch (localCol)
+                    {
+                        case 0:  return new Vector2Int(-8, 0);
+                        case 1:  return laneIndex == 0 ? new Vector2Int(-4, 2) : new Vector2Int(-4, -2);
+                        case 2:  return new Vector2Int(0, 0);
+                        case 3:  return laneIndex == 0 ? new Vector2Int(4, 2) : new Vector2Int(4, -2);
+                        default: return new Vector2Int(9, 0);
+                    }
+
+                default: // Preset 4 (Citadel Moat 5 tầng): West mainland (-9,0 -> -5,+3/-2 -> -1,+3/-2 -> +3,+3/-2) -> Drawbridge (+6..+7,0) -> Boss Island (+9,0)
+                    switch (localCol)
+                    {
+                        case 0:  return new Vector2Int(-9, 0);
+                        case 1:  return laneIndex == 0 ? new Vector2Int(-5, 3) : new Vector2Int(-5, -2);
+                        case 2:  return laneIndex == 0 ? new Vector2Int(-1, 3) : new Vector2Int(-1, -2);
+                        case 3:  return laneIndex == 0 ? new Vector2Int(3, 3) : new Vector2Int(3, -2);
+                        default: return new Vector2Int(9, 0);
+                    }
+            }
         }
 
         private void ResetGridBuffers()
@@ -1201,6 +1586,7 @@ namespace CrownlessWarband.Presentation.UI
                     _decorGrid[gx, gy] = DecorPropKind.None;
                     _roadStateGrid[gx, gy] = RoadVisualState.Locked;
                     _nodeReservedMask[gx, gy] = false;
+                    _decorBlockedMask[gx, gy] = false;
                     _roadTurnCells[gx, gy] = false;
                 }
             }
@@ -1228,24 +1614,83 @@ namespace CrownlessWarband.Presentation.UI
             }
         }
 
+        private void ReserveDecorExclusionForNode(Vector2Int centerCell, bool isBoss)
+        {
+            if (isBoss)
+            {
+                ReserveDecorExclusionForCell(centerCell, 2, 2, 2, 2);
+            }
+            else
+            {
+                // Protects sprite head (y+1) and nameplate hanging below node (y-1 / y-2)
+                ReserveDecorExclusionForCell(centerCell, 1, 1, 2, 1);
+            }
+        }
+
+        private void ReserveDecorExclusionForCell(Vector2Int centerCell, int minDx, int maxDx, int downDy, int upDy)
+        {
+            for (int dx = -minDx; dx <= maxDx; dx++)
+            {
+                for (int dy = -downDy; dy <= upDy; dy++)
+                {
+                    int gx, gy;
+                    if (TryToGridIndex(centerCell.x + dx, centerCell.y + dy, out gx, out gy))
+                    {
+                        _decorBlockedMask[gx, gy] = true;
+                    }
+                }
+            }
+        }
+
+        private static int ResolveCrossroadsX(int presetIndex, int floor, int startFloor)
+        {
+            int localCol = floor - startFloor;
+            switch (presetIndex)
+            {
+                case 1:
+                    if (localCol == 0) return -6;
+                    if (localCol == 1) return -2;
+                    if (localCol == 2) return 2;
+                    return 6;
+                case 2:
+                    // col 1->2 crosses river x=-1..0 horizontally along y=+3 & y=-2 via twin bridges; crossX=7 converges col3->Boss cleanly east of river
+                    if (localCol == 0) return -6;
+                    if (localCol == 1) return -2;
+                    if (localCol == 2) return 4;
+                    return 7;
+                case 3:
+                    if (localCol == 0) return -6;
+                    if (localCol == 1) return -2;
+                    if (localCol == 2) return 2;
+                    return 6;
+                default: // Preset 4
+                    // col 3->4 converges at x=+5 on West Bank, then crosses Citadel Moat cleanly at (+6..+7, 0)
+                    if (localCol == 0) return -7;
+                    if (localCol == 1) return -3;
+                    if (localCol == 2) return 1;
+                    return 5;
+            }
+        }
+
         private void CarveCleanSectorRoadNetwork(
             RunState run,
             CampaignNode currentNode,
+            int presetIndex,
             int sectorIndex,
             int startFloor,
             int endFloor,
-            int sectorSeed,
-            Vector2Int trailheadCell,
-            int entryY,
-            int exitY)
+            Vector2Int trailheadCell)
         {
+            const int entryY = 0;
+            const int exitY = 0;
+
             // 1. Entry road from far-left map border (GridMinX, entryY) -> trailheadCell
             List<Vector2Int> entryPath = new List<Vector2Int>(8);
             entryPath.Add(new Vector2Int(GridMinX, entryY));
             AppendManhattanSegment(trailheadCell, entryPath, true);
             StampRoadPathCells(entryPath, RoadVisualState.Traveled, false);
 
-            // 2. Trailhead -> startFloor node(s) using a single clean fork hub if 2 lanes exist
+            // 2. Trailhead -> startFloor node(s)
             List<CampaignNode> startNodes = CollectFloorNodes(startFloor);
             if (startNodes.Count == 1)
             {
@@ -1265,20 +1710,14 @@ namespace CrownlessWarband.Presentation.UI
             }
             else if (startNodes.Count >= 2)
             {
-                int minStartX = int.MaxValue;
                 RoadVisualState trunkState = RoadVisualState.Locked;
                 for (int i = 0; i < startNodes.Count; i++)
                 {
-                    if (_nodeGridCells.TryGetValue(startNodes[i].NodeId, out Vector2Int c) && c.x < minStartX)
-                    {
-                        minStartX = c.x;
-                    }
                     RoadVisualState st = ResolveEntryRoadState(run, currentNode, sectorIndex, startFloor, startNodes[i]);
                     if ((int)st > (int)trunkState) trunkState = st;
                 }
 
-                int forkX = (trailheadCell.x + minStartX) / 2;
-                forkX = Mathf.Clamp(forkX, trailheadCell.x + 1, minStartX - 1);
+                int forkX = -8;
                 Vector2Int forkHub = new Vector2Int(forkX, trailheadCell.y);
 
                 List<Vector2Int> trunk = new List<Vector2Int>(8);
@@ -1301,36 +1740,14 @@ namespace CrownlessWarband.Presentation.UI
                 }
             }
 
-            // 3. Floor-to-floor links: single shared crossroads column per floor transition (prevents thick 2x2 blobs and 1x1 grass holes)
+            // 3. Floor-to-floor links using clean handcrafted crossroads per preset
             for (int floor = startFloor; floor < endFloor; floor++)
             {
                 List<CampaignNode> nodesA = CollectFloorNodes(floor);
                 List<CampaignNode> nodesB = CollectFloorNodes(floor + 1);
                 if (nodesA.Count == 0 || nodesB.Count == 0) continue;
 
-                int maxAx = int.MinValue;
-                for (int i = 0; i < nodesA.Count; i++)
-                {
-                    if (_nodeGridCells.TryGetValue(nodesA[i].NodeId, out Vector2Int ca) && ca.x > maxAx) maxAx = ca.x;
-                }
-
-                int minBx = int.MaxValue;
-                for (int i = 0; i < nodesB.Count; i++)
-                {
-                    if (_nodeGridCells.TryGetValue(nodesB[i].NodeId, out Vector2Int cb) && cb.x < minBx) minBx = cb.x;
-                }
-
-                int crossX = (maxAx + minBx) / 2;
-                if (minBx - maxAx >= 4)
-                {
-                    int h = CellHash(floor * 23, sectorSeed, 511);
-                    int shift = (h % 3) - 1;
-                    crossX = Mathf.Clamp(crossX + shift, maxAx + 2, minBx - 2);
-                }
-                else if (minBx > maxAx + 1)
-                {
-                    crossX = Mathf.Clamp(crossX, maxAx + 1, minBx - 1);
-                }
+                int crossX = ResolveCrossroadsX(presetIndex, floor, startFloor);
 
                 for (int i = 0; i < nodesA.Count; i++)
                 {
@@ -1356,7 +1773,7 @@ namespace CrownlessWarband.Presentation.UI
                 }
             }
 
-            // 4. Continuous winding exit road from final floor node(s) to far-right border (GridMaxX, exitY)
+            // 4. Straight clean exit road from final Boss node to far-right border
             List<CampaignNode> endNodes = CollectFloorNodes(endFloor);
             Vector2Int rightBorderExitCell = new Vector2Int(GridMaxX, exitY);
             for (int i = 0; i < endNodes.Count; i++)
@@ -1365,26 +1782,9 @@ namespace CrownlessWarband.Presentation.UI
                 if (!_nodeGridCells.TryGetValue(exitNode.NodeId, out Vector2Int exitNodeCell)) continue;
 
                 RoadVisualState exitState = exitNode.IsCompleted ? RoadVisualState.Available : RoadVisualState.Traveled;
-                List<Vector2Int> exitPath = new List<Vector2Int>(12);
+                List<Vector2Int> exitPath = new List<Vector2Int>(8);
                 exitPath.Add(exitNodeCell);
-
-                int turnExitX = Mathf.Clamp(exitNodeCell.x + 1 + (Math.Abs(sectorSeed + i) % 2), exitNodeCell.x + 1, GridMaxX - 1);
-                if (exitNodeCell.y != exitY)
-                {
-                    AppendManhattanSegment(new Vector2Int(turnExitX, exitNodeCell.y), exitPath, true);
-                    AppendManhattanSegment(new Vector2Int(turnExitX, exitY), exitPath, false);
-                    AppendManhattanSegment(rightBorderExitCell, exitPath, true);
-                }
-                else
-                {
-                    int detourY = Mathf.Clamp(exitY == 0 ? 1 : 0, -2, 2);
-                    int detourX1 = Mathf.Clamp(exitNodeCell.x + 1, exitNodeCell.x + 1, GridMaxX - 2);
-                    int detourX2 = Mathf.Clamp(GridMaxX - 1, detourX1 + 1, GridMaxX - 1);
-                    AppendManhattanSegment(new Vector2Int(detourX1, detourY), exitPath, true);
-                    AppendManhattanSegment(new Vector2Int(detourX2, detourY), exitPath, true);
-                    AppendManhattanSegment(rightBorderExitCell, exitPath, false);
-                }
-
+                AppendManhattanSegment(rightBorderExitCell, exitPath, true);
                 StampRoadPathCells(exitPath, exitState, false);
             }
         }
@@ -1530,57 +1930,40 @@ namespace CrownlessWarband.Presentation.UI
         }
 
         private static void SelectSectorTemplateAndBiome(
-            RunState run,
-            int sectorIndex,
-            List<CampaignNode> sectorNodes,
+            int presetIndex,
             out MapStructureTemplate template,
             out BiomeType sectorBiome)
         {
-            int startTemplate = Math.Abs(run.Seed) % 4;
-            if (sectorIndex == 0)
+            switch (presetIndex)
             {
-                template = (MapStructureTemplate)startTemplate;
+                case 1:
+                    template = MapStructureTemplate.FrontierForestValley;
+                    sectorBiome = BiomeType.RuinedCity;
+                    break;
+                case 2:
+                    template = MapStructureTemplate.TwinRiversCrossing;
+                    sectorBiome = BiomeType.RuinedCity;
+                    break;
+                case 3:
+                    template = MapStructureTemplate.SunkenAncientRuins;
+                    sectorBiome = BiomeType.IndustrialZone;
+                    break;
+                default:
+                    template = MapStructureTemplate.CitadelCausewayIsles;
+                    sectorBiome = BiomeType.LabComplex;
+                    break;
             }
-            else
-            {
-                int prevTemplate = startTemplate;
-                int curTemplate = startTemplate;
-                for (int s = 1; s <= sectorIndex; s++)
-                {
-                    int stepOffset = 1 + (Math.Abs(run.Seed + s * 131) % 3); // 1..3 ensures != prevTemplate
-                    curTemplate = (prevTemplate + stepOffset) % 4;
-                    prevTemplate = curTemplate;
-                }
-                template = (MapStructureTemplate)curTemplate;
-            }
-
-            if (sectorIndex == 0)
-            {
-                sectorBiome = BiomeType.RuinedCity;
-                return;
-            }
-
-            if (sectorNodes != null && sectorNodes.Count > 0)
-            {
-                sectorBiome = sectorNodes[0].Biome;
-                return;
-            }
-
-            sectorBiome = (BiomeType)(sectorIndex % 3);
         }
 
         private void ApplyBiomeStructureTemplate(
             MapStructureTemplate template,
+            int presetIndex,
             int sectorSeed,
             int endFloor,
             int sectorIndex,
             int startFloor)
         {
-            int bossCellX = ResolveNodeTileX(endFloor, sectorIndex, startFloor);
-            int bossMoatStartX = bossCellX - 2;
-            int bossMoatEndX = bossCellX - 1;
-
-            // Step 1: Assign base terrain & water candidate zones
+            // Step 1: Assign handcrafted terrain & water silhouettes per preset 1..4
             for (int gx = 0; gx < GridWidth; gx++)
             {
                 int cellX = GridMinX + gx;
@@ -1590,73 +1973,85 @@ namespace CrownlessWarband.Presentation.UI
                     bool isRoad = _terrainGrid[gx, gy] == TerrainCellKind.Road;
 
                     int h = CellHash(cellX, cellY, sectorSeed);
-                    bool defaultFlower = (h % 100) < 25;
+                    bool defaultFlower = (h % 100) < 28;
 
                     TerrainCellKind baseTerrain = defaultFlower ? TerrainCellKind.FlowerStone : TerrainCellKind.Grass;
                     bool forceWater = false;
                     bool allowBridgeCrossing = false;
 
-                    switch (template)
+                    switch (presetIndex)
                     {
-                        case MapStructureTemplate.FrontierForestValley:
-                            int pondShift = (sectorSeed % 3) - 1;
-                            if ((cellX <= -8 + pondShift && cellY >= 3) || (cellX >= 6 + pondShift && cellY <= -4))
+                        case 1: // Map 1 — Frontier Valley: symmetric curved NW & SE lakes
+                        {
+                            bool nwLake = cellX <= -9 && cellY >= 3 && !(cellX == -9 && cellY == 3);
+                            bool seLake = cellX >= 8 && cellY <= -3 && !(cellX == 8 && cellY == -3);
+                            if (nwLake || seLake)
                             {
                                 forceWater = true;
                             }
                             break;
+                        }
 
-                        case MapStructureTemplate.TwinRiversCrossing:
-                            float riverPhase = (sectorSeed & 0x3F) * 0.17f;
-                            int meander1 = Mathf.RoundToInt(Mathf.Sin(cellY * 0.65f + riverPhase));
-                            int meander2 = Mathf.RoundToInt(Mathf.Cos(cellY * 0.60f + riverPhase));
-                            int r1 = -3 + meander1;
-                            int r2 = 3 + meander2;
-                            bool inRiver1 = (cellX == r1 || cellX == r1 - 1) && Mathf.Abs(cellY) <= 6;
-                            bool inRiver2 = (cellX == r2 || cellX == r2 + 1) && Mathf.Abs(cellY) <= 6;
-                            if (inRiver1 || inRiver2)
+                        case 2: // Map 2 — River Crossing: crisp N-S river at x=-1..0 with 2 pure horizontal wooden bridges at y=+3 & y=-2
+                        {
+                            bool inRiver = (cellY >= 5 && (cellX == -2 || cellX == -1)) ||
+                                           (cellY >= -3 && cellY <= 4 && (cellX == -1 || cellX == 0)) ||
+                                           (cellY <= -4 && (cellX == 0 || cellX == 1));
+                            if (inRiver)
                             {
                                 forceWater = true;
                                 allowBridgeCrossing = true;
                             }
-                            else if (Mathf.Abs(cellX - r1) <= 1 || Mathf.Abs(cellX - r2) <= 1)
+                            else if (Mathf.Abs(cellX) <= 2)
                             {
-                                baseTerrain = (h % 100) < 55 ? TerrainCellKind.FlowerStone : TerrainCellKind.Grass;
+                                baseTerrain = (h % 100) < 52 ? TerrainCellKind.FlowerStone : TerrainCellKind.Grass;
                             }
                             break;
+                        }
 
-                        case MapStructureTemplate.SunkenAncientRuins:
-                            int poolShiftX = ((sectorSeed >> 4) % 3) - 1;
-                            bool outerMoat = (cellY >= 5 || cellY <= -6 || cellX <= -12 || cellX >= 11);
-                            bool centerPool = (cellX >= -1 + poolShiftX && cellX <= 1 + poolShiftX && cellY >= -1 && cellY <= 1);
-                            if (outerMoat || centerPool)
+                        case 3: // Map 3 — Sunken Peninsula: coastal waters top & bottom framing central dry peninsula
+                        {
+                            bool northBay = cellY >= 5 ||
+                                            (cellY == 4 && ((cellX >= -10 && cellX <= -7) ||
+                                                            (cellX >= -2 && cellX <= 1) ||
+                                                            (cellX >= 5 && cellX <= 8)));
+                            bool southBay = cellY <= -5 ||
+                                            (cellY == -4 && ((cellX >= -10 && cellX <= -7) ||
+                                                             (cellX >= -2 && cellX <= 1) ||
+                                                             (cellX >= 5 && cellX <= 8)));
+                            if (northBay || southBay)
                             {
                                 forceWater = true;
                             }
                             else
                             {
-                                baseTerrain = (h % 100) < 45 ? TerrainCellKind.FlowerStone : TerrainCellKind.Grass;
+                                baseTerrain = (h % 100) < 42 ? TerrainCellKind.FlowerStone : TerrainCellKind.Grass;
                             }
                             break;
+                        }
 
-                        case MapStructureTemplate.CitadelCausewayIsles:
-                            bool bossMoat = (cellX >= bossMoatStartX && cellX <= bossMoatEndX);
-                            bool northBay = (cellY >= 5 && cellX >= -7 && cellX <= bossCellX);
-                            bool southBay = (cellY <= -6 && cellX >= -7 && cellX <= bossCellX);
-                            bool westCove = (cellX <= -11 && Mathf.Abs(cellY) >= 4);
+                        default: // Map 4 — Citadel Moat: full-height eastern moat (x=+6..+7) with 1 grand drawbridge at y=0
+                        {
+                            bool bossMoat = (cellX == 6 || cellX == 7);
+                            bool moatWings = cellX >= 6 && (cellY >= 5 || cellY <= -5);
+                            bool westCoves = cellX <= -11 && (cellY >= 4 || cellY <= -4);
                             if (bossMoat)
                             {
                                 forceWater = true;
                                 allowBridgeCrossing = true;
                             }
-                            else if (northBay || southBay || westCove)
+                            else if (moatWings || westCoves)
                             {
                                 forceWater = true;
                             }
+                            else if (cellX >= 8)
+                            {
+                                baseTerrain = (h % 100) < 48 ? TerrainCellKind.FlowerStone : TerrainCellKind.Grass;
+                            }
                             break;
+                        }
                     }
 
-                    // Keep a solid land clearing directly under every Node marker
                     if (_nodeReservedMask[gx, gy])
                     {
                         forceWater = false;
@@ -1664,7 +2059,6 @@ namespace CrownlessWarband.Presentation.UI
 
                     if (isRoad)
                     {
-                        // Only erect a bridge over water where the road crosses cleanly (not down a parallel N-S spine)
                         bool hasVerticalRoad = IsTerrainAt(gx, gy + 1, TerrainCellKind.Road) ||
                                                IsTerrainAt(gx, gy - 1, TerrainCellKind.Road);
                         bool hasHorizRoad = IsTerrainAt(gx - 1, gy, TerrainCellKind.Road) ||
@@ -1679,8 +2073,7 @@ namespace CrownlessWarband.Presentation.UI
                 }
             }
 
-            // Step 2 (Method A): Enforce at least a 1-tile Grass bank buffer between non-bridge Road cells and Water
-            // so lakes, moats & rivers never slice flush along parallel roads
+            // Step 2: Keep at least 1-tile Grass buffer around non-bridge Roads so water never slices along parallel paths
             for (int gx = 0; gx < GridWidth; gx++)
             {
                 for (int gy = 0; gy < GridHeight; gy++)
@@ -1750,96 +2143,74 @@ namespace CrownlessWarband.Presentation.UI
 
         private void PlaceDecorProps(
             MapStructureTemplate template,
+            int presetIndex,
             BiomeType sectorBiome,
             int sectorSeed,
             Vector2Int trailheadCell)
         {
-            // Pass 1: Contextual Warband & Landmark storytelling props anchored meaningfully near Trailhead & Nodes
-            TryPlacePropNearCell(trailheadCell, DecorPropKind.Campfire, 2, 3, sectorSeed + 11, false, 4);
-            TryPlacePropNearCell(trailheadCell, DecorPropKind.SupplyCart, 2, 3, sectorSeed + 17, true, 4);
-
-            int bannersPlaced = 0;
-            bool bossCrownPlaced = false;
-            for (int i = 0; i < _sectorNodesBuffer.Count; i++)
+            // Pass 1: Handcrafted scenic landmarks tailored cleanly per Preset 1..4
+            switch (presetIndex)
             {
-                CampaignNode node = _sectorNodesBuffer[i];
-                if (!_nodeGridCells.TryGetValue(node.NodeId, out Vector2Int nodeCell)) continue;
-                int nSalt = sectorSeed + i * 53 + node.FloorIndex * 19;
+                case 1: // Map 1 — Frontier Valley
+                    TryPlaceExactDecor(-10, 2, DecorPropKind.Campfire);
+                    TryPlaceExactDecor(-12, -2, DecorPropKind.SupplyCart);
+                    TryPlaceExactDecor(-8, 2, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(2, 4, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(6, -4, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(6, 4, DecorPropKind.Campfire);
+                    TryPlaceExactDecor(10, 3, DecorPropKind.RuinWall);
+                    TryPlaceExactDecor(9, 3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(11, 3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
+                    TryPlaceExactDecor(0, 4, DecorPropKind.BushSign);
+                    TryPlaceExactDecor(-6, -3, DecorPropKind.BushSign);
+                    break;
 
-                switch (node.NodeType)
-                {
-                    case CampaignNodeType.Boss:
-                        bool crownInCluster;
-                        TryPlaceRuinClusterNearCell(nodeCell, 2, 4, nSalt + 3, true, out crownInCluster);
-                        bossCrownPlaced = crownInCluster;
-                        if (!bossCrownPlaced)
-                        {
-                            bossCrownPlaced = TryPlacePropNearCell(nodeCell, DecorPropKind.BrokenCrown, 2, 3, nSalt + 9, false, 5);
-                        }
-                        break;
+                case 2: // Map 2 — River Crossing (WarBanners framing both wooden bridges)
+                    TryPlaceExactDecor(-11, 2, DecorPropKind.Campfire);
+                    TryPlaceExactDecor(-11, -2, DecorPropKind.SupplyCart);
+                    TryPlaceExactDecor(-2, 4, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(1, 4, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(-2, -3, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(1, -3, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(-8, 2, DecorPropKind.BushSign);
+                    TryPlaceExactDecor(7, -3, DecorPropKind.BushSign);
+                    TryPlaceExactDecor(10, 3, DecorPropKind.RuinWall);
+                    TryPlaceExactDecor(11, 3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
+                    break;
 
-                    case CampaignNodeType.Recovery:
-                        TryPlacePropNearCell(nodeCell, DecorPropKind.Campfire, 2, 3, nSalt + 5, false, 4);
-                        TryPlacePropNearCell(nodeCell, DecorPropKind.RuneStone, 2, 3, nSalt + 13, false, 4);
-                        break;
+                case 3: // Map 3 — Sunken Peninsula (Ruin clusters along peninsula waist)
+                    TryPlaceExactDecor(-11, 2, DecorPropKind.SupplyCart);
+                    TryPlaceExactDecor(-11, -2, DecorPropKind.Campfire);
+                    TryPlaceExactDecor(-2, 3, DecorPropKind.RuinWall);
+                    TryPlaceExactDecor(-1, 3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(1, -3, DecorPropKind.RuinWall);
+                    TryPlaceExactDecor(2, -3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(6, 2, DecorPropKind.RuinWall);
+                    TryPlaceExactDecor(7, 2, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
+                    TryPlaceExactDecor(-7, 2, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(6, -3, DecorPropKind.WarBanner);
+                    break;
 
-                    case CampaignNodeType.Shop:
-                        TryPlacePropNearCell(nodeCell, DecorPropKind.SupplyCart, 2, 3, nSalt + 7, true, 4);
-                        break;
-
-                    case CampaignNodeType.Event:
-                        TryPlacePropNearCell(nodeCell, DecorPropKind.RuneStone, 2, 3, nSalt + 11, false, 4);
-                        break;
-
-                    case CampaignNodeType.EliteCombat:
-                        if (bannersPlaced < 3 &&
-                            TryPlacePropNearCell(nodeCell, DecorPropKind.WarBanner, 2, 2, nSalt + 15, true, 4))
-                        {
-                            bannersPlaced++;
-                        }
-                        break;
-                }
+                default: // Map 4 — Citadel Moat (4 symmetric RuneStones guarding the drawbridge)
+                    TryPlaceExactDecor(4, 2, DecorPropKind.RuneStone);
+                    TryPlaceExactDecor(4, -2, DecorPropKind.RuneStone);
+                    TryPlaceExactDecor(8, 2, DecorPropKind.RuneStone);
+                    TryPlaceExactDecor(8, -2, DecorPropKind.RuneStone);
+                    TryPlaceExactDecor(10, 3, DecorPropKind.RuinWall);
+                    TryPlaceExactDecor(11, 3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(10, -3, DecorPropKind.RuinWall);
+                    TryPlaceExactDecor(11, -3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
+                    TryPlaceExactDecor(-11, 2, DecorPropKind.Campfire);
+                    TryPlaceExactDecor(-2, 4, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(3, 4, DecorPropKind.WarBanner);
+                    break;
             }
 
-            if (bannersPlaced < 3)
-            {
-                for (int i = 0; i < _sectorNodesBuffer.Count && bannersPlaced < 3; i++)
-                {
-                    CampaignNode node = _sectorNodesBuffer[i];
-                    if (node.NodeType != CampaignNodeType.Combat) continue;
-                    if (!_nodeGridCells.TryGetValue(node.NodeId, out Vector2Int nodeCell)) continue;
-                    int nSalt = sectorSeed + i * 53 + node.FloorIndex * 19;
-                    if (TryPlacePropNearCell(nodeCell, DecorPropKind.WarBanner, 2, 2, nSalt + 21, true, 4))
-                    {
-                        bannersPlaced++;
-                    }
-                }
-            }
-
-            // Pass 2: Anti-spam BushSign placement cleanly beside road forks (max 3 across entire map, min spacing 5)
-            int bushSignsPlaced = 0;
-            for (int gx = 1; gx < GridWidth - 1 && bushSignsPlaced < 3; gx++)
-            {
-                for (int gy = 1; gy < GridHeight - 1 && bushSignsPlaced < 3; gy++)
-                {
-                    if (!_roadTurnCells[gx, gy]) continue;
-
-                    for (int dir = 0; dir < 4; dir++)
-                    {
-                        int nx = gx + (dir == 2 ? -1 : (dir == 3 ? 1 : 0));
-                        int ny = gy + (dir == 0 ? 1 : (dir == 1 ? -1 : 0));
-                        if (!CanPlaceDecorAtGrid(nx, ny)) continue;
-                        if (HasNearbyDecor(nx, ny, DecorPropKind.BushSign, 5)) continue;
-                        if (HasAnyDecorWithin(nx, ny, 1)) continue;
-
-                        _decorGrid[nx, ny] = DecorPropKind.BushSign;
-                        bushSignsPlaced++;
-                        break;
-                    }
-                }
-            }
-
-            // Pass 3: Waterside Ecology (Cattail Reeds & Mossy Rocks only; Pillars belong strictly inside Ruin Clusters)
+            // Pass 2: Waterside Ecology (Reeds & Rocks beside water, respecting _decorBlockedMask)
             for (int gx = 0; gx < GridWidth; gx++)
             {
                 int cellX = GridMinX + gx;
@@ -1855,73 +2226,18 @@ namespace CrownlessWarband.Presentation.UI
 
                     int h = CellHash(cellX, cellY, sectorSeed + 31);
                     int roll = h % 100;
-                    if (roll < 34 && !HasNearbyDecor(gx, gy, DecorPropKind.Reeds, 1))
+                    if (roll < 36 && !HasNearbyDecor(gx, gy, DecorPropKind.Reeds, 1))
                     {
                         _decorGrid[gx, gy] = DecorPropKind.Reeds;
                     }
-                    else if (roll < 50 && !HasNearbyDecor(gx, gy, DecorPropKind.Rock, 2))
+                    else if (roll < 52 && !HasNearbyDecor(gx, gy, DecorPropKind.Rock, 2))
                     {
                         _decorGrid[gx, gy] = DecorPropKind.Rock;
                     }
                 }
             }
 
-            // Pass 4: Cohesive Ancient Ruin Clusters (RuinWall + Pillar paired together) & LabComplex RuneStones
-            bool isRuinTemplate = template == MapStructureTemplate.SunkenAncientRuins ||
-                                  template == MapStructureTemplate.CitadelCausewayIsles;
-            int targetClusters = isRuinTemplate ? 3 : 2;
-            int clustersPlaced = 0;
-            int extraCrowns = bossCrownPlaced ? 0 : 0;
-
-            for (int pass = 0; pass < 2 && clustersPlaced < targetClusters; pass++)
-            {
-                int threshold = pass == 0 ? 18 : 55;
-                int startGx = 2 + (Math.Abs(sectorSeed + pass * 13) % Mathf.Max(1, GridWidth - 5));
-                for (int stepX = 0; stepX < GridWidth - 4 && clustersPlaced < targetClusters; stepX++)
-                {
-                    int gx = 2 + ((startGx - 2 + stepX) % (GridWidth - 4));
-                    int cellX = GridMinX + gx;
-                    for (int gy = 2; gy < GridHeight - 2 && clustersPlaced < targetClusters; gy++)
-                    {
-                        int cellY = GridMinY + gy;
-                        int h = CellHash(cellX, cellY, sectorSeed + 71) % 100;
-                        if (h >= threshold) continue;
-
-                        bool tryCrown = isRuinTemplate && extraCrowns < 1;
-                        bool placedCrownHere;
-                        if (TryPlaceRuinClusterAt(gx, gy, sectorSeed + 71 + gx * 7 + gy, tryCrown, out placedCrownHere))
-                        {
-                            clustersPlaced++;
-                            if (placedCrownHere) extraCrowns++;
-                        }
-                    }
-                }
-            }
-
-            if (sectorBiome == BiomeType.LabComplex)
-            {
-                int extraRuneStones = 0;
-                for (int gx = 2; gx < GridWidth - 2 && extraRuneStones < 2; gx++)
-                {
-                    int cellX = GridMinX + gx;
-                    for (int gy = 2; gy < GridHeight - 2 && extraRuneStones < 2; gy++)
-                    {
-                        int cellY = GridMinY + gy;
-                        if (!CanPlaceDecorAtGrid(gx, gy)) continue;
-                        if (HasAnyDecorWithin(gx, gy, 2)) continue;
-                        if (HasNearbyDecor(gx, gy, DecorPropKind.RuneStone, 5)) continue;
-
-                        int h = CellHash(cellX, cellY, sectorSeed + 109) % 100;
-                        if (h < 12)
-                        {
-                            _decorGrid[gx, gy] = DecorPropKind.RuneStone;
-                            extraRuneStones++;
-                        }
-                    }
-                }
-            }
-
-            // Pass 5: Natural Forest Framing (strictly forbids placing Trees/Stumps adjacent to ANY existing prop so zero overlap!)
+            // Pass 3: Border & Inner Forest Framing (strictly inside safe zones)
             for (int gx = 0; gx < GridWidth; gx++)
             {
                 int cellX = GridMinX + gx;
@@ -1936,7 +2252,7 @@ namespace CrownlessWarband.Presentation.UI
 
                     if (isBorderForest)
                     {
-                        int treeChance = template == MapStructureTemplate.FrontierForestValley ? 46 : 40;
+                        int treeChance = presetIndex == 1 ? 44 : 36;
                         if (h < treeChance)
                         {
                             _decorGrid[gx, gy] = DecorPropKind.Tree;
@@ -1951,18 +2267,31 @@ namespace CrownlessWarband.Presentation.UI
                         if (HasNearbyDecor(gx, gy, DecorPropKind.Tree, 2)) continue;
 
                         int innerRoll = CellHash(cellX, cellY, sectorSeed + 149) % 100;
-                        int innerTreeChance = template == MapStructureTemplate.FrontierForestValley ? 18 : 14;
+                        int innerTreeChance = presetIndex == 1 ? 15 : 10;
                         if (innerRoll < innerTreeChance)
                         {
                             _decorGrid[gx, gy] = DecorPropKind.Tree;
                         }
-                        else if (innerRoll < innerTreeChance + 9)
+                        else if (innerRoll < innerTreeChance + 7)
                         {
-                            _decorGrid[gx, gy] = DecorPropKind.Stump;
+                            _decorGrid[gx, gy] = DecorPropKind.Rock;
                         }
                     }
                 }
             }
+        }
+
+        private bool TryPlaceExactDecor(int cellX, int cellY, DecorPropKind prop)
+        {
+            int gx, gy;
+            if (!TryToGridIndex(cellX, cellY, out gx, out gy)) return false;
+            if (!CanPlaceDecorAtGrid(gx, gy)) return false;
+            if (prop != DecorPropKind.Pillar && prop != DecorPropKind.RuinWall && HasAnyDecorWithin(gx, gy, 1))
+            {
+                return false;
+            }
+            _decorGrid[gx, gy] = prop;
+            return true;
         }
 
         private bool TryPlaceRuinClusterNearCell(
@@ -2211,8 +2540,14 @@ namespace CrownlessWarband.Presentation.UI
         private bool CanPlaceDecorAtGrid(int gx, int gy)
         {
             if (gx < 0 || gx >= GridWidth || gy < 0 || gy >= GridHeight) return false;
-            if (_nodeReservedMask[gx, gy]) return false;
+            if (_nodeReservedMask[gx, gy] || _decorBlockedMask[gx, gy]) return false;
             if (_decorGrid[gx, gy] != DecorPropKind.None) return false;
+
+            int cellX = GridMinX + gx;
+            int cellY = GridMinY + gy;
+            // Protect Top Status Header (y >= 6) and Bottom-Left Mini Roster Strip (y <= -5, x <= 5)
+            if (cellY >= 6) return false;
+            if (cellY <= -5 && cellX <= 5) return false;
 
             TerrainCellKind kind = _terrainGrid[gx, gy];
             if (kind != TerrainCellKind.Grass && kind != TerrainCellKind.FlowerStone)
@@ -2936,11 +3271,18 @@ namespace CrownlessWarband.Presentation.UI
                 return;
             }
 
-            PlayClickSfx();
             HideTooltip();
 
             _activeTravelCells.Clear();
             bool sameCell = _avatarCurrentCell == targetCell;
+            if (!sameCell && sandboxController.AudioManager != null)
+            {
+                sandboxController.AudioManager.PlayMapStep();
+            }
+            else
+            {
+                PlayClickSfx();
+            }
 
             if (!sameCell)
             {
@@ -3118,9 +3460,12 @@ namespace CrownlessWarband.Presentation.UI
         {
             if (_travelToastRoot == null || _travelToastText == null) return;
             _travelToastText.text = message;
-            _travelToastRt.anchoredPosition = new Vector2(avatarPos.x, avatarPos.y + 92f);
+            float targetY = avatarPos.y > 140f ? (avatarPos.y - 86f) : (avatarPos.y + 92f);
+            float clampedX = Mathf.Clamp(avatarPos.x, -640f, 640f);
+            float clampedY = Mathf.Clamp(targetY, -250f, 340f);
+            _travelToastRt.anchoredPosition = new Vector2(clampedX, clampedY);
             _travelToastRoot.SetActive(true);
-            _travelToastTimer = 3.0f;
+            _travelToastTimer = 3.8f;
         }
 
         private void HideTravelToast()
@@ -3198,9 +3543,24 @@ namespace CrownlessWarband.Presentation.UI
             }
 
             string typeDisplay = GetNodeTypeDisplayName(node.NodeType);
-            _tooltipTitleText.text = $"{node.Title}  •  Tầng {node.FloorIndex + 1}";
-            string modPart = node.Modifier != WorldModifierType.None ? $"\nBiến số: {node.Modifier}" : string.Empty;
-            _tooltipMetaText.text = $"Loại: {typeDisplay}   •   Khu vực: {node.Biome}\nNhiệm vụ: {node.Mission}{modPart}";
+            string viNodeTitle = BattleUiDescriptions.GetMapNodeTitleVi(node.Title, node.NodeType);
+            _tooltipTitleText.text = $"{viNodeTitle}  •  Tầng {node.FloorIndex + 1}";
+
+            Sprite nodeTypeIcon = UiIconCatalog.GetMapNodeTypeIcon(node.NodeType);
+            if (_tooltipTypeIcon != null)
+            {
+                _tooltipTypeIcon.sprite = nodeTypeIcon;
+                _tooltipTypeIcon.gameObject.SetActive(nodeTypeIcon != null);
+            }
+            if (_tooltipTitleText != null)
+            {
+                _tooltipTitleText.rectTransform.offsetMin = new Vector2(nodeTypeIcon != null ? 72f : 20f, -54f);
+            }
+
+            string enemyPreview = BattleUiDescriptions.GetMapNodeEnemyPreviewVi(node);
+            _tooltipMetaText.text =
+                $"<color=#88CCFF>Loại:</color> {typeDisplay}   •   <color=#88CCFF>Khu vực:</color> {BattleUiDescriptions.GetBiomeLabelVi(node.Biome)}\n" +
+                $"{enemyPreview}";
             _tooltipStatusText.text = statusLabel;
             _tooltipStatusText.color = statusColor;
             _tooltipOutline.color = statusColor;
@@ -3217,11 +3577,103 @@ namespace CrownlessWarband.Presentation.UI
 
             float halfCanvasW = _canvasRect.rect.width * 0.5f;
             float halfCanvasH = _canvasRect.rect.height * 0.5f;
-            float clampedX = Mathf.Clamp(localPoint.x, -halfCanvasW + 210f, halfCanvasW - 210f);
-            float clampedY = Mathf.Clamp(localPoint.y + 12f, -halfCanvasH + 96f, halfCanvasH - 232f);
+            float clampedX = Mathf.Clamp(localPoint.x, -halfCanvasW + 280f, halfCanvasW - 280f);
+            float clampedY = Mathf.Clamp(localPoint.y + 14f, -halfCanvasH + 126f, halfCanvasH - 336f);
 
             _tooltipRt.anchoredPosition = new Vector2(clampedX, clampedY);
             _tooltipRoot.SetActive(true);
+        }
+
+        private void OnClickOpenRosterDetail()
+        {
+            if (sandboxController == null || sandboxController.CurrentRun == null) return;
+            var roster = sandboxController.CurrentRun.PlayerRoster;
+            string firstId = (roster != null && roster.Count > 0 && roster[0] != null) ? roster[0].InstanceId : "p_guardian";
+            sandboxController.AudioManager?.PlayUiClick();
+            sandboxController.OpenHeroDetailModal(firstId, true);
+        }
+
+        public void PreviewNodeHoverForDebug(string nodeId)
+        {
+            for (int i = 0; i < _spawnedMarkers.Count; i++)
+            {
+                MapNodeMarkerView marker = _spawnedMarkers[i];
+                if (marker != null && marker.BoundNode != null && marker.BoundNode.NodeId == nodeId)
+                {
+                    HandleMarkerHoverChanged(marker.BoundNode, marker.RootRect, true);
+                    return;
+                }
+            }
+        }
+
+        private void ShowMapRelicTooltip(RelicType relic, RectTransform anchorRect)
+        {
+            if (relic == RelicType.None || _tooltipRoot == null || anchorRect == null) return;
+            RewardTier tier = RelicTierCatalog.GetTier(relic);
+            Sprite relicIcon = UiIconCatalog.GetRelicIcon(relic);
+            if (_tooltipTypeIcon != null)
+            {
+                _tooltipTypeIcon.sprite = relicIcon;
+                _tooltipTypeIcon.gameObject.SetActive(relicIcon != null);
+            }
+            if (_tooltipTitleText != null)
+            {
+                _tooltipTitleText.rectTransform.offsetMin = new Vector2(relicIcon != null ? 72f : 20f, -54f);
+                _tooltipTitleText.text = BattleUiDescriptions.GetRelicTitle(relic);
+            }
+            _tooltipMetaText.text = BattleUiDescriptions.GetRelicDescriptionVi(relic);
+            _tooltipStatusText.text = $"Di vật {BattleUiDescriptions.GetRewardTierLabelVi(tier)}";
+            Color col = BattleUiDescriptions.GetRewardTierColor(tier);
+            _tooltipStatusText.color = col;
+            _tooltipOutline.color = col;
+
+            anchorRect.GetWorldCorners(_worldCornersBuffer);
+            Vector3 topCenter = (_worldCornersBuffer[1] + _worldCornersBuffer[2]) * 0.5f;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                _canvasRect,
+                RectTransformUtility.WorldToScreenPoint(null, topCenter),
+                null,
+                out Vector2 localPt);
+
+            float halfW = _canvasRect.rect.width * 0.5f;
+            float halfH = _canvasRect.rect.height * 0.5f;
+            _tooltipRt.anchoredPosition = new Vector2(
+                Mathf.Clamp(localPt.x, -halfW + 280f, halfW - 280f),
+                Mathf.Clamp(localPt.y + 18f, -halfH + 126f, halfH - 336f));
+            _tooltipRoot.SetActive(true);
+        }
+
+        private void RefreshBottomRightRelicTray(RunState run)
+        {
+            List<RelicType> relics = run != null ? run.CollectedRelics : null;
+            int count = relics != null ? Mathf.Min(relics.Count, MaxMapRelicTraySlots) : 0;
+            if (_mapRelicEmptyText != null)
+            {
+                _mapRelicEmptyText.gameObject.SetActive(count == 0);
+            }
+            for (int i = 0; i < MaxMapRelicTraySlots; i++)
+            {
+                MapRelicSlot slot = _mapRelicSlots[i];
+                if (slot == null) continue;
+                bool active = i < count;
+                slot.Root.SetActive(active);
+                if (!active)
+                {
+                    slot.BoundRelic = RelicType.None;
+                    continue;
+                }
+
+                RelicType r = relics[i];
+                slot.BoundRelic = r;
+                Sprite sp = UiIconCatalog.GetRelicIcon(r);
+                slot.IconImage.sprite = sp;
+                slot.IconImage.gameObject.SetActive(sp != null);
+                slot.Outline.color = BattleUiDescriptions.GetRewardTierColor(RelicTierCatalog.GetTier(r));
+            }
+            if (_mapRelicScroller != null)
+            {
+                _mapRelicScroller.ClampToBounds();
+            }
         }
 
         private void HideTooltip()
@@ -3229,6 +3681,31 @@ namespace CrownlessWarband.Presentation.UI
             if (_tooltipRoot != null && _tooltipRoot.activeSelf)
             {
                 _tooltipRoot.SetActive(false);
+            }
+        }
+
+        private string _lastFooterHeroClickId;
+        private float _lastFooterHeroClickTime = -10f;
+
+        private void OnClickMiniRosterPill(int index)
+        {
+            if (index < 0 || index >= _miniRosterPills.Length) return;
+            MiniRosterPill pill = _miniRosterPills[index];
+            if (pill == null || string.IsNullOrEmpty(pill.BoundUnitId)) return;
+
+            float now = Time.unscaledTime;
+            bool isDoubleClick = _lastFooterHeroClickId == pill.BoundUnitId && (now - _lastFooterHeroClickTime) <= 0.40f;
+            _lastFooterHeroClickId = pill.BoundUnitId;
+            _lastFooterHeroClickTime = now;
+
+            if (isDoubleClick)
+            {
+                _lastFooterHeroClickTime = -10f;
+                sandboxController?.OpenHeroDetailModal(pill.BoundUnitId, true);
+            }
+            else
+            {
+                sandboxController?.AudioManager?.PlayUiClick();
             }
         }
 
@@ -3240,18 +3717,22 @@ namespace CrownlessWarband.Presentation.UI
                 MiniRosterPill pill = _miniRosterPills[i];
                 bool active = i < count;
                 pill.Root.SetActive(active);
-                if (!active) continue;
+                if (!active)
+                {
+                    pill.BoundUnitId = null;
+                    continue;
+                }
 
                 UnitState u = run.PlayerRoster[i];
+                pill.BoundUnitId = u.InstanceId;
                 pill.NameText.text = u.Name;
-                Color accent = GetRoleAccentColor(u.Role);
                 if (pill.RoleBadge != null)
                 {
-                    pill.RoleBadge.color = accent;
+                    pill.RoleBadge.color = u.IsAlive ? UguiThemeFactory.CardSelectedGold : UguiThemeFactory.EnemyCrimson;
                 }
                 if (pill.PortraitOutline != null)
                 {
-                    pill.PortraitOutline.color = u.IsAlive ? accent : UguiThemeFactory.EnemyCrimson;
+                    pill.PortraitOutline.color = u.IsAlive ? UguiThemeFactory.CardBorderBronze : UguiThemeFactory.EnemyCrimson;
                 }
                 if (pill.PortraitIcon != null)
                 {
@@ -3438,13 +3919,158 @@ namespace CrownlessWarband.Presentation.UI
         {
             switch (nodeType)
             {
-                case CampaignNodeType.Combat:      return "Giao tranh";
-                case CampaignNodeType.EliteCombat: return "Tinh nhuệ";
-                case CampaignNodeType.Recovery:    return "Suối hồi phục";
-                case CampaignNodeType.Shop:        return "Kho vũ khí";
-                case CampaignNodeType.Event:       return "Sự kiện";
-                case CampaignNodeType.Boss:        return "Pháo đài Trùm";
+                case CampaignNodeType.Combat:      return "Chiến Đấu";
+                case CampaignNodeType.EliteCombat: return "Tinh Anh";
+                case CampaignNodeType.Recovery:    return "Hồi Phục";
+                case CampaignNodeType.Shop:        return "Cửa Hàng";
+                case CampaignNodeType.Event:       return "Kho Báu";
+                case CampaignNodeType.Boss:        return "Boss";
                 default:                           return nodeType.ToString();
+            }
+        }
+
+        private void BuildSurrenderConfirmModal(RectTransform root)
+        {
+            RectTransform overlayRt = UguiThemeFactory.CreateRect("SurrenderConfirmModal", root);
+            StretchFull(overlayRt, 0f, 0f);
+            _surrenderConfirmModalRoot = overlayRt.gameObject;
+
+            UnityEngine.UI.Image dimmer = UguiThemeFactory.CreatePanel(
+                "DimmerBackdrop",
+                overlayRt,
+                new Color(0f, 0f, 0f, 0.78f),
+                false);
+            dimmer.raycastTarget = true;
+            StretchFull(dimmer.rectTransform, 0f, 0f);
+
+            UnityEngine.UI.Image modalCard = UguiThemeFactory.CreateThemedPanel(
+                "SurrenderConfirmCard",
+                overlayRt,
+                UguiThemeFactory.GetModalFrameSprite(),
+                Color.white);
+            modalCard.raycastTarget = true;
+            RectTransform cardRt = modalCard.rectTransform;
+            cardRt.anchorMin = new Vector2(0.5f, 0.5f);
+            cardRt.anchorMax = new Vector2(0.5f, 0.5f);
+            cardRt.pivot = new Vector2(0.5f, 0.5f);
+            cardRt.sizeDelta = new Vector2(620f, 300f);
+            cardRt.anchoredPosition = Vector2.zero;
+
+            TextMeshProUGUI titleText = UguiThemeFactory.CreateTmpText(
+                "SurrenderTitle",
+                cardRt,
+                "XÁC NHẬN ĐẦU HÀNG",
+                26f,
+                UguiThemeFactory.EnemyCrimson,
+                TextAnchor.MiddleCenter,
+                FontStyle.Bold);
+            RectTransform titleRt = titleText.rectTransform;
+            titleRt.anchorMin = new Vector2(0f, 1f);
+            titleRt.anchorMax = new Vector2(1f, 1f);
+            titleRt.pivot = new Vector2(0.5f, 1f);
+            titleRt.offsetMin = new Vector2(28f, -78f);
+            titleRt.offsetMax = new Vector2(-28f, -26f);
+
+            TextMeshProUGUI descText = UguiThemeFactory.CreateTmpText(
+                "SurrenderDesc",
+                cardRt,
+                "Bạn có chắc muốn đầu hàng và kết thúc Run hiện tại?\n\n<color=#FFD144>Crown Shards</color> kiếm được trong Run sẽ được giữ lại và tự động lưu vào bản ghi hiện tại.",
+                17.5f,
+                UguiThemeFactory.TextPrimary,
+                TextAnchor.MiddleCenter,
+                FontStyle.Normal);
+            descText.richText = true;
+            RectTransform descRt = descText.rectTransform;
+            descRt.anchorMin = new Vector2(0f, 0f);
+            descRt.anchorMax = new Vector2(1f, 1f);
+            descRt.offsetMin = new Vector2(36f, 96f);
+            descRt.offsetMax = new Vector2(-36f, -86f);
+
+            RectTransform btnRow = UguiThemeFactory.CreateRect("SurrenderButtonsRow", cardRt);
+            btnRow.anchorMin = new Vector2(0.5f, 0f);
+            btnRow.anchorMax = new Vector2(0.5f, 0f);
+            btnRow.pivot = new Vector2(0.5f, 0f);
+            btnRow.sizeDelta = new Vector2(520f, 56f);
+            btnRow.anchoredPosition = new Vector2(0f, 28f);
+
+            UnityEngine.UI.HorizontalLayoutGroup btnLayout = btnRow.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            btnLayout.spacing = 24f;
+            btnLayout.childAlignment = TextAnchor.MiddleCenter;
+            btnLayout.childControlWidth = false;
+            btnLayout.childControlHeight = true;
+            btnLayout.childForceExpandWidth = false;
+            btnLayout.childForceExpandHeight = true;
+
+            _surrenderCancelButton = UguiThemeFactory.CreateThemedButton(
+                "SurrenderCancelBtn",
+                btnRow,
+                "Hủy",
+                UguiThemeFactory.GetRivetedWalnutButtonSprite(),
+                Color.white,
+                18f);
+            _surrenderCancelButton.GetComponent<RectTransform>().sizeDelta = new Vector2(210f, 54f);
+            _surrenderCancelButton.onClick.AddListener(OnClickCancelSurrender);
+
+            _surrenderConfirmButton = UguiThemeFactory.CreateThemedButton(
+                "SurrenderConfirmBtn",
+                btnRow,
+                "Xác nhận đầu hàng",
+                UguiThemeFactory.GetRivetedDangerButtonSprite(),
+                Color.white,
+                18f);
+            _surrenderConfirmButton.GetComponent<RectTransform>().sizeDelta = new Vector2(250f, 54f);
+            _surrenderConfirmButton.onClick.AddListener(OnClickConfirmSurrender);
+
+            _surrenderConfirmModalRoot.SetActive(false);
+        }
+
+        private void OnClickSurrenderRun()
+        {
+            PlayClickSfx();
+            EnsureReferences();
+            if (sandboxController == null || sandboxController.CurrentRun == null || sandboxController.IsAnyModalOpen)
+            {
+                return;
+            }
+            CancelPendingTravel();
+            HideTooltip();
+            if (_surrenderConfirmModalRoot != null)
+            {
+                _surrenderConfirmModalRoot.SetActive(true);
+            }
+        }
+
+        private void OnClickCancelSurrender()
+        {
+            PlayClickSfx();
+            if (_surrenderConfirmModalRoot != null)
+            {
+                _surrenderConfirmModalRoot.SetActive(false);
+            }
+        }
+
+        private void OnClickConfirmSurrender()
+        {
+            PlayClickSfx();
+            EnsureReferences();
+            if (_surrenderConfirmModalRoot != null)
+            {
+                _surrenderConfirmModalRoot.SetActive(false);
+            }
+            if (sandboxController == null || sandboxController.CurrentRun == null)
+            {
+                return;
+            }
+
+            sandboxController.SurrenderCurrentRun();
+            BattleHudView hudView = FindFirstObjectByType<BattleHudView>();
+            if (hudView != null)
+            {
+                hudView.OpenFinalGameOverModal(isCampaignVictory: false, isSurrender: true);
+            }
+            else
+            {
+                sandboxController.ReturnToWarbandHub();
             }
         }
 
@@ -3459,6 +4085,12 @@ namespace CrownlessWarband.Presentation.UI
         {
             PlayClickSfx();
             EnsureReferences();
+            SaveSlotModalView saveModal = FindFirstObjectByType<SaveSlotModalView>();
+            if (saveModal != null)
+            {
+                saveModal.OpenSaveMode();
+                return;
+            }
             sandboxController?.SaveRunToJson();
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CrownlessWarband.Core.Roguelite;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,16 +11,81 @@ namespace CrownlessWarband.Presentation.UI
 {
     public static class UguiThemeFactory
     {
-        public static readonly Color PanelBg = new Color(0.08f, 0.10f, 0.14f, 0.92f);
-        public static readonly Color PanelBgSoft = new Color(0.11f, 0.14f, 0.20f, 0.85f);
-        public static readonly Color AccentGold = new Color(0.96f, 0.62f, 0.04f, 1f);
-        public static readonly Color AllyCyan = new Color(0.13f, 0.83f, 0.93f, 1f);
-        public static readonly Color EnemyCrimson = new Color(0.94f, 0.27f, 0.27f, 1f);
-        public static readonly Color HpGreen = new Color(0.18f, 0.82f, 0.45f, 1f);
-        public static readonly Color ShieldBlue = new Color(0.24f, 0.65f, 0.98f, 1f);
-        public static readonly Color EnergyGold = new Color(0.98f, 0.78f, 0.18f, 1f);
-        public static readonly Color TextPrimary = new Color(0.95f, 0.96f, 0.98f, 1f);
-        public static readonly Color TextMuted = new Color(0.84f, 0.89f, 0.96f, 1f);
+        public static readonly Color PanelBg = new Color(0.137f, 0.114f, 0.098f, 0.96f);      // #231D19 Dark Walnut
+        public static readonly Color PanelBgSoft = new Color(0.180f, 0.149f, 0.129f, 0.94f);  // #2E2621 Warm Espresso
+        public static readonly Color PanelCardAlt = new Color(0.220f, 0.184f, 0.161f, 0.96f); // #382F29 Elevated Walnut
+        public static readonly Color BorderBronze = new Color(0.549f, 0.435f, 0.302f, 0.92f); // #8C6F4D Antique Bronze
+        public static readonly Color PortraitFrameDark = new Color(0.082f, 0.067f, 0.055f, 0.96f); // #15110E Dark Portrait Frame
+        public static readonly Color AccentGold = new Color(0.890f, 0.678f, 0.357f, 1f);      // #E3AD5B Honey Gold
+        public static readonly Color AllyCyan = new Color(0.32f, 0.78f, 0.88f, 1f);
+        public static readonly Color EnemyCrimson = new Color(0.92f, 0.33f, 0.31f, 1f);
+        public static readonly Color HpGreen = new Color(0.22f, 0.78f, 0.44f, 1f);
+        public static readonly Color ShieldBlue = new Color(0.30f, 0.66f, 0.94f, 1f);
+        public static readonly Color EnergyGold = new Color(0.94f, 0.76f, 0.28f, 1f);
+        public static readonly Color TextPrimary = new Color(0.969f, 0.937f, 0.886f, 1f);     // #F7EFE2 Warm Cream
+        public static readonly Color TextMuted = new Color(0.808f, 0.749f, 0.663f, 1f);       // #CEBFA9 Soft Parchment
+
+        // Phương án A — Gỗ Óc Chó & Đồng Cổ (Warm Parchment & Bronze) dùng thống nhất toàn game
+        public static readonly Color CardBgWalnut = new Color(0.169f, 0.137f, 0.114f, 0.96f);      // #2B231D
+        public static readonly Color CardBorderBronze = new Color(0.361f, 0.290f, 0.227f, 0.94f);  // #5C4A3A
+        public static readonly Color CardSelectedGold = new Color(0.831f, 0.639f, 0.349f, 1f);     // #D4A359
+        public static readonly Color StatSandGold = new Color(0.875f, 0.753f, 0.478f, 1f);         // #DFC07A
+        public static readonly Color PillWalnutBg = new Color(0.227f, 0.184f, 0.149f, 0.96f);      // #3A2F26
+        public static readonly Color PillBronzeBorder = new Color(0.420f, 0.337f, 0.267f, 0.94f);  // #6B5644
+        public static readonly Color ButtonPrimaryGold = new Color(0.860f, 0.620f, 0.240f, 1f);     // #DB9E3D Vàng Đồng (CTA chính)
+        public static readonly Color ButtonSecondaryWalnut = new Color(0.560f, 0.430f, 0.315f, 1f); // #8F6E50 tint -> Nâu Đồng Ấm (#644C38) nổi rõ trên nền gỗ tối
+        public static readonly Color ButtonDangerTerracotta = new Color(0.760f, 0.235f, 0.230f, 1f);// #C23C3B Đỏ Rượu Cảnh Báo (Thoát / Tẩy điểm / Đầu hàng / Xóa)
+        public static readonly Color ButtonMutedWalnut = new Color(0.320f, 0.255f, 0.205f, 0.88f);  // #524134 Nâu Tối (nút khóa/phụ mờ)
+
+        /// <summary>
+        /// Đồng bộ hóa màu nút bấm toàn game theo Phương án B (Vàng Đồng CTA / Nâu Đồng Ấm điều hướng / Đỏ Rượu cảnh báo),
+        /// loại bỏ các nút xanh/tím/cyan rời rạc và tách biệt rõ thao tác nguy hiểm.
+        /// </summary>
+        public static Color HarmonizeButtonColor(Color requested, bool isGoldSprite = false)
+        {
+            if (isGoldSprite)
+            {
+                return Color.white;
+            }
+
+            // Giữ nguyên nếu đã truyền đúng token nút phụ Đỏ Rượu Vang hoặc nút mờ
+            if (Mathf.Abs(requested.r - ButtonSecondaryWalnut.r) < 0.02f &&
+                Mathf.Abs(requested.g - ButtonSecondaryWalnut.g) < 0.02f &&
+                Mathf.Abs(requested.b - ButtonSecondaryWalnut.b) < 0.02f)
+            {
+                return new Color(ButtonSecondaryWalnut.r, ButtonSecondaryWalnut.g, ButtonSecondaryWalnut.b, requested.a);
+            }
+
+            if (Mathf.Abs(requested.r - ButtonMutedWalnut.r) < 0.02f &&
+                Mathf.Abs(requested.g - ButtonMutedWalnut.g) < 0.02f &&
+                Mathf.Abs(requested.b - ButtonMutedWalnut.b) < 0.02f)
+            {
+                return new Color(ButtonMutedWalnut.r, ButtonMutedWalnut.g, ButtonMutedWalnut.b, requested.a);
+            }
+
+            // Nút hành động chính (tông vàng ấm hoặc xanh lá CTA cũ)
+            bool isWarmGoldCta = requested.r > 0.56f && requested.g > 0.42f && requested.b < 0.36f;
+            bool isGreenCta = requested.g > requested.r + 0.15f && requested.g > 0.44f;
+            if (isWarmGoldCta || isGreenCta)
+            {
+                return new Color(ButtonPrimaryGold.r, ButtonPrimaryGold.g, ButtonPrimaryGold.b, requested.a);
+            }
+
+            // Nút cảnh báo / xóa / tẩy điểm / đầu hàng / thoát (tông đỏ rõ)
+            if (requested.r > requested.g + 0.16f && requested.r > 0.46f)
+            {
+                return new Color(ButtonDangerTerracotta.r, ButtonDangerTerracotta.g, ButtonDangerTerracotta.b, requested.a);
+            }
+
+            // Nút mờ / bị khóa
+            if (requested.a < 0.85f || (requested.r < 0.23f && requested.g < 0.24f && requested.b < 0.28f))
+            {
+                return new Color(ButtonMutedWalnut.r, ButtonMutedWalnut.g, ButtonMutedWalnut.b, requested.a);
+            }
+
+            // Mặc định toàn bộ nút điều hướng phụ về Nâu Đồng Ấm nổi rõ trên nền Gỗ Óc Chó
+            return new Color(ButtonSecondaryWalnut.r, ButtonSecondaryWalnut.g, ButtonSecondaryWalnut.b, requested.a);
+        }
 
         private static Font _cachedFont;
         private static TMP_FontAsset _cachedTmpFont;
@@ -34,6 +100,15 @@ namespace CrownlessWarband.Presentation.UI
         private static Sprite _goldButtonSprite;
         private static Sprite _characterCardSprite;
         private static Sprite _skillOrbSprite;
+        private static Sprite _silverCardSprite;
+        private static Sprite _goldCardSprite;
+        private static Sprite _diamondCardSprite;
+        private static Sprite _supplyCardSprite;
+        private static Sprite _shopBackdropSprite;
+        private static Sprite _rivetedWalnutButtonSprite;
+        private static Sprite _rivetedDangerButtonSprite;
+        private static Sprite _rivetedMutedButtonSprite;
+        private static Sprite _rivetedTealButtonSprite;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSpriteCaches()
@@ -51,6 +126,15 @@ namespace CrownlessWarband.Presentation.UI
             _goldButtonSprite = null;
             _characterCardSprite = null;
             _skillOrbSprite = null;
+            _silverCardSprite = null;
+            _goldCardSprite = null;
+            _diamondCardSprite = null;
+            _supplyCardSprite = null;
+            _shopBackdropSprite = null;
+            _rivetedWalnutButtonSprite = null;
+            _rivetedDangerButtonSprite = null;
+            _rivetedMutedButtonSprite = null;
+            _rivetedTealButtonSprite = null;
         }
 
         public static Font GetDefaultFont()
@@ -356,37 +440,90 @@ namespace CrownlessWarband.Presentation.UI
 
         public static Sprite GetModalFrameSprite()
         {
-            return LoadOrCreateThemeSprite(ref _modalFrameSprite, "UI/Theme/UI_Modal_Frame", new Vector4(36f, 36f, 36f, 36f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _modalFrameSprite, "UI/Theme/UI_Modal_Frame", new Vector4(26f, 26f, 26f, 26f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetHeaderBarSprite()
         {
-            return LoadOrCreateThemeSprite(ref _headerBarSprite, "UI/Theme/UI_Header_Bar", new Vector4(52f, 20f, 52f, 18f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _headerBarSprite, "UI/Theme/UI_Header_Bar", new Vector4(54f, 12f, 54f, 12f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetFooterBarSprite()
         {
-            return LoadOrCreateThemeSprite(ref _footerBarSprite, "UI/Theme/UI_Footer_Bar", new Vector4(24f, 22f, 24f, 18f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _footerBarSprite, "UI/Theme/UI_Footer_Bar", new Vector4(20f, 20f, 20f, 20f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetNeutralButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _neutralButtonSprite, "UI/Theme/UI_Button_Neutral", new Vector4(20f, 18f, 20f, 18f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _neutralButtonSprite, "UI/Theme/UI_Button_Neutral", new Vector4(16f, 14f, 16f, 14f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetGoldButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _goldButtonSprite, "UI/Theme/UI_Button_Gold", new Vector4(35f, 22f, 33f, 18f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _goldButtonSprite, "UI/Theme/UI_Button_Gold", new Vector4(30f, 14f, 30f, 14f), GetRoundedPanelSprite);
+        }
+
+        public static Sprite GetRivetedWalnutButtonSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _rivetedWalnutButtonSprite, "UI/Theme/UI_Button_Riveted_Walnut", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+        }
+
+        public static Sprite GetRivetedDangerButtonSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _rivetedDangerButtonSprite, "UI/Theme/UI_Button_Riveted_Danger", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+        }
+
+        public static Sprite GetRivetedMutedButtonSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _rivetedMutedButtonSprite, "UI/Theme/UI_Button_Riveted_Muted", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+        }
+
+        public static Sprite GetRivetedTealButtonSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _rivetedTealButtonSprite, "UI/Theme/UI_Button_Riveted_Teal", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+        }
+
+        public static bool IsPreColoredButtonSprite(Sprite sprite)
+        {
+            if (sprite == null) return false;
+            return sprite == GetGoldButtonSprite() ||
+                   sprite == GetRivetedWalnutButtonSprite() ||
+                   sprite == GetRivetedDangerButtonSprite() ||
+                   sprite == GetRivetedMutedButtonSprite() ||
+                   sprite == GetRivetedTealButtonSprite();
         }
 
         public static Sprite GetCharacterCardSprite()
         {
-            return LoadOrCreateThemeSprite(ref _characterCardSprite, "UI/Theme/UI_Character_Card", new Vector4(24f, 26f, 24f, 24f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _characterCardSprite, "UI/Theme/UI_Character_Card", new Vector4(18f, 18f, 18f, 18f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetSkillOrbSprite()
         {
             return LoadOrCreateThemeSprite(ref _skillOrbSprite, "UI/Theme/UI_Skill_Orb", Vector4.zero, GetCircleSprite);
+        }
+
+        public static Sprite GetTierCardSprite(RewardTier tier)
+        {
+            switch (tier)
+            {
+                case RewardTier.Diamond:
+                    return LoadOrCreateThemeSprite(ref _diamondCardSprite, "UI/Theme/UI_Card_Diamond", new Vector4(27f, 27f, 27f, 27f), GetCharacterCardSprite);
+                case RewardTier.Gold:
+                    return LoadOrCreateThemeSprite(ref _goldCardSprite, "UI/Theme/UI_Card_Gold", new Vector4(24f, 24f, 24f, 24f), GetCharacterCardSprite);
+                default:
+                    return LoadOrCreateThemeSprite(ref _silverCardSprite, "UI/Theme/UI_Card_Silver", new Vector4(20f, 19f, 20f, 19f), GetCharacterCardSprite);
+            }
+        }
+
+        public static Sprite GetShopBackdropSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _shopBackdropSprite, "UI/Theme/UI_Shop_Backdrop", Vector4.zero, GetModalFrameSprite);
+        }
+
+        public static Sprite GetSupplyCardSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _supplyCardSprite, "UI/Theme/UI_Card_SupplyPurple", new Vector4(27f, 27f, 27f, 27f), GetCharacterCardSprite);
         }
 
         private static Sprite LoadOrCreateThemeSprite(
@@ -533,7 +670,7 @@ namespace CrownlessWarband.Presentation.UI
             Transform parent,
             string label,
             Color bgColor,
-            float fontSize = 16f,
+            float fontSize = 20f,
             bool isCircle = false)
         {
             Sprite btnSprite = isCircle ? GetSkillOrbSprite() : GetNeutralButtonSprite();
@@ -546,7 +683,7 @@ namespace CrownlessWarband.Presentation.UI
             string label,
             Sprite sprite,
             Color bgColor,
-            float fontSize = 16f,
+            float fontSize = 20f,
             bool isCircle = false)
         {
             RectTransform rt = CreateRect(name, parent);
@@ -574,12 +711,15 @@ namespace CrownlessWarband.Presentation.UI
             noNav.mode = UnityEngine.UI.Navigation.Mode.None;
             button.navigation = noNav;
 
+            bool isPreColoredSprite = IsPreColoredButtonSprite(sprite);
+            Color finalBgColor = isCircle ? bgColor : HarmonizeButtonColor(bgColor, isPreColoredSprite);
+
             UnityEngine.UI.ColorBlock colors = button.colors;
-            colors.normalColor = bgColor;
-            colors.highlightedColor = Color.Lerp(bgColor, Color.white, 0.20f);
-            colors.pressedColor = Color.Lerp(bgColor, Color.black, 0.22f);
-            colors.selectedColor = bgColor;
-            colors.disabledColor = new Color(bgColor.r * 0.45f, bgColor.g * 0.45f, bgColor.b * 0.45f, bgColor.a * 0.6f);
+            colors.normalColor = finalBgColor;
+            colors.highlightedColor = Color.Lerp(finalBgColor, Color.white, 0.18f);
+            colors.pressedColor = Color.Lerp(finalBgColor, Color.black, 0.22f);
+            colors.selectedColor = finalBgColor;
+            colors.disabledColor = new Color(finalBgColor.r * 0.48f, finalBgColor.g * 0.48f, finalBgColor.b * 0.48f, finalBgColor.a * 0.65f);
             colors.colorMultiplier = 1f;
             colors.fadeDuration = 0.08f;
             button.colors = colors;

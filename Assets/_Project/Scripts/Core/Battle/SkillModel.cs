@@ -17,7 +17,8 @@ namespace CrownlessWarband.Core.Battle
         EnemyRow,
         SingleAlly,
         Self,
-        LowestHpAlly
+        LowestHpAlly,
+        AllAllies
     }
 
     public enum SkillEffectType
@@ -28,7 +29,23 @@ namespace CrownlessWarband.Core.Battle
         Stun,
         Mark,
         ProtectAlly,
-        ExecuteDamage
+        ExecuteDamage,
+        LifestealDamage
+    }
+
+    /// <summary>
+    /// Phân loại tầm đánh và vai trò của kỹ năng trong lưới chiến đấu 3x3.
+    /// </summary>
+    public enum SkillCategory
+    {
+        /// <summary>Kỹ năng cận chiến: chỉ đánh mục tiêu không bị che chắn phía trước trong cùng làn.</summary>
+        Melee = 0,
+
+        /// <summary>Kỹ năng tầm xa: có thể nhắm mọi mục tiêu địch trên toàn bộ lưới 3x3.</summary>
+        Ranged = 1,
+
+        /// <summary>Kỹ năng hỗ trợ: hồi máu, tạo giáp, che chắn cho đồng đội hoặc bản thân.</summary>
+        Support = 2
     }
 
     [Serializable]
@@ -77,5 +94,34 @@ namespace CrownlessWarband.Core.Battle
         {
             return CurrentCooldown <= 0 && currentUnitEnergy >= EnergyCost;
         }
+
+        /// <summary>
+        /// Kỹ năng thuộc nhóm Hỗ trợ (buff/heal/shield/bảo vệ đồng đội hoặc bản thân).
+        /// </summary>
+        public bool IsSupportSkill =>
+            TargetType == SkillTargetType.Self ||
+            TargetType == SkillTargetType.SingleAlly ||
+            TargetType == SkillTargetType.LowestHpAlly ||
+            TargetType == SkillTargetType.AllAllies ||
+            EffectType == SkillEffectType.Heal ||
+            EffectType == SkillEffectType.Shield ||
+            EffectType == SkillEffectType.ProtectAlly;
+
+        /// <summary>
+        /// Phân loại kỹ năng (Cận chiến / Tầm xa / Hỗ trợ) suy xuất từ TargetType, EffectType và CanTargetBackline.
+        /// Dùng thuộc tính tính toán để giữ tương thích 100% với dữ liệu save JSON cũ.
+        /// </summary>
+        public SkillCategory Category =>
+            IsSupportSkill
+                ? SkillCategory.Support
+                : ((CanTargetBackline || TargetType == SkillTargetType.AllEnemies)
+                    ? SkillCategory.Ranged
+                    : SkillCategory.Melee);
+
+        /// <summary>Kỹ năng đánh gần: bị chặn nếu phía trước mục tiêu cùng làn có đồng đội còn sống.</summary>
+        public bool IsMeleeSkill => Category == SkillCategory.Melee;
+
+        /// <summary>Kỹ năng đánh xa: được phép nhắm mọi mục tiêu địch trên lưới 3x3.</summary>
+        public bool IsRangedSkill => Category == SkillCategory.Ranged;
     }
 }

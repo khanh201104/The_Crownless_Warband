@@ -15,7 +15,7 @@ MonoBehaviour:
   SkillId: p_m_ult
   SkillName: Meteor Storm
   Slot: 3
-  DefaultControlMode: 2
+  DefaultControlMode: 0
   TargetType: 1
   EffectType: 0
   EnergyCost: 30

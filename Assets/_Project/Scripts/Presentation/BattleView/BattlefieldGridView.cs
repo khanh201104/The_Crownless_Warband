@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using CrownlessWarband.Core.AI;
 using CrownlessWarband.Core.Battle;
+using CrownlessWarband.Presentation.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -24,6 +26,9 @@ namespace CrownlessWarband.Presentation.BattleView
     {
         private static readonly Color SelectedSlotHighlightColor = new Color(1.00f, 0.84f, 0.32f, 1.00f);
         private static readonly Color SwapHighlightColor = new Color(0.45f, 0.92f, 0.96f, 1.00f);
+        private static readonly Color DragTargetHighlightColor = new Color(0.28f, 1.00f, 0.56f, 1.00f);
+        private const float DragStartThresholdPx = 12f;
+        private const float DragDropMaxDistanceWorld = 1.48f;
         private static Sprite _sharedSquareSprite;
         private static BattlefieldGridView _instance;
 
@@ -38,6 +43,7 @@ namespace CrownlessWarband.Presentation.BattleView
 
         public string SelectedUnitId { get; private set; }
         public event Action<string> OnUnitSelected;
+        public event Action OnFormationChanged;
 
         private readonly List<FormationSlotView> _slotViews = new List<FormationSlotView>(18);
         private readonly Dictionary<string, UnitVisualView> _unitVisuals = new Dictionary<string, UnitVisualView>(16);
@@ -46,8 +52,16 @@ namespace CrownlessWarband.Presentation.BattleView
 
         private GameObject _slotsContainer;
         private GameObject _unitsContainer;
+        private readonly GameObject[] _rowHeaderObjs = new GameObject[3];
         private BattleState _lastBattleState;
         private bool _isGridVisible = true;
+
+        // Drag-and-Drop formation arrangement state
+        private string _pointerDownUnitId;
+        private Vector3 _pointerDownScreenPos;
+        private string _draggingUnitId;
+        private bool _hasDragHoverTarget;
+        private FormationPosition _dragHoverTargetPos;
 
         private void Awake()
         {
@@ -80,6 +94,20 @@ namespace CrownlessWarband.Presentation.BattleView
             SpawnGridSlots();
         }
 
+        public BattleState GetActiveGridBattleState()
+        {
+            if (sandboxController == null) return null;
+            if (sandboxController.ScreenMode == SandboxScreenMode.FormationPrep)
+            {
+                return sandboxController.FormationPrepState;
+            }
+            if (sandboxController.ScreenMode == SandboxScreenMode.ActiveBattle)
+            {
+                return sandboxController.CurrentState;
+            }
+            return null;
+        }
+
         private void Update()
         {
             if (sandboxController == null)
@@ -87,26 +115,62 @@ namespace CrownlessWarband.Presentation.BattleView
                 sandboxController = FindFirstObjectByType<BattleSandboxController>();
                 if (sandboxController == null)
                 {
+                    CancelActiveDrag();
                     SetGridVisible(false);
                     arenaBackdrop?.SetBiomeAndVisible(BiomeType.RuinedCity, false);
                     return;
                 }
             }
 
-            bool shouldShow = sandboxController.ScreenMode == SandboxScreenMode.ActiveBattle &&
-                              sandboxController.CurrentState != null;
+            BattleState activeState = GetActiveGridBattleState();
+            bool shouldShow = activeState != null;
+            bool isFormationPrepMode = shouldShow && sandboxController.ScreenMode == SandboxScreenMode.FormationPrep;
 
             SetGridVisible(shouldShow);
 
             BiomeType currentBiome = shouldShow
-                ? sandboxController.CurrentState.ActiveBiome
+                ? activeState.ActiveBiome
                 : BiomeType.RuinedCity;
             arenaBackdrop?.SetBiomeAndVisible(currentBiome, shouldShow);
+            arenaBackdrop?.SetModifier(shouldShow ? activeState.ActiveModifier : WorldModifierType.None);
 
-            if (shouldShow)
+            if (!shouldShow)
             {
-                RefreshBattlefield(sandboxController.CurrentState);
+                CancelActiveDrag();
+                SelectedUnitId = null;
+                return;
             }
+
+            for (int i = 0; i < _slotViews.Count; i++)
+            {
+                FormationSlotView slot = _slotViews[i];
+                if (slot != null)
+                {
+                    bool slotActive = slot.Team == TeamSide.Player || !isFormationPrepMode;
+                    if (slot.gameObject.activeSelf != slotActive)
+                    {
+                        slot.gameObject.SetActive(slotActive);
+                    }
+                }
+            }
+
+            if (IsPointerBlockedByUi() && !string.IsNullOrEmpty(_draggingUnitId))
+            {
+                CancelActiveDrag();
+            }
+            else if (!string.IsNullOrEmpty(_draggingUnitId) && !Input.GetMouseButton(0))
+            {
+                HandleUnitPointerUp(_draggingUnitId, Input.mousePosition);
+            }
+            else if (Input.GetMouseButtonDown(0) &&
+                     !string.IsNullOrEmpty(SelectedUnitId) &&
+                     string.IsNullOrEmpty(_draggingUnitId) &&
+                     !IsPointerBlockedByUi())
+            {
+                TryDeselectIfEmptyBattlefieldPoint(ScreenToWorldPointSafe(Input.mousePosition));
+            }
+
+            RefreshBattlefield(activeState);
         }
 
         private void OnDestroy()
@@ -128,7 +192,9 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 if (kvp.Value != null)
                 {
-                    kvp.Value.OnUnitClicked -= HandleUnitClicked;
+                    kvp.Value.OnUnitPointerDown -= HandleUnitPointerDown;
+                    kvp.Value.OnUnitPointerDrag -= HandleUnitPointerDrag;
+                    kvp.Value.OnUnitPointerUp -= HandleUnitPointerUp;
                 }
             }
         }
@@ -179,15 +245,15 @@ namespace CrownlessWarband.Presentation.BattleView
             switch (pos.Column)
             {
                 case 0:
-                    y = 0.45f;
+                    y = 0.68f;
                     widthMultiplier = 0.88f;
                     break;
                 case 1:
-                    y = -0.82f;
+                    y = -0.78f;
                     widthMultiplier = 1.00f;
                     break;
                 default:
-                    y = -2.12f;
+                    y = -2.24f;
                     widthMultiplier = 1.12f;
                     break;
             }
@@ -249,12 +315,15 @@ namespace CrownlessWarband.Presentation.BattleView
                     sortingGroup.sortingOrder = 10 + unit.Position.Column * 10;
                     view = unitObj.AddComponent<UnitVisualView>();
                     view.Initialize(unit, defaultSprite, ResolveCustomSprite(unit));
-                    view.OnUnitClicked += HandleUnitClicked;
+                    view.OnUnitPointerDown += HandleUnitPointerDown;
+                    view.OnUnitPointerDrag += HandleUnitPointerDrag;
+                    view.OnUnitPointerUp += HandleUnitPointerUp;
                     _unitVisuals[unit.InstanceId] = view;
                 }
 
                 view.IsVisibleOnBattlefield = _isGridVisible;
                 view.SuppressOverheadGui = suppressOverheadGui;
+                view.ShowCompactNameOnly = sandboxController != null && sandboxController.ScreenMode == SandboxScreenMode.FormationPrep;
                 Vector3 slotWorldPos = GetSlotWorldPosition(unit.Team, unit.Position);
                 view.transform.localScale = Vector3.one * GetDepthScale(unit.Position.Column);
                 SortingGroup existingGroup = view.GetComponent<SortingGroup>();
@@ -262,7 +331,7 @@ namespace CrownlessWarband.Presentation.BattleView
                 {
                     existingGroup = view.gameObject.AddComponent<SortingGroup>();
                 }
-                existingGroup.sortingOrder = 10 + unit.Position.Column * 10;
+                existingGroup.sortingOrder = view.IsBeingDragged ? 100 : (10 + unit.Position.Column * 10);
                 bool isSelected = !string.IsNullOrEmpty(SelectedUnitId) && unit.InstanceId == SelectedUnitId;
                 view.SyncFromState(unit, slotWorldPos, isSelected, isPlaybackActive);
             }
@@ -283,13 +352,31 @@ namespace CrownlessWarband.Presentation.BattleView
                 UnitVisualView staleView = _unitVisuals[staleId];
                 if (staleView != null)
                 {
-                    staleView.OnUnitClicked -= HandleUnitClicked;
+                    staleView.OnUnitPointerDown -= HandleUnitPointerDown;
+                    staleView.OnUnitPointerDrag -= HandleUnitPointerDrag;
+                    staleView.OnUnitPointerUp -= HandleUnitPointerUp;
                     Destroy(staleView.gameObject);
                 }
                 _unitVisuals.Remove(staleId);
             }
 
             UpdateSlotHighlights(state);
+            UpdatePlayerRowHeadersVisibility(state, suppressOverheadGui);
+        }
+
+        private void UpdatePlayerRowHeadersVisibility(BattleState state, bool suppressOverheadGui)
+        {
+            bool showHeaders = _isGridVisible &&
+                               !suppressOverheadGui &&
+                               sandboxController != null &&
+                               sandboxController.ScreenMode == SandboxScreenMode.FormationPrep;
+            for (int i = 0; i < _rowHeaderObjs.Length; i++)
+            {
+                if (_rowHeaderObjs[i] != null && _rowHeaderObjs[i].activeSelf != showHeaders)
+                {
+                    _rowHeaderObjs[i].SetActive(showHeaders);
+                }
+            }
         }
 
         public void SnapshotAllUnitsForPlayback(BattleState state)
@@ -311,7 +398,9 @@ namespace CrownlessWarband.Presentation.BattleView
                     unitObj.transform.SetParent(_unitsContainer.transform, false);
                     view = unitObj.AddComponent<UnitVisualView>();
                     view.Initialize(unit, defaultSprite, ResolveCustomSprite(unit));
-                    view.OnUnitClicked += HandleUnitClicked;
+                    view.OnUnitPointerDown += HandleUnitPointerDown;
+                    view.OnUnitPointerDrag += HandleUnitPointerDrag;
+                    view.OnUnitPointerUp += HandleUnitPointerUp;
                     _unitVisuals[unit.InstanceId] = view;
                 }
 
@@ -393,6 +482,59 @@ namespace CrownlessWarband.Presentation.BattleView
                     }
                 }
             }
+
+            CreatePlayerRowHeaders();
+        }
+
+        private void CreatePlayerRowHeaders()
+        {
+            if (_slotsContainer == null) return;
+            RowType[] rows = { RowType.Back, RowType.Mid, RowType.Front };
+            string[] labels = { "SAU", "GIỮA", "TRƯỚC" };
+            Color[] colors =
+            {
+                new Color(0.45f, 0.94f, 0.72f, 1f),
+                new Color(0.50f, 0.86f, 1.00f, 1f),
+                new Color(1.00f, 0.82f, 0.34f, 1f)
+            };
+
+            Sprite pillSprite = ProceduralUnitArtFactory.GetRoundedBarSprite();
+            TMP_FontAsset fontAsset = UguiThemeFactory.GetTmpFontAsset();
+
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 colPos = GetSlotWorldPosition(TeamSide.Player, new FormationPosition(rows[i], 0));
+                GameObject hdrObj = new GameObject($"RowHeader_{rows[i]}");
+                hdrObj.transform.SetParent(_slotsContainer.transform, false);
+                hdrObj.transform.position = new Vector3(colPos.x, 2.72f, 0f);
+
+                SpriteRenderer bg = hdrObj.AddComponent<SpriteRenderer>();
+                bg.sprite = pillSprite != null ? pillSprite : GetOrCreateDefaultSprite();
+                bg.color = new Color(0.05f, 0.08f, 0.14f, 0.88f);
+                bg.sortingOrder = 14;
+                hdrObj.transform.localScale = new Vector3(1.52f, 0.34f, 1f);
+
+                GameObject txtObj = new GameObject("Text");
+                txtObj.transform.SetParent(hdrObj.transform, false);
+                txtObj.transform.localScale = new Vector3(1f / 1.52f, 1f / 0.34f, 1f);
+                TextMeshPro tmp = txtObj.AddComponent<TextMeshPro>();
+                if (fontAsset != null)
+                {
+                    tmp.font = fontAsset;
+                    if (fontAsset.material != null) tmp.fontSharedMaterial = fontAsset.material;
+                }
+                tmp.text = labels[i];
+                tmp.fontSize = 1.62f;
+                tmp.fontStyle = FontStyles.Bold;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.textWrappingMode = TextWrappingModes.NoWrap;
+                tmp.color = colors[i];
+                tmp.sortingOrder = 15;
+                tmp.rectTransform.sizeDelta = new Vector2(2.4f, 0.5f);
+
+                hdrObj.SetActive(false);
+                _rowHeaderObjs[i] = hdrObj;
+            }
         }
 
         private void SetGridVisible(bool visible)
@@ -424,17 +566,249 @@ namespace CrownlessWarband.Presentation.BattleView
             }
         }
 
+        public void ClearSelection()
+        {
+            ClearSelection(GetActiveGridBattleState());
+        }
+
+        private void ClearSelection(BattleState state)
+        {
+            if (string.IsNullOrEmpty(SelectedUnitId)) return;
+            SelectedUnitId = null;
+            OnUnitSelected?.Invoke(null);
+            if (state != null)
+            {
+                UpdateSlotHighlights(state);
+                RefreshBattlefield(state);
+            }
+        }
+
+        public bool TryDeselectIfEmptyBattlefieldPoint(Vector3 worldPos)
+        {
+            BattleState state = GetActiveGridBattleState();
+            if (state == null || string.IsNullOrEmpty(SelectedUnitId) || !string.IsNullOrEmpty(_draggingUnitId))
+            {
+                return false;
+            }
+
+            Collider2D[] hits = Physics2D.OverlapPointAll(new Vector2(worldPos.x, worldPos.y));
+            bool canArrange = CanArrangeUnits(state);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider2D col = hits[i];
+                if (col == null) continue;
+
+                if (col.GetComponent<UnitVisualView>() != null)
+                {
+                    return false;
+                }
+
+                FormationSlotView slot = col.GetComponent<FormationSlotView>();
+                if (slot != null && canArrange && slot.Team == TeamSide.Player)
+                {
+                    return false;
+                }
+            }
+
+            ClearSelection(state);
+            return true;
+        }
+
         public void SelectUnitFromHud(string unitInstanceId)
         {
-            if (sandboxController == null || sandboxController.CurrentState == null || string.IsNullOrEmpty(unitInstanceId))
+            BattleState state = GetActiveGridBattleState();
+            if (state == null || string.IsNullOrEmpty(unitInstanceId))
             {
                 return;
             }
 
             SelectedUnitId = unitInstanceId;
             OnUnitSelected?.Invoke(SelectedUnitId);
-            UpdateSlotHighlights(sandboxController.CurrentState);
-            RefreshBattlefield(sandboxController.CurrentState);
+            UpdateSlotHighlights(state);
+            RefreshBattlefield(state);
+        }
+
+        public bool TryMoveOrSwapPlayerUnit(string unitId, FormationPosition targetPos)
+        {
+            BattleState state = GetActiveGridBattleState();
+            if (state == null || string.IsNullOrEmpty(unitId)) return false;
+            if (!CanArrangeUnits(state)) return false;
+
+            UnitState unit = FindUnitById(state, unitId);
+            if (unit == null || unit.Team != TeamSide.Player || !unit.IsAlive) return false;
+            if (targetPos.Column < 0 || targetPos.Column > 2) return false;
+            if (unit.Position.Equals(targetPos)) return false;
+
+            UnitState occupant = FindUnitAtSlot(state, TeamSide.Player, targetPos);
+            if (occupant != null && occupant.InstanceId != unit.InstanceId)
+            {
+                SwapUnitPositions(state, unit, occupant);
+            }
+            else
+            {
+                FormationPosition oldPos = unit.Position;
+                unit.Position = targetPos;
+                state.AppendLog($"Formation Move: {unit.Name} moved from {oldPos} to {targetPos}");
+                NotifyFormationChanged(state);
+            }
+
+            UpdateSlotHighlights(state);
+            RefreshBattlefield(state);
+            return true;
+        }
+
+        private bool CanArrangeUnits(BattleState state)
+        {
+            if (state == null) return false;
+            if (sandboxController != null && sandboxController.ScreenMode == SandboxScreenMode.FormationPrep)
+            {
+                return true;
+            }
+            return state.CurrentPhase == TurnPhase.Planning && state.CurrentTurn == 1;
+        }
+
+        private void CancelActiveDrag()
+        {
+            if (!string.IsNullOrEmpty(_draggingUnitId))
+            {
+                UnitVisualView view = GetUnitVisual(_draggingUnitId);
+                if (view != null)
+                {
+                    view.SetDragVisualState(false, Vector3.zero);
+                }
+            }
+            _pointerDownUnitId = null;
+            _draggingUnitId = null;
+            _hasDragHoverTarget = false;
+        }
+
+        private void HandleUnitPointerDown(string unitId, Vector3 screenPos)
+        {
+            if (IsPointerBlockedByUi()) return;
+            BattleState state = GetActiveGridBattleState();
+            if (state == null || string.IsNullOrEmpty(unitId)) return;
+
+            _pointerDownUnitId = unitId;
+            _pointerDownScreenPos = screenPos;
+            _draggingUnitId = null;
+            _hasDragHoverTarget = false;
+        }
+
+        private void HandleUnitPointerDrag(string unitId, Vector3 screenPos)
+        {
+            if (_pointerDownUnitId != unitId) return;
+            if (IsPointerBlockedByUi())
+            {
+                CancelActiveDrag();
+                return;
+            }
+
+            BattleState state = GetActiveGridBattleState();
+            if (!CanArrangeUnits(state)) return;
+
+            UnitState unit = FindUnitById(state, unitId);
+            if (unit == null || unit.Team != TeamSide.Player || !unit.IsAlive) return;
+
+            if (string.IsNullOrEmpty(_draggingUnitId))
+            {
+                if (Vector3.Distance(screenPos, _pointerDownScreenPos) < DragStartThresholdPx)
+                {
+                    return;
+                }
+                _draggingUnitId = unitId;
+                SelectedUnitId = unitId;
+                OnUnitSelected?.Invoke(SelectedUnitId);
+                sandboxController?.AudioManager?.PlayFormationPickup();
+            }
+
+            Vector3 dragWorld = ScreenToWorldPointSafe(screenPos);
+            UnitVisualView view = GetUnitVisual(unitId);
+            if (view != null)
+            {
+                view.SetDragVisualState(true, dragWorld);
+            }
+
+            FormationPosition nearestPos;
+            _hasDragHoverTarget = TryFindNearestPlayerSlot(dragWorld, out nearestPos);
+            _dragHoverTargetPos = nearestPos;
+            UpdateSlotHighlights(state);
+        }
+
+        private void HandleUnitPointerUp(string unitId, Vector3 screenPos)
+        {
+            bool wasDraggingThis = _draggingUnitId == unitId;
+            bool hadPointerDown = _pointerDownUnitId == unitId;
+            _pointerDownUnitId = null;
+
+            if (wasDraggingThis)
+            {
+                UnitVisualView view = GetUnitVisual(unitId);
+                if (view != null)
+                {
+                    view.SetDragVisualState(false, Vector3.zero);
+                }
+
+                Vector3 dropWorld = ScreenToWorldPointSafe(screenPos);
+                FormationPosition targetPos;
+                bool validDrop = TryFindNearestPlayerSlot(dropWorld, out targetPos);
+
+                _draggingUnitId = null;
+                _hasDragHoverTarget = false;
+
+                if (validDrop)
+                {
+                    TryMoveOrSwapPlayerUnit(unitId, targetPos);
+                    if (sandboxController != null && sandboxController.AudioManager != null)
+                    {
+                        sandboxController.AudioManager.PlayFormationDrop();
+                    }
+                }
+                else
+                {
+                    BattleState state = GetActiveGridBattleState();
+                    UpdateSlotHighlights(state);
+                    RefreshBattlefield(state);
+                }
+                return;
+            }
+
+            if (hadPointerDown)
+            {
+                HandleUnitClicked(unitId);
+            }
+        }
+
+        private static Vector3 ScreenToWorldPointSafe(Vector3 screenPos)
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return Vector3.zero;
+            Vector3 world = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, Mathf.Abs(cam.transform.position.z)));
+            world.z = 0f;
+            return world;
+        }
+
+        private bool TryFindNearestPlayerSlot(Vector3 worldPos, out FormationPosition bestPos)
+        {
+            bestPos = default;
+            float bestDistSq = DragDropMaxDistanceWorld * DragDropMaxDistanceWorld;
+            bool found = false;
+
+            for (int i = 0; i < _slotViews.Count; i++)
+            {
+                FormationSlotView slot = _slotViews[i];
+                if (slot == null || slot.Team != TeamSide.Player) continue;
+                Vector3 slotPos = GetSlotWorldPosition(TeamSide.Player, slot.Position);
+                float dx = worldPos.x - slotPos.x;
+                float dy = worldPos.y - slotPos.y;
+                float distSq = dx * dx + dy * dy;
+                if (distSq <= bestDistSq)
+                {
+                    bestDistSq = distSq;
+                    bestPos = slot.Position;
+                    found = true;
+                }
+            }
+            return found;
         }
 
         private bool IsPointerBlockedByUi()
@@ -453,41 +827,38 @@ namespace CrownlessWarband.Presentation.BattleView
             return false;
         }
 
+        private string _lastPrepClickUnitId;
+        private float _lastPrepClickTime = -10f;
+
         private void HandleUnitClicked(string clickedInstanceId)
         {
             if (IsPointerBlockedByUi()) return;
-            if (sandboxController == null || sandboxController.CurrentState == null) return;
-            BattleState state = sandboxController.CurrentState;
+            BattleState state = GetActiveGridBattleState();
+            if (state == null) return;
 
             UnitState clickedUnit = FindUnitById(state, clickedInstanceId);
             if (clickedUnit == null) return;
 
-            bool isTurn1Planning = state.CurrentPhase == TurnPhase.Planning && state.CurrentTurn == 1;
-            UnitState currentSelected = FindUnitById(state, SelectedUnitId);
-
-            // Nếu đang chọn một unit phe Player ở Turn 1 Planning và click sang unit phe Player khác -> Hoán đổi vị trí
-            if (isTurn1Planning &&
-                currentSelected != null &&
-                currentSelected.Team == TeamSide.Player &&
-                currentSelected.IsAlive &&
+            if (sandboxController != null &&
+                sandboxController.ScreenMode == SandboxScreenMode.FormationPrep &&
                 clickedUnit.Team == TeamSide.Player &&
                 clickedUnit.IsAlive)
             {
-                if (clickedUnit.InstanceId == currentSelected.InstanceId)
+                float now = Time.unscaledTime;
+                if (_lastPrepClickUnitId == clickedUnit.InstanceId && (now - _lastPrepClickTime) <= 0.40f)
                 {
-                    SelectedUnitId = null;
+                    _lastPrepClickTime = -10f;
+                    SelectedUnitId = clickedUnit.InstanceId;
+                    OnUnitSelected?.Invoke(SelectedUnitId);
                     UpdateSlotHighlights(state);
-                    RefreshBattlefield(state);
+                    sandboxController.OpenHeroDetailModal(clickedUnit.InstanceId, false);
                     return;
                 }
-
-                SwapUnitPositions(state, currentSelected, clickedUnit);
-                SelectedUnitId = null;
-                UpdateSlotHighlights(state);
-                RefreshBattlefield(state);
-                return;
+                _lastPrepClickUnitId = clickedUnit.InstanceId;
+                _lastPrepClickTime = now;
             }
 
+            // Sắp xếp đội hình chỉ thực hiện qua kéo-thả (drag & drop); click chỉ để chọn/xem nhân vật.
             SelectedUnitId = clickedInstanceId;
             OnUnitSelected?.Invoke(SelectedUnitId);
             UpdateSlotHighlights(state);
@@ -497,63 +868,38 @@ namespace CrownlessWarband.Presentation.BattleView
         private void HandleSlotClicked(FormationSlotView clickedSlot)
         {
             if (IsPointerBlockedByUi()) return;
-            if (clickedSlot == null || sandboxController == null || sandboxController.CurrentState == null) return;
-            BattleState state = sandboxController.CurrentState;
+            BattleState state = GetActiveGridBattleState();
+            if (clickedSlot == null || state == null) return;
 
-            if (state.CurrentPhase != TurnPhase.Planning || state.CurrentTurn != 1) return;
-            if (clickedSlot.Team != TeamSide.Player) return;
-
-            UnitState selectedUnit = FindUnitById(state, SelectedUnitId);
-            if (selectedUnit == null || selectedUnit.Team != TeamSide.Player || !selectedUnit.IsAlive)
+            if (!CanArrangeUnits(state)) return;
+            if (clickedSlot.Team != TeamSide.Player)
             {
-                // Nếu chưa chọn unit nào, click vào ô có unit Player đứng sẽ chọn unit đó
-                UnitState occupantAtSlot = FindUnitAtSlot(state, TeamSide.Player, clickedSlot.Position);
-                if (occupantAtSlot != null && occupantAtSlot.IsAlive)
-                {
-                    HandleUnitClicked(occupantAtSlot.InstanceId);
-                }
+                ClearSelection(state);
                 return;
             }
 
-            if (selectedUnit.Position.Equals(clickedSlot.Position))
+            UnitState occupantAtSlot = FindUnitAtSlot(state, TeamSide.Player, clickedSlot.Position);
+            if (occupantAtSlot != null && occupantAtSlot.IsAlive)
             {
-                SelectedUnitId = null;
-                UpdateSlotHighlights(state);
-                RefreshBattlefield(state);
-                return;
-            }
-
-            UnitState occupant = FindUnitAtSlot(state, TeamSide.Player, clickedSlot.Position);
-            if (occupant != null && occupant.InstanceId != selectedUnit.InstanceId)
-            {
-                SwapUnitPositions(state, selectedUnit, occupant);
+                HandleUnitClicked(occupantAtSlot.InstanceId);
             }
             else
             {
-                FormationPosition oldPos = selectedUnit.Position;
-                selectedUnit.Position = clickedSlot.Position;
-                state.AppendLog($"Formation Move: {selectedUnit.Name} moved from {oldPos} to {clickedSlot.Position}");
-                NotifyFormationChanged(state);
+                ClearSelection(state);
             }
-
-            SelectedUnitId = null;
-            UpdateSlotHighlights(state);
-            RefreshBattlefield(state);
         }
 
         private void UpdateSlotHighlights(BattleState state)
         {
             bool isPlaybackActive = eventPresenter != null && eventPresenter.IsPlayingEvents;
-            bool isPreparationPhase = state != null &&
-                                      state.CurrentPhase == TurnPhase.Planning &&
-                                      state.CurrentTurn == 1 &&
-                                      !isPlaybackActive;
+            bool isPreparationPhase = CanArrangeUnits(state) && !isPlaybackActive;
 
+            bool isDragging = !string.IsNullOrEmpty(_draggingUnitId);
             bool canSwapPlayerSlots = false;
             UnitState selectedUnit = null;
-            if (isPreparationPhase)
+            if (isPreparationPhase && isDragging)
             {
-                selectedUnit = FindUnitById(state, SelectedUnitId);
+                selectedUnit = FindUnitById(state, _draggingUnitId);
                 if (selectedUnit != null && selectedUnit.Team == TeamSide.Player && selectedUnit.IsAlive)
                 {
                     canSwapPlayerSlots = true;
@@ -569,8 +915,11 @@ namespace CrownlessWarband.Presentation.BattleView
 
                 if (canSwapPlayerSlots && slot.Team == TeamSide.Player)
                 {
+                    bool isDragTarget = isDragging && _hasDragHoverTarget && _dragHoverTargetPos.Equals(slot.Position);
                     bool isSelectedSlot = selectedUnit.Position.Equals(slot.Position);
-                    Color highlightCol = isSelectedSlot ? SelectedSlotHighlightColor : SwapHighlightColor;
+                    Color highlightCol = isDragTarget
+                        ? DragTargetHighlightColor
+                        : (isSelectedSlot ? SelectedSlotHighlightColor : SwapHighlightColor);
                     slot.SetHighlighted(true, highlightCol);
                 }
                 else
@@ -599,6 +948,8 @@ namespace CrownlessWarband.Presentation.BattleView
             state.LastEnemyStrategyChangeTurn = -1;
             SquadAI.EvaluateAndUpdateStrategy(state, TeamSide.Player);
             SquadAI.EvaluateAndUpdateStrategy(state, TeamSide.Enemy);
+            OnFormationChanged?.Invoke();
+            sandboxController?.BumpProfileRevision();
         }
 
         private static UnitState FindUnitById(BattleState state, string instanceId)

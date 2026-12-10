@@ -21,12 +21,14 @@ namespace CrownlessWarband.Core.AI
         public float RolePriorityScore;
         public float SquadDirectiveBonus;
         public float CounterRiskPenalty;
+        public List<string> ReasonTags = new List<string>();
 
         public float TotalScore => ThreatScore + StrategicValueScore + KillProbabilityScore + VulnerabilityScore + RolePriorityScore + SquadDirectiveBonus - CounterRiskPenalty;
 
         public override string ToString()
         {
-            return $"{TargetName}: {TotalScore:F1} (Thr:{ThreatScore:F0} Str:{StrategicValueScore:F0} Kill:{KillProbabilityScore:F0} Vul:{VulnerabilityScore:F0} Role:{RolePriorityScore:F0} Squad:{SquadDirectiveBonus:F0} -Risk:{CounterRiskPenalty:F0})";
+            string tags = (ReasonTags != null && ReasonTags.Count > 0) ? $" [{string.Join(", ", ReasonTags)}]" : string.Empty;
+            return $"{TargetName}: {TotalScore:F1} (Thr:{ThreatScore:F0} Str:{StrategicValueScore:F0} Kill:{KillProbabilityScore:F0} Vul:{VulnerabilityScore:F0} Role:{RolePriorityScore:F0} Squad:{SquadDirectiveBonus:F0} -Risk:{CounterRiskPenalty:F0}){tags}";
         }
     }
 
@@ -43,12 +45,14 @@ namespace CrownlessWarband.Core.AI
         public float BaseUtilityScore;
         public float TacticalFitScore;
         public float UrgencyScore;
+        public List<string> ReasonTags = new List<string>();
 
         public float TotalScore => BaseUtilityScore + TacticalFitScore + UrgencyScore;
 
         public override string ToString()
         {
-            return $"{SkillName} -> {ChosenTargetName}: {TotalScore:F1} (Base:{BaseUtilityScore:F0} Tac:{TacticalFitScore:F0} Urg:{UrgencyScore:F0})";
+            string tags = (ReasonTags != null && ReasonTags.Count > 0) ? $" [{string.Join(", ", ReasonTags)}]" : string.Empty;
+            return $"{SkillName} -> {ChosenTargetName}: {TotalScore:F1} (Base:{BaseUtilityScore:F0} Tac:{TacticalFitScore:F0} Urg:{UrgencyScore:F0}){tags}";
         }
     }
 
@@ -63,17 +67,28 @@ namespace CrownlessWarband.Core.AI
         public string UnitId;
         public string UnitName;
         public SquadStrategyType ActiveSquadStrategy;
+        public bool UsedFairEnemyPerception;
+        public string PerceptionSummary;
 
         public List<TargetScoreBreakdown> EvaluatedTargets = new List<TargetScoreBreakdown>();
         public List<ActionScoreBreakdown> EvaluatedActions = new List<ActionScoreBreakdown>();
 
         public string FinalChosenSkillName;
         public string FinalChosenTargetName;
+        public string FinalTargetHpAtDecision;
 
         public string FormatForDebugUI()
         {
             var sb = new StringBuilder();
             sb.AppendLine($"[Unit: {UnitName} (Turn {TurnNumber})] | Strategy: {ActiveSquadStrategy}");
+            if (UsedFairEnemyPerception)
+            {
+                sb.AppendLine("<color=#44FF88>[FAIR PERCEPTION: ENFORCED]</color>");
+            }
+            if (!string.IsNullOrEmpty(PerceptionSummary))
+            {
+                sb.AppendLine($"Signals: {PerceptionSummary}");
+            }
             sb.AppendLine("--- Target Evaluation Breakdown ---");
             if (EvaluatedTargets.Count == 0)
             {

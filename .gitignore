@@ -139,7 +139,9 @@ InitTestScene*.unity*
 /Tools/pixelfx/sheets/
 /ArtWorkspace/
 
-# 4. File rác hệ điều hành (Windows / macOS)
+# 4. File rác hệ điều hành & biến môi trường bí mật (API keys)
+.env
+.env.*
 .DS_Store
 Thumbs.db
 Desktop.ini

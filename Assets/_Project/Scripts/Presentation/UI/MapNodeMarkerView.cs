@@ -29,6 +29,9 @@ namespace CrownlessWarband.Presentation.UI
         public event Action<CampaignNode> OnNodeClicked;
         public event Action<CampaignNode, RectTransform, bool> OnNodeHoverChanged;
 
+        public CampaignNode BoundNode => _boundNode;
+        public RectTransform RootRect => _rootRect;
+
         private RectTransform _rootRect;
         private CanvasGroup _canvasGroup;
         private UnityEngine.UI.Image _shadowImg;
@@ -40,6 +43,7 @@ namespace CrownlessWarband.Presentation.UI
         private UnityEngine.UI.Image _iconArt;
         private GameObject _doneBadgeRoot;
         private UnityEngine.UI.Image _plateOutline;
+        private UnityEngine.UI.Image _typeBadgeIcon;
         private TextMeshProUGUI _plateText;
 
         private CampaignNode _boundNode;
@@ -77,7 +81,7 @@ namespace CrownlessWarband.Presentation.UI
 
                 if (showHalo)
                 {
-                    float pulse = 1.0f + 0.08f * Mathf.Sin(Time.unscaledTime * 4f);
+                    float pulse = 1.0f + 0.14f * Mathf.Sin(Time.unscaledTime * 4.5f);
                     _haloRing.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
                 }
             }
@@ -159,16 +163,20 @@ namespace CrownlessWarband.Presentation.UI
             _iconButton.interactable = isInteractable && !_isTravelingLocked;
 
             bool showPedestalCircle = isElite || isBoss;
-            _allowHaloRing = showPedestalCircle;
-            _borderCircle.gameObject.SetActive(showPedestalCircle);
-            if (!showPedestalCircle)
+            bool isSelectableNow = isAvailable && isInteractable;
+            _allowHaloRing = isSelectableNow;
+            _borderCircle.gameObject.SetActive(showPedestalCircle || isSelectableNow);
+            if (!_allowHaloRing)
             {
                 _haloRing.gameObject.SetActive(false);
             }
 
             bool isDimmed = isUnreachableOrCompleted || node.IsCompleted;
-            float groupAlpha = isDimmed ? 0.44f : 1.0f;
-            Color artTint = isDimmed ? new Color(0.46f, 0.44f, 0.40f, 0.90f) : Color.white;
+            bool isLockedFuture = !isDimmed && !isAvailable && !isCurrent;
+            float groupAlpha = isDimmed ? 0.44f : (isLockedFuture ? 0.64f : 1.0f);
+            Color artTint = isDimmed
+                ? new Color(0.46f, 0.44f, 0.40f, 0.90f)
+                : (isLockedFuture ? new Color(0.74f, 0.74f, 0.80f, 0.96f) : Color.white);
 
             Color bgColor;
             Color borderColor;
@@ -213,10 +221,10 @@ namespace CrownlessWarband.Presentation.UI
                 {
                     borderColor = isBoss
                         ? new Color(0.98f, 0.22f, 0.18f, 1f)
-                        : (isElite ? new Color(0.76f, 0.30f, 1.00f, 1f) : UguiThemeFactory.AllyCyan);
+                        : (isElite ? new Color(0.76f, 0.30f, 1.00f, 1f) : UguiThemeFactory.AccentGold);
                     haloColor = isBoss
-                        ? new Color(0.96f, 0.18f, 0.16f, 0.58f)
-                        : (isElite ? new Color(0.68f, 0.24f, 0.98f, 0.56f) : Color.clear);
+                        ? new Color(0.98f, 0.24f, 0.20f, 0.82f)
+                        : (isElite ? new Color(0.74f, 0.30f, 1.00f, 0.78f) : new Color(1.00f, 0.84f, 0.26f, 0.85f));
                 }
                 else if (node.IsCompleted)
                 {
@@ -268,9 +276,11 @@ namespace CrownlessWarband.Presentation.UI
                     borderColor = isCurrent
                         ? UguiThemeFactory.AccentGold
                         : (isAvailable
-                            ? UguiThemeFactory.AllyCyan
+                            ? UguiThemeFactory.AccentGold
                             : (node.IsCompleted ? new Color(0.32f, 0.76f, 0.46f, 0.88f) : new Color(0.62f, 0.52f, 0.32f, 0.82f)));
-                    haloColor = Color.clear;
+                    haloColor = (isCurrent || isAvailable)
+                        ? new Color(1.00f, 0.80f, 0.22f, 0.60f)
+                        : Color.clear;
 
                     SetCircleButtonColor(_iconButton, bgColor);
                     UnityEngine.UI.ColorBlock cb = _iconButton.colors;
@@ -369,15 +379,27 @@ namespace CrownlessWarband.Presentation.UI
 
             if (_plateOutline != null)
             {
-                _plateOutline.color = isCurrent ? UguiThemeFactory.AccentGold : (isAvailable ? UguiThemeFactory.AllyCyan : borderColor);
+                _plateOutline.color = isCurrent ? UguiThemeFactory.AccentGold : (isAvailable ? UguiThemeFactory.AccentGold : borderColor);
             }
 
             _doneBadgeRoot.SetActive(node.IsCompleted);
 
-            string shortTitle = string.IsNullOrEmpty(node.Title) ? node.NodeType.ToString() : node.Title;
-            if (shortTitle.Length > 26)
+            Sprite typeIcon = UiIconCatalog.GetMapNodeTypeIcon(node.NodeType);
+            if (_typeBadgeIcon != null)
             {
-                shortTitle = shortTitle.Substring(0, 24) + "..";
+                _typeBadgeIcon.sprite = typeIcon;
+                _typeBadgeIcon.color = isDimmed ? new Color(0.55f, 0.55f, 0.58f, 0.85f) : Color.white;
+                _typeBadgeIcon.gameObject.SetActive(typeIcon != null);
+            }
+            if (_plateText != null)
+            {
+                _plateText.rectTransform.offsetMin = new Vector2(typeIcon != null ? 34f : 8f, 2f);
+            }
+
+            string shortTitle = BattleUiDescriptions.GetMapNodeTitleVi(node.Title, node.NodeType);
+            if (shortTitle.Length > 28)
+            {
+                shortTitle = shortTitle.Substring(0, 26) + "..";
             }
             _plateText.text = shortTitle;
             _plateText.color = isBoss
@@ -514,7 +536,7 @@ namespace CrownlessWarband.Presentation.UI
             RectTransform doneRt = doneBg.rectTransform;
             doneRt.anchorMin = new Vector2(0.5f, 0.5f);
             doneRt.anchorMax = new Vector2(0.5f, 0.5f);
-            doneRt.anchoredPosition = new Vector2(44f, 62f);
+            doneRt.anchoredPosition = new Vector2(-78f, -34f);
             doneRt.sizeDelta = new Vector2(46f, 22f);
             _doneBadgeRoot = doneBg.gameObject;
 
@@ -532,20 +554,30 @@ namespace CrownlessWarband.Presentation.UI
             doneText.rectTransform.offsetMax = Vector2.zero;
             _doneBadgeRoot.SetActive(false);
 
-            // Nameplate beneath marker (204 x 32, warm dark amber-slate)
+            // Nameplate beneath marker (228 x 34, warm dark amber-slate with Imagen node type badge)
             UnityEngine.UI.Image plateBg = UguiThemeFactory.CreatePanel(
                 "CompactPlate",
                 _rootRect,
-                new Color(0.10f, 0.09f, 0.07f, 0.95f),
+                new Color(0.08f, 0.09f, 0.11f, 0.95f),
                 true);
             plateBg.raycastTarget = false;
             RectTransform plateRt = plateBg.rectTransform;
             plateRt.anchorMin = new Vector2(0.5f, 0f);
             plateRt.anchorMax = new Vector2(0.5f, 0f);
             plateRt.pivot = new Vector2(0.5f, 0f);
-            plateRt.sizeDelta = new Vector2(204f, 32f);
-            plateRt.anchoredPosition = new Vector2(0f, -14f);
+            plateRt.sizeDelta = new Vector2(228f, 34f);
+            plateRt.anchoredPosition = new Vector2(0f, -15f);
             _plateOutline = UguiThemeFactory.CreateOutlineFrame("Outline", plateRt, new Color(0.76f, 0.60f, 0.28f, 0.88f));
+
+            RectTransform badgeRt = UguiThemeFactory.CreateRect("TypeBadgeIcon", plateRt);
+            badgeRt.anchorMin = new Vector2(0f, 0.5f);
+            badgeRt.anchorMax = new Vector2(0f, 0.5f);
+            badgeRt.pivot = new Vector2(0f, 0.5f);
+            badgeRt.sizeDelta = new Vector2(24f, 24f);
+            badgeRt.anchoredPosition = new Vector2(7f, 0f);
+            _typeBadgeIcon = badgeRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            _typeBadgeIcon.preserveAspect = true;
+            _typeBadgeIcon.raycastTarget = false;
 
             _plateText = UguiThemeFactory.CreateTmpText(
                 "PlateText",
@@ -557,11 +589,11 @@ namespace CrownlessWarband.Presentation.UI
                 FontStyle.Bold);
             _plateText.enableAutoSizing = true;
             _plateText.fontSizeMin = 11f;
-            _plateText.fontSizeMax = 15f;
+            _plateText.fontSizeMax = 14.5f;
             _plateText.overflowMode = TextOverflowModes.Truncate;
             _plateText.rectTransform.anchorMin = Vector2.zero;
             _plateText.rectTransform.anchorMax = Vector2.one;
-            _plateText.rectTransform.offsetMin = new Vector2(8f, 2f);
+            _plateText.rectTransform.offsetMin = new Vector2(34f, 2f);
             _plateText.rectTransform.offsetMax = new Vector2(-8f, -2f);
         }
 

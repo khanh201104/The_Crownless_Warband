@@ -41,10 +41,11 @@ namespace CrownlessWarband.Data
 
             SkillDataSO pVBasic = BuildSkill("p_v_basic", "Heavy Slash", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, false, persistToEditorAssets, db);
             SkillDataSO pVS1 = BuildSkill("p_v_s1", "Stunning Blow", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Stun, 20, 2, 1.2f, false, persistToEditorAssets, db);
+            SkillDataSO pVUlt = BuildSkill("p_v_ult", "Crimson Cleave", SkillSlotType.Ultimate, SkillControlMode.Auto, SkillTargetType.EnemyRow, SkillEffectType.LifestealDamage, 30, 3, 1.5f, false, persistToEditorAssets, db);
 
             SkillDataSO pMBasic = BuildSkill("p_m_basic", "Arcane Bolt", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, true, persistToEditorAssets, db);
             SkillDataSO pMS1 = BuildSkill("p_m_s1", "Disable Frost", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Stun, 20, 2, 1.3f, true, persistToEditorAssets, db);
-            SkillDataSO pMUlt = BuildSkill("p_m_ult", "Meteor Storm", SkillSlotType.Ultimate, SkillControlMode.Manual, SkillTargetType.AllEnemies, SkillEffectType.Damage, 30, 3, 1.8f, true, persistToEditorAssets, db);
+            SkillDataSO pMUlt = BuildSkill("p_m_ult", "Meteor Storm", SkillSlotType.Ultimate, SkillControlMode.Auto, SkillTargetType.AllEnemies, SkillEffectType.Damage, 30, 3, 1.8f, true, persistToEditorAssets, db);
 
             SkillDataSO pRBasic = BuildSkill("p_r_basic", "Quick Shot", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, true, persistToEditorAssets, db);
             SkillDataSO pRS1 = BuildSkill("p_r_s1", "Hunter's Mark", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Mark, 0, 2, 1.1f, true, persistToEditorAssets, db);
@@ -52,6 +53,7 @@ namespace CrownlessWarband.Data
 
             SkillDataSO pMedBasic = BuildSkill("p_med_basic", "Light Bolt", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 0.9f, true, persistToEditorAssets, db);
             SkillDataSO pMedS1 = BuildSkill("p_med_s1", "Emergency Heal", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.LowestHpAlly, SkillEffectType.Heal, 0, 1, 2.1f, false, persistToEditorAssets, db);
+            SkillDataSO pMedUlt = BuildSkill("p_med_ult", "Sanctuary Wave", SkillSlotType.Ultimate, SkillControlMode.Auto, SkillTargetType.AllAllies, SkillEffectType.Heal, 30, 3, 1.10f, false, persistToEditorAssets, db);
 
             // 2. Kỹ năng mặc định cho Boss The Warden
             SkillDataSO bwBasic = BuildSkill("bw_basic", "Crushing Greathammer", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.2f, false, persistToEditorAssets, db);
@@ -61,10 +63,10 @@ namespace CrownlessWarband.Data
 
             // 3. 5 Unit Player mặc định (GDD Section 53 — Arthur, Roy, Kalvin, Celine, Rumy)
             UnitDataSO guardian = BuildUnit("Guardian_SO", "p_guardian", "Arthur", TeamSide.Player, UnitRole.Guardian, RowType.Front, 0, 320, 28, 26, 11, 20f, new[] { pGBasic, pGS1, pGS2 }, persistToEditorAssets);
-            UnitDataSO vanguard = BuildUnit("Vanguard_SO", "p_vanguard", "Roy", TeamSide.Player, UnitRole.Vanguard, RowType.Front, 1, 250, 38, 18, 14, 25f, new[] { pVBasic, pVS1 }, persistToEditorAssets);
+            UnitDataSO vanguard = BuildUnit("Vanguard_SO", "p_vanguard", "Roy", TeamSide.Player, UnitRole.Vanguard, RowType.Front, 1, 250, 38, 18, 14, 25f, new[] { pVBasic, pVS1, pVUlt }, persistToEditorAssets);
             UnitDataSO mage = BuildUnit("Mage_SO", "p_mage", "Kalvin", TeamSide.Player, UnitRole.Mage, RowType.Mid, 1, 175, 45, 10, 13, 35f, new[] { pMBasic, pMS1, pMUlt }, persistToEditorAssets);
             UnitDataSO ranger = BuildUnit("Ranger_SO", "p_ranger", "Celine", TeamSide.Player, UnitRole.Ranger, RowType.Back, 0, 165, 50, 8, 16, 40f, new[] { pRBasic, pRS1, pRUlt }, persistToEditorAssets);
-            UnitDataSO medic = BuildUnit("Medic_SO", "p_medic", "Rumy", TeamSide.Player, UnitRole.Medic, RowType.Back, 2, 180, 38, 10, 15, 35f, new[] { pMedBasic, pMedS1 }, persistToEditorAssets);
+            UnitDataSO medic = BuildUnit("Medic_SO", "p_medic", "Rumy", TeamSide.Player, UnitRole.Medic, RowType.Back, 2, 180, 38, 10, 15, 35f, new[] { pMedBasic, pMedS1, pMedUlt }, persistToEditorAssets);
 
             db.PlayerUnits.Add(guardian);
             db.PlayerUnits.Add(vanguard);

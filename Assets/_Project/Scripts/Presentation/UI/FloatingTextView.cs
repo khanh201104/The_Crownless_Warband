@@ -232,10 +232,27 @@ namespace CrownlessWarband.Presentation.UI
                     alpha = Mathf.Clamp01((1f - t) / 0.28f);
                 }
 
+                bool hasBossBar = false;
+                if (_sandboxController != null && _sandboxController.CurrentState != null && _sandboxController.CurrentState.Units != null)
+                {
+                    var units = _sandboxController.CurrentState.Units;
+                    for (int i = 0; i < units.Count; i++)
+                    {
+                        if (units[i] != null && units[i].Team == TeamSide.Enemy && units[i].BossPhase > 0)
+                        {
+                            hasBossBar = true;
+                            break;
+                        }
+                    }
+                }
+
                 float bannerWidth = Mathf.Min(560f, Screen.width * 0.44f);
                 float bannerHeight = 36f;
                 float bannerX = (Screen.width * 0.5f) - (bannerWidth * 0.5f);
-                float bannerY = Mathf.Max(68f, Screen.height * 0.105f);
+                // Đẩy xuống dưới TurnOrderStrip (và dưới BossBar nếu là trận Boss) để không bao giờ đè lên HUD trên
+                float bannerY = hasBossBar
+                    ? Mathf.Max(208f, Screen.height * 0.195f)
+                    : Mathf.Max(154f, Screen.height * 0.145f);
 
                 Rect bgRect = new Rect(bannerX, bannerY, bannerWidth, bannerHeight);
                 Rect shadowRect = new Rect(bannerX + 1.5f, bannerY + 1.5f, bannerWidth, bannerHeight);

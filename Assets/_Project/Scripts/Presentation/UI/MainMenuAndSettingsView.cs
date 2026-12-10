@@ -11,6 +11,8 @@ namespace CrownlessWarband.Presentation.UI
     {
         private const string PrefSfxMuted = "CW_SfxMuted";
         private const string PrefSfxVolume = "CW_SfxVolume";
+        private const string PrefBgmMuted = "CW_BgmMuted";
+        private const string PrefBgmVolume = "CW_BgmVolume";
         private const string PrefDefaultSpeed = "CW_DefaultSpeed";
         private const string PrefFullscreen = "CW_Fullscreen";
         private const string PrefResIndex = "CW_ResIndex";
@@ -74,31 +76,39 @@ namespace CrownlessWarband.Presentation.UI
         private Canvas _settingsCanvas;
 
         // Main Menu controls
-        private TMP_InputField _seedInput;
-        private UnityEngine.UI.Button _randomSeedButton;
         private UnityEngine.UI.Button _newRunButton;
         private UnityEngine.UI.Button _continueButton;
         private TextMeshProUGUI _continueLabel;
         private UnityEngine.UI.Button _openSettingsButton;
         private UnityEngine.UI.Button _quitButton;
         private TextMeshProUGUI _menuErrorText;
+        private TextMeshProUGUI _footerShortcutsText;
 
         // Settings controls
         private UnityEngine.UI.Button _sfxToggleButton;
         private TextMeshProUGUI _sfxToggleLabel;
         private UnityEngine.UI.Slider _sfxVolumeSlider;
         private TextMeshProUGUI _sfxVolumeValueText;
+        private UnityEngine.UI.Button _bgmToggleButton;
+        private TextMeshProUGUI _bgmToggleLabel;
+        private UnityEngine.UI.Slider _bgmVolumeSlider;
+        private TextMeshProUGUI _bgmVolumeValueText;
         private readonly UnityEngine.UI.Button[] _speedButtons = new UnityEngine.UI.Button[3];
         private UnityEngine.UI.Button _fullscreenToggleButton;
         private TextMeshProUGUI _fullscreenToggleLabel;
         private UnityEngine.UI.Button _res1080Button;
         private UnityEngine.UI.Button _res720Button;
+        private UnityEngine.UI.Button _resetMetaButton;
+        private TextMeshProUGUI _resetMetaLabel;
+        private bool _resetMetaConfirmPending;
         private UnityEngine.UI.Button _returnMainMenuButton;
         private UnityEngine.UI.Button _saveCloseButton;
 
         // Cached state & settings
         private bool _isMuted;
         private float _sfxVolume = 0.50f;
+        private bool _isBgmMuted;
+        private float _bgmVolume = 0.30f;
         private PlaybackSpeedMode _defaultSpeed = PlaybackSpeedMode.Speed1x;
         private bool _isFullscreen = true;
         private int _resIndex;
@@ -110,13 +120,13 @@ namespace CrownlessWarband.Presentation.UI
         private bool _presenterSynced;
 
         private static readonly Color BtnNewRunColor = Color.white;
-        private static readonly Color BtnContinueColor = new Color(0.16f, 0.48f, 0.34f, 1f);
-        private static readonly Color BtnSettingsColor = new Color(0.22f, 0.34f, 0.52f, 1f);
-        private static readonly Color BtnQuitColor = new Color(0.52f, 0.20f, 0.24f, 1f);
-        private static readonly Color BtnActiveColor = new Color(0.16f, 0.50f, 0.68f, 1f);
-        private static readonly Color BtnUnselectedColor = new Color(0.24f, 0.32f, 0.44f, 0.98f);
-        private static readonly Color BtnPositiveColor = new Color(0.16f, 0.48f, 0.34f, 1f);
-        private static readonly Color BtnMutedColor = new Color(0.50f, 0.20f, 0.24f, 1f);
+        private static readonly Color BtnContinueColor = new Color(0.22f, 0.52f, 0.38f, 1f);
+        private static readonly Color BtnSettingsColor = new Color(0.20f, 0.33f, 0.47f, 1f);
+        private static readonly Color BtnQuitColor = new Color(0.60f, 0.24f, 0.22f, 1f);
+        private static readonly Color BtnActiveColor = new Color(0.66f, 0.46f, 0.20f, 1f);
+        private static readonly Color BtnUnselectedColor = new Color(0.32f, 0.26f, 0.22f, 0.98f);
+        private static readonly Color BtnPositiveColor = new Color(0.24f, 0.54f, 0.38f, 1f);
+        private static readonly Color BtnMutedColor = new Color(0.58f, 0.24f, 0.22f, 1f);
         private static readonly Color ErrorTextColor = new Color(1.00f, 0.48f, 0.36f, 1f);
 
         private void Awake()
@@ -156,6 +166,8 @@ namespace CrownlessWarband.Presentation.UI
                          !sandboxController.IsDebugMode &&
                          !sandboxController.IsPolicyModalOpen &&
                          !sandboxController.IsFinalGameOverModalOpen &&
+                         !sandboxController.IsSkillTreeModalOpen &&
+                         !sandboxController.IsSaveSlotModalOpen &&
                          sandboxController.ScreenMode != SandboxScreenMode.MainMenu)
                 {
                     OpenSettings();
@@ -177,7 +189,6 @@ namespace CrownlessWarband.Presentation.UI
 
         private void OnDestroy()
         {
-            UnbindButton(_randomSeedButton);
             UnbindButton(_newRunButton);
             UnbindButton(_continueButton);
             UnbindButton(_openSettingsButton);
@@ -188,6 +199,11 @@ namespace CrownlessWarband.Presentation.UI
             {
                 _sfxVolumeSlider.onValueChanged.RemoveAllListeners();
             }
+            UnbindButton(_bgmToggleButton);
+            if (_bgmVolumeSlider != null)
+            {
+                _bgmVolumeSlider.onValueChanged.RemoveAllListeners();
+            }
 
             for (int i = 0; i < _speedButtons.Length; i++)
             {
@@ -197,6 +213,7 @@ namespace CrownlessWarband.Presentation.UI
             UnbindButton(_fullscreenToggleButton);
             UnbindButton(_res1080Button);
             UnbindButton(_res720Button);
+            UnbindButton(_resetMetaButton);
             UnbindButton(_returnMainMenuButton);
             UnbindButton(_saveCloseButton);
 
@@ -216,6 +233,7 @@ namespace CrownlessWarband.Presentation.UI
         {
             EnsureSandboxController();
             PlayClickSfx();
+            _resetMetaConfirmPending = false;
             SyncSettingsModalControls();
             UpdateReturnMenuButtonVisibility();
             SetSettingsOpen(true);
@@ -225,6 +243,7 @@ namespace CrownlessWarband.Presentation.UI
         {
             SavePreferences();
             PlayClickSfx();
+            _resetMetaConfirmPending = false;
             SetSettingsOpen(false);
         }
 
@@ -244,9 +263,19 @@ namespace CrownlessWarband.Presentation.UI
         {
             if (_continueButton == null || _continueLabel == null) return;
 
-            bool hasSave = sandboxController != null && sandboxController.HasSaveFile();
+            bool hasSave = sandboxController != null && sandboxController.HasAnySaveSlots();
             _continueButton.interactable = hasSave;
-            _continueLabel.text = hasSave ? "TIẾP TỤC CHIẾN DỊCH" : "TIẾP TỤC (Chưa có Save)";
+            _continueLabel.text = hasSave ? "TIẾP TỤC CHIẾN DỊCH" : "TIẾP TỤC (Chưa có File Save)";
+            UnityEngine.UI.Image contBg = _continueButton.GetComponent<UnityEngine.UI.Image>();
+            Sprite contSprite = hasSave
+                ? UguiThemeFactory.GetRivetedWalnutButtonSprite()
+                : UguiThemeFactory.GetRivetedMutedButtonSprite();
+            if (contBg != null && contSprite != null)
+            {
+                contBg.sprite = contSprite;
+                contBg.type = UnityEngine.UI.Image.Type.Sliced;
+                contBg.pixelsPerUnitMultiplier = 1f;
+            }
             if (_continueIconImage != null)
             {
                 _continueIconImage.color = hasSave
@@ -258,6 +287,14 @@ namespace CrownlessWarband.Presentation.UI
             {
                 _menuErrorText.text = string.Empty;
                 _menuErrorText.gameObject.SetActive(false);
+            }
+
+            if (_footerShortcutsText != null)
+            {
+                bool isDebug = sandboxController != null && sandboxController.IsDebugMode;
+                _footerShortcutsText.text = isDebug
+                    ? "[F1–F7] Kịch bản Demo AI   •   [F3] Explainable AI   •   [F8] Debug Sandbox   •   v2.1"
+                    : "The Crownless Warband   •   v2.1   •   [ESC] Cài Đặt Hệ Thống";
             }
         }
 
@@ -273,6 +310,8 @@ namespace CrownlessWarband.Presentation.UI
         {
             _isMuted = PlayerPrefs.GetInt(PrefSfxMuted, 0) != 0;
             _sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefSfxVolume, 0.50f));
+            _isBgmMuted = PlayerPrefs.GetInt(PrefBgmMuted, 0) != 0;
+            _bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefBgmVolume, 0.30f));
 
             int speedRaw = PlayerPrefs.GetInt(PrefDefaultSpeed, 0);
             if (speedRaw < (int)PlaybackSpeedMode.Speed1x || speedRaw > (int)PlaybackSpeedMode.Speed4x)
@@ -289,6 +328,8 @@ namespace CrownlessWarband.Presentation.UI
         {
             PlayerPrefs.SetInt(PrefSfxMuted, _isMuted ? 1 : 0);
             PlayerPrefs.SetFloat(PrefSfxVolume, _sfxVolume);
+            PlayerPrefs.SetInt(PrefBgmMuted, _isBgmMuted ? 1 : 0);
+            PlayerPrefs.SetFloat(PrefBgmVolume, _bgmVolume);
             PlayerPrefs.SetInt(PrefDefaultSpeed, (int)_defaultSpeed);
             PlayerPrefs.SetInt(PrefFullscreen, _isFullscreen ? 1 : 0);
             PlayerPrefs.SetInt(PrefResIndex, _resIndex);
@@ -303,6 +344,9 @@ namespace CrownlessWarband.Presentation.UI
             {
                 sandboxController.AudioManager.IsMuted = _isMuted;
                 sandboxController.AudioManager.MasterVolume = _sfxVolume;
+                sandboxController.AudioManager.IsBgmMuted = _isBgmMuted;
+                sandboxController.AudioManager.BgmVolume = _bgmVolume;
+                sandboxController.AudioManager.ApplyBgmSettings();
                 _audioSynced = true;
             }
 
@@ -408,7 +452,29 @@ namespace CrownlessWarband.Presentation.UI
             BuildAmbientEmbersLayer(backdrop.rectTransform);
 
             // Expanded Full-Height Pixel-2D Tactical Modal Card stretching from top header edge down to right above footer
-            Sprite cardSprite = cardFrameSprite != null ? cardFrameSprite : UguiThemeFactory.GetModalFrameSprite();
+            Sprite cardSprite = cardFrameSprite;
+            if (cardSprite == null)
+            {
+                Texture2D cardFrameTex = Resources.Load<Texture2D>("UI/MainMenu/Menu_CardFrame");
+                if (cardFrameTex != null && cardFrameTex.width > 0 && cardFrameTex.height > 0)
+                {
+                    cardFrameTex.filterMode = FilterMode.Point;
+                    cardFrameTex.wrapMode = TextureWrapMode.Clamp;
+                    cardSprite = Sprite.Create(
+                        cardFrameTex,
+                        new Rect(0f, 0f, cardFrameTex.width, cardFrameTex.height),
+                        new Vector2(0.5f, 0.5f),
+                        100f,
+                        0u,
+                        SpriteMeshType.FullRect,
+                        new Vector4(32f, 32f, 32f, 32f));
+                    cardSprite.name = "MenuCardFrame_PixelSprite";
+                }
+                else
+                {
+                    cardSprite = UguiThemeFactory.GetModalFrameSprite();
+                }
+            }
             UnityEngine.UI.Image card = UguiThemeFactory.CreateThemedPanel(
                 "MenuCard",
                 backdrop.rectTransform,
@@ -448,45 +514,43 @@ namespace CrownlessWarband.Presentation.UI
                 _crestRect = crestRt;
             }
 
-            // 2. Title & Subtitle (Pixel-2D Silkscreen-Bold Font + Gold Gradient)
-            TextMeshProUGUI titleText = UguiThemeFactory.CreateTmpText(
-                "Title",
-                cardRt,
-                "THE CROWNLESS\nWARBAND",
-                36f,
-                Color.white,
-                TextAnchor.MiddleCenter,
-                FontStyle.Normal);
-            TMP_FontAsset pixelTitleFont = GetPixelTitleFontAsset();
-            if (pixelTitleFont != null)
+            // 2. Hand-Painted Sculpted Title Logo ("THE CROWNLESS WARBAND")
+            Texture2D titleLogoTex = Resources.Load<Texture2D>("UI/MainMenu/Menu_TitleLogo");
+            if (titleLogoTex != null)
             {
-                titleText.font = pixelTitleFont;
-                if (pixelTitleFont.material != null)
-                {
-                    titleText.fontSharedMaterial = pixelTitleFont.material;
-                }
+                titleLogoTex.filterMode = FilterMode.Point;
+                Sprite logoSprite = Sprite.Create(
+                    titleLogoTex,
+                    new Rect(0f, 0f, titleLogoTex.width, titleLogoTex.height),
+                    new Vector2(0.5f, 0.5f),
+                    100f);
+                UnityEngine.UI.Image logoImg = UguiThemeFactory.CreatePanel("TitleLogo", cardRt, Color.white, false);
+                logoImg.sprite = logoSprite;
+                logoImg.preserveAspect = true;
+                logoImg.raycastTarget = false;
+                SetAnchoredTopBox(logoImg.rectTransform, 186f, 132f, cardPadX - 18f);
             }
-            titleText.enableAutoSizing = true;
-            titleText.fontSizeMin = 24f;
-            titleText.fontSizeMax = 38f;
-            titleText.lineSpacing = -6f;
-            titleText.characterSpacing = 1.5f;
-            UguiThemeFactory.ApplyTitleGradient(
-                titleText,
-                new Color(1.00f, 0.94f, 0.65f, 1f),
-                new Color(0.92f, 0.54f, 0.04f, 1f));
-            SetAnchoredTopBox(titleText.rectTransform, 204f, 88f, cardPadX);
-
-            TextMeshProUGUI subtitleText = UguiThemeFactory.CreateTmpText(
-                "Subtitle",
-                cardRt,
-                "TÀN THÀNH  •  AI-DRIVEN TACTICAL ROGUELITE",
-                14f,
-                new Color(0.72f, 0.92f, 1.00f, 1f),
-                TextAnchor.MiddleCenter,
-                FontStyle.Normal);
-            subtitleText.characterSpacing = 1.0f;
-            SetAnchoredTopBox(subtitleText.rectTransform, 296f, 24f, cardPadX);
+            else
+            {
+                TextMeshProUGUI titleText = UguiThemeFactory.CreateTmpText(
+                    "Title",
+                    cardRt,
+                    "THE CROWNLESS\nWARBAND",
+                    42f,
+                    Color.white,
+                    TextAnchor.MiddleCenter,
+                    FontStyle.Bold);
+                titleText.enableAutoSizing = true;
+                titleText.fontSizeMin = 28f;
+                titleText.fontSizeMax = 44f;
+                titleText.lineSpacing = -4f;
+                titleText.characterSpacing = 2.4f;
+                UguiThemeFactory.ApplyTitleGradient(
+                    titleText,
+                    new Color(1.00f, 0.94f, 0.65f, 1f),
+                    new Color(0.92f, 0.54f, 0.04f, 1f));
+                SetAnchoredTopBox(titleText.rectTransform, 200f, 94f, cardPadX);
+            }
 
             // 3. Ornate Tactical Divider
             Sprite dividerSprite = LoadMenuSprite(
@@ -515,153 +579,104 @@ namespace CrownlessWarband.Presentation.UI
                 SetAnchoredTopBox(divider.rectTransform, 341f, 2f, cardPadX);
             }
 
-            // Load unified Pixel-2D Button Sprites & 4 PNG Icons
+            // Load unified Pixel-2D Riveted Button Sprites & 4 PNG Icons
             Sprite goldBtnSprite = UguiThemeFactory.GetGoldButtonSprite();
-            Sprite neutralBtnSprite = buttonFrameSprite != null ? buttonFrameSprite : UguiThemeFactory.GetNeutralButtonSprite();
+            Sprite walnutBtnSprite = UguiThemeFactory.GetRivetedWalnutButtonSprite();
+            Sprite dangerBtnSprite = UguiThemeFactory.GetRivetedDangerButtonSprite();
             Sprite iconNewRun = LoadMenuSprite(iconNewRunSprite, ref _cachedIconNewRunSprite, "UI/MainMenu/Icon_NewRun", new Vector2(0.5f, 0.5f));
             Sprite iconContinue = LoadMenuSprite(iconContinueSprite, ref _cachedIconContinueSprite, "UI/MainMenu/Icon_Continue", new Vector2(0.5f, 0.5f));
             Sprite iconSettings = LoadMenuSprite(iconSettingsSprite, ref _cachedIconSettingsSprite, "UI/MainMenu/Icon_Settings", new Vector2(0.5f, 0.5f));
             Sprite iconQuit = LoadMenuSprite(iconQuitSprite, ref _cachedIconQuitSprite, "UI/MainMenu/Icon_Quit", new Vector2(0.5f, 0.5f));
 
-            // 4. Primary Action: CHƠI MỚI (Taller Button)
+            // 4. Primary Action: CHƠI MỚI
             _newRunButton = UguiThemeFactory.CreateThemedButton(
                 "NewRunButton",
                 cardRt,
                 "CHƠI MỚI",
                 goldBtnSprite,
-                BtnNewRunColor,
-                24f);
+                Color.white,
+                22f);
             StyleOrnateMenuButton(
                 _newRunButton,
                 goldBtnSprite,
                 iconNewRun,
-                44f,
-                1.2f,
-                BtnNewRunColor,
+                40f,
+                1.0f,
+                Color.white,
                 new Color(0.58f, 0.40f, 0.08f, 1f),
                 UguiThemeFactory.AccentGold,
                 UguiThemeFactory.AccentGold);
-            SetAnchoredTopBox(_newRunButton.GetComponent<RectTransform>(), 374f, 96f, cardPadX);
+            SetAnchoredTopBox(_newRunButton.GetComponent<RectTransform>(), 396f, 86f, cardPadX);
             _newRunButton.onClick.AddListener(OnClickNewRun);
 
-            // 5. Integrated Seed Sub-Bar directly beneath CHƠI MỚI
-            UnityEngine.UI.Image seedBg = UguiThemeFactory.CreateThemedPanel(
-                "SeedRow",
-                cardRt,
-                UguiThemeFactory.GetFooterBarSprite(),
-                Color.white,
-                true);
-            seedBg.raycastTarget = true;
-            RectTransform seedRow = seedBg.rectTransform;
-            SetAnchoredTopBox(seedRow, 482f, 58f, cardPadX);
-
-            TextMeshProUGUI seedLabel = UguiThemeFactory.CreateTmpText(
-                "SeedLabel",
-                seedRow,
-                "SEED:",
-                14f,
-                UguiThemeFactory.EnergyGold,
-                TextAnchor.MiddleLeft,
-                FontStyle.Normal);
-            RectTransform seedLabelRt = seedLabel.rectTransform;
-            seedLabelRt.anchorMin = new Vector2(0f, 0f);
-            seedLabelRt.anchorMax = new Vector2(0f, 1f);
-            seedLabelRt.pivot = new Vector2(0f, 0.5f);
-            seedLabelRt.sizeDelta = new Vector2(58f, 0f);
-            seedLabelRt.anchoredPosition = new Vector2(18f, 0f);
-
-            _seedInput = UguiThemeFactory.CreateTmpInputField("SeedInput", seedRow, "Ngẫu nhiên (100000–999999)", 14f);
-            _seedInput.contentType = TMP_InputField.ContentType.IntegerNumber;
-            _seedInput.characterLimit = 9;
-            RectTransform seedInputRt = _seedInput.GetComponent<RectTransform>();
-            seedInputRt.anchorMin = new Vector2(0f, 0f);
-            seedInputRt.anchorMax = new Vector2(1f, 1f);
-            seedInputRt.offsetMin = new Vector2(80f, 8f);
-            seedInputRt.offsetMax = new Vector2(-142f, -8f);
-
-            _randomSeedButton = UguiThemeFactory.CreateThemedButton(
-                "RandomSeedButton",
-                seedRow,
-                "Ngẫu nhiên",
-                neutralBtnSprite,
-                BtnSettingsColor,
-                14f);
-            RectTransform randRt = _randomSeedButton.GetComponent<RectTransform>();
-            randRt.anchorMin = new Vector2(1f, 0f);
-            randRt.anchorMax = new Vector2(1f, 1f);
-            randRt.pivot = new Vector2(1f, 0.5f);
-            randRt.sizeDelta = new Vector2(126f, -16f);
-            randRt.anchoredPosition = new Vector2(-10f, 0f);
-            _randomSeedButton.onClick.AddListener(OnClickRandomSeed);
-
-            // 6. Secondary Action: TIẾP TỤC (Taller Button)
+            // 5. Secondary Action: TIẾP TỤC CHIẾN DỊCH (Đồng bộ viền đinh tán + Nâu Đồng Ấm)
             _continueButton = UguiThemeFactory.CreateThemedButton(
                 "ContinueButton",
                 cardRt,
                 "TIẾP TỤC CHIẾN DỊCH",
-                neutralBtnSprite,
-                BtnContinueColor,
+                walnutBtnSprite,
+                Color.white,
                 22f);
             _continueIconImage = StyleOrnateMenuButton(
                 _continueButton,
-                neutralBtnSprite,
+                walnutBtnSprite,
                 iconContinue,
-                42f,
+                40f,
                 0.8f,
-                BtnContinueColor,
-                new Color(0.10f, 0.23f, 0.19f, 0.96f),
-                new Color(0.24f, 0.66f, 0.50f, 0.70f),
-                UguiThemeFactory.HpGreen);
+                Color.white,
+                UguiThemeFactory.CardBgWalnut,
+                UguiThemeFactory.BorderBronze,
+                UguiThemeFactory.AccentGold);
             _continueLabel = _continueButton.GetComponentInChildren<TextMeshProUGUI>();
             if (_continueLabel != null)
             {
                 _continueLabel.enableAutoSizing = true;
-                _continueLabel.fontSizeMin = 15f;
-                _continueLabel.fontSizeMax = 22f;
+                _continueLabel.fontSizeMin = 14f;
+                _continueLabel.fontSizeMax = 21f;
             }
-            SetAnchoredTopBox(_continueButton.GetComponent<RectTransform>(), 554f, 92f, cardPadX);
+            SetAnchoredTopBox(_continueButton.GetComponent<RectTransform>(), 498f, 86f, cardPadX);
             _continueButton.onClick.AddListener(OnClickContinue);
 
-            // 7. Utility Action: CÀI ĐẶT (Taller Button)
+            // 6. Utility Action: CÀI ĐẶT (Đồng bộ viền đinh tán + Nâu Đồng Ấm)
             _openSettingsButton = UguiThemeFactory.CreateThemedButton(
                 "SettingsButton",
                 cardRt,
                 "CÀI ĐẶT HỆ THỐNG",
-                neutralBtnSprite,
-                BtnSettingsColor,
-                22f);
+                walnutBtnSprite,
+                Color.white,
+                21f);
             StyleOrnateMenuButton(
                 _openSettingsButton,
-                neutralBtnSprite,
+                walnutBtnSprite,
                 iconSettings,
-                42f,
+                38f,
                 0.8f,
-                BtnSettingsColor,
-                new Color(0.10f, 0.13f, 0.19f, 0.95f),
-                new Color(0.45f, 0.55f, 0.72f, 0.55f),
-                UguiThemeFactory.AllyCyan);
-            SetAnchoredTopBox(_openSettingsButton.GetComponent<RectTransform>(), 660f, 90f, cardPadX);
+                Color.white,
+                UguiThemeFactory.CardBgWalnut,
+                UguiThemeFactory.BorderBronze,
+                UguiThemeFactory.StatSandGold);
+            SetAnchoredTopBox(_openSettingsButton.GetComponent<RectTransform>(), 600f, 86f, cardPadX);
             _openSettingsButton.onClick.AddListener(OpenSettings);
 
-            // 8. Exit Action: THOÁT GAME (Taller Button)
+            // 7. Exit Action: THOÁT GAME (Đồng bộ viền đinh tán + Đỏ Rượu Cảnh Báo)
             _quitButton = UguiThemeFactory.CreateThemedButton(
                 "QuitButton",
                 cardRt,
                 "THOÁT GAME",
-                neutralBtnSprite,
-                BtnQuitColor,
-                22f);
+                dangerBtnSprite,
+                Color.white,
+                21f);
             StyleOrnateMenuButton(
                 _quitButton,
-                neutralBtnSprite,
+                dangerBtnSprite,
                 iconQuit,
-                42f,
+                38f,
                 1.0f,
-                BtnQuitColor,
+                Color.white,
                 new Color(0.17f, 0.09f, 0.11f, 0.95f),
-                new Color(0.75f, 0.28f, 0.30f, 0.65f),
+                new Color(0.84f, 0.34f, 0.32f, 0.78f),
                 UguiThemeFactory.EnemyCrimson);
-            SetAnchoredTopBox(_quitButton.GetComponent<RectTransform>(), 764f, 90f, cardPadX);
+            SetAnchoredTopBox(_quitButton.GetComponent<RectTransform>(), 702f, 86f, cardPadX);
             _quitButton.onClick.AddListener(OnClickQuit);
 
             // Inline error feedback message
@@ -673,19 +688,19 @@ namespace CrownlessWarband.Presentation.UI
                 ErrorTextColor,
                 TextAnchor.MiddleCenter,
                 FontStyle.Normal);
-            SetAnchoredTopBox(_menuErrorText.rectTransform, 864f, 28f, cardPadX);
+            SetAnchoredTopBox(_menuErrorText.rectTransform, 808f, 26f, cardPadX);
             _menuErrorText.gameObject.SetActive(false);
 
             // Card Bottom Tactical Tag
             TextMeshProUGUI cardTag = UguiThemeFactory.CreateTmpText(
                 "CardTacticalTag",
                 cardRt,
-                "SQUAD AI   •   EXPLAINABLE UTILITY AI   •   3x3 FORMATION",
+                "CHIẾN THUẬT ĐỘI HÌNH 3×3   •   AI CHIẾN ĐẤU THÔNG MINH",
                 12f,
                 UguiThemeFactory.TextMuted,
                 TextAnchor.MiddleCenter,
                 FontStyle.Normal);
-            cardTag.characterSpacing = 0.8f;
+            cardTag.characterSpacing = 0.6f;
             SetAnchoredBottomBox(cardTag.rectTransform, 40f, 24f, cardPadX);
 
             // Full-Width Bottom Footer Bar (Unified Pixel-2D Theme)
@@ -703,15 +718,15 @@ namespace CrownlessWarband.Presentation.UI
             footerRt.sizeDelta = new Vector2(0f, 50f);
             footerRt.anchoredPosition = Vector2.zero;
 
-            TextMeshProUGUI shortcutsText = UguiThemeFactory.CreateTmpText(
+            _footerShortcutsText = UguiThemeFactory.CreateTmpText(
                 "FooterShortcutsText",
                 footerRt,
-                "[F1–F7] Kịch bản Demo AI   •   [F3] Explainable AI   •   [F8] Debug Sandbox   •   v2.0",
+                "The Crownless Warband   •   v2.1   •   [ESC] Cài Đặt Hệ Thống",
                 13f,
                 UguiThemeFactory.EnergyGold,
                 TextAnchor.MiddleCenter,
                 FontStyle.Normal);
-            RectTransform shortcutsRt = shortcutsText.rectTransform;
+            RectTransform shortcutsRt = _footerShortcutsText.rectTransform;
             shortcutsRt.anchorMin = new Vector2(0f, 0f);
             shortcutsRt.anchorMax = new Vector2(1f, 1f);
             shortcutsRt.offsetMin = new Vector2(36f, 0f);
@@ -732,7 +747,7 @@ namespace CrownlessWarband.Presentation.UI
             dimmer.raycastTarget = true;
             StretchFull(dimmer.rectTransform);
 
-            // Centered Unified Pixel-2D Modal (700 x 680)
+            // Centered Unified Pixel-2D Modal (740 x 790)
             UnityEngine.UI.Image modal = UguiThemeFactory.CreateThemedPanel(
                 "SettingsModal",
                 dimmer.rectTransform,
@@ -744,10 +759,10 @@ namespace CrownlessWarband.Presentation.UI
             modalRt.anchorMin = new Vector2(0.5f, 0.5f);
             modalRt.anchorMax = new Vector2(0.5f, 0.5f);
             modalRt.pivot = new Vector2(0.5f, 0.5f);
-            modalRt.sizeDelta = new Vector2(700f, 680f);
+            modalRt.sizeDelta = new Vector2(740f, 790f);
             modalRt.anchoredPosition = Vector2.zero;
 
-            const float padX = 56f;
+            const float padX = 52f;
 
             TextMeshProUGUI header = UguiThemeFactory.CreateTmpText(
                 "Header",
@@ -761,7 +776,7 @@ namespace CrownlessWarband.Presentation.UI
                 header,
                 new Color(1.00f, 0.94f, 0.65f, 1f),
                 new Color(0.92f, 0.54f, 0.04f, 1f));
-            SetAnchoredTopBox(header.rectTransform, 44f, 40f, padX);
+            SetAnchoredTopBox(header.rectTransform, 38f, 40f, padX);
 
             UnityEngine.UI.Image headerLine = UguiThemeFactory.CreatePanel(
                 "HeaderDivider",
@@ -769,74 +784,104 @@ namespace CrownlessWarband.Presentation.UI
                 new Color(0.98f, 0.78f, 0.18f, 0.40f),
                 false);
             headerLine.raycastTarget = false;
-            SetAnchoredTopBox(headerLine.rectTransform, 92f, 2f, padX);
+            SetAnchoredTopBox(headerLine.rectTransform, 86f, 2f, padX);
 
-            // Section 1: SFX
-            TextMeshProUGUI sfxSection = UguiThemeFactory.CreateTmpText(
+            // Section 1: Audio (SFX + BGM)
+            TextMeshProUGUI audioSection = UguiThemeFactory.CreateTmpText(
                 "SfxSectionTitle",
                 modalRt,
-                "1. ÂM THANH (SFX)",
+                "1. ÂM THANH",
                 14f,
                 UguiThemeFactory.AllyCyan,
                 TextAnchor.MiddleLeft,
                 FontStyle.Normal);
-            SetAnchoredTopBox(sfxSection.rectTransform, 108f, 24f, padX);
+            SetAnchoredTopBox(audioSection.rectTransform, 104f, 24f, padX);
 
-            RectTransform sfxRow1 = UguiThemeFactory.CreateRect("SfxToggleRow", modalRt);
-            SetAnchoredTopBox(sfxRow1, 140f, 52f, padX);
+            RectTransform sfxRow = UguiThemeFactory.CreateRect("SfxVolumeRow", modalRt);
+            SetAnchoredTopBox(sfxRow, 134f, 46f, padX);
 
             TextMeshProUGUI sfxLabel = UguiThemeFactory.CreateTmpText(
                 "SfxLabel",
-                sfxRow1,
-                "Hiệu ứng Âm thanh (SFX)",
-                17f,
-                UguiThemeFactory.TextPrimary,
-                TextAnchor.MiddleLeft,
-                FontStyle.Normal);
-            SetLeftAnchoredBox(sfxLabel.rectTransform, 0f, 290f, 52f);
-
-            _sfxToggleButton = UguiThemeFactory.CreateThemedButton(
-                "SfxToggleButton",
-                sfxRow1,
-                "SFX: BẬT",
-                UguiThemeFactory.GetNeutralButtonSprite(),
-                BtnPositiveColor,
-                16f);
-            _sfxToggleLabel = _sfxToggleButton.GetComponentInChildren<TextMeshProUGUI>();
-            SetRightAnchoredBox(_sfxToggleButton.GetComponent<RectTransform>(), 0f, 190f, 52f);
-            _sfxToggleButton.onClick.AddListener(OnClickToggleSfx);
-
-            RectTransform sfxRow2 = UguiThemeFactory.CreateRect("SfxVolumeRow", modalRt);
-            SetAnchoredTopBox(sfxRow2, 204f, 38f, padX);
-
-            TextMeshProUGUI volLabel = UguiThemeFactory.CreateTmpText(
-                "VolumeLabel",
-                sfxRow2,
-                "Âm lượng",
+                sfxRow,
+                "Hiệu ứng (SFX)",
                 16f,
                 UguiThemeFactory.TextPrimary,
                 TextAnchor.MiddleLeft,
                 FontStyle.Normal);
-            SetLeftAnchoredBox(volLabel.rectTransform, 0f, 120f, 38f);
+            SetLeftAnchoredBox(sfxLabel.rectTransform, 0f, 168f, 44f);
 
-            _sfxVolumeSlider = UguiThemeFactory.CreateSlider("SfxVolumeSlider", sfxRow2, 0f, 1f, _sfxVolume);
+            _sfxVolumeSlider = UguiThemeFactory.CreateSlider("SfxVolumeSlider", sfxRow, 0f, 1f, _sfxVolume);
             RectTransform sliderRt = _sfxVolumeSlider.GetComponent<RectTransform>();
             sliderRt.anchorMin = new Vector2(0f, 0.5f);
             sliderRt.anchorMax = new Vector2(1f, 0.5f);
             sliderRt.pivot = new Vector2(0.5f, 0.5f);
-            sliderRt.offsetMin = new Vector2(130f, -14f);
-            sliderRt.offsetMax = new Vector2(-68f, 14f);
+            sliderRt.offsetMin = new Vector2(174f, -14f);
+            sliderRt.offsetMax = new Vector2(-158f, 14f);
             _sfxVolumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
 
             _sfxVolumeValueText = UguiThemeFactory.CreateTmpText(
                 "VolumePercentText",
-                sfxRow2,
+                sfxRow,
                 "50%",
                 15f,
                 UguiThemeFactory.EnergyGold,
                 TextAnchor.MiddleRight,
                 FontStyle.Normal);
-            SetRightAnchoredBox(_sfxVolumeValueText.rectTransform, 0f, 58f, 38f);
+            SetRightAnchoredBox(_sfxVolumeValueText.rectTransform, 94f, 54f, 40f);
+
+            _sfxToggleButton = UguiThemeFactory.CreateThemedButton(
+                "SfxToggleButton",
+                sfxRow,
+                "BẬT",
+                UguiThemeFactory.GetNeutralButtonSprite(),
+                BtnPositiveColor,
+                15f);
+            _sfxToggleLabel = _sfxToggleButton.GetComponentInChildren<TextMeshProUGUI>();
+            SetRightAnchoredBox(_sfxToggleButton.GetComponent<RectTransform>(), 0f, 86f, 42f);
+            _sfxToggleButton.onClick.AddListener(OnClickToggleSfx);
+
+            RectTransform bgmRow = UguiThemeFactory.CreateRect("BgmVolumeRow", modalRt);
+            SetAnchoredTopBox(bgmRow, 188f, 46f, padX);
+
+            TextMeshProUGUI bgmLabel = UguiThemeFactory.CreateTmpText(
+                "BgmLabel",
+                bgmRow,
+                "Nhạc nền (BGM)",
+                16f,
+                UguiThemeFactory.TextPrimary,
+                TextAnchor.MiddleLeft,
+                FontStyle.Normal);
+            SetLeftAnchoredBox(bgmLabel.rectTransform, 0f, 168f, 44f);
+
+            _bgmVolumeSlider = UguiThemeFactory.CreateSlider("BgmVolumeSlider", bgmRow, 0f, 1f, _bgmVolume);
+            RectTransform bgmSliderRt = _bgmVolumeSlider.GetComponent<RectTransform>();
+            bgmSliderRt.anchorMin = new Vector2(0f, 0.5f);
+            bgmSliderRt.anchorMax = new Vector2(1f, 0.5f);
+            bgmSliderRt.pivot = new Vector2(0.5f, 0.5f);
+            bgmSliderRt.offsetMin = new Vector2(174f, -14f);
+            bgmSliderRt.offsetMax = new Vector2(-158f, 14f);
+            _bgmVolumeSlider.onValueChanged.AddListener(OnBgmVolumeSliderChanged);
+
+            _bgmVolumeValueText = UguiThemeFactory.CreateTmpText(
+                "BgmPercentText",
+                bgmRow,
+                "50%",
+                15f,
+                UguiThemeFactory.EnergyGold,
+                TextAnchor.MiddleRight,
+                FontStyle.Normal);
+            SetRightAnchoredBox(_bgmVolumeValueText.rectTransform, 94f, 54f, 40f);
+
+            _bgmToggleButton = UguiThemeFactory.CreateThemedButton(
+                "BgmToggleButton",
+                bgmRow,
+                "BẬT",
+                UguiThemeFactory.GetNeutralButtonSprite(),
+                BtnPositiveColor,
+                15f);
+            _bgmToggleLabel = _bgmToggleButton.GetComponentInChildren<TextMeshProUGUI>();
+            SetRightAnchoredBox(_bgmToggleButton.GetComponent<RectTransform>(), 0f, 86f, 42f);
+            _bgmToggleButton.onClick.AddListener(OnClickToggleBgm);
 
             // Section 2: Default Combat Playback Speed
             TextMeshProUGUI speedSection = UguiThemeFactory.CreateTmpText(
@@ -847,10 +892,10 @@ namespace CrownlessWarband.Presentation.UI
                 UguiThemeFactory.AllyCyan,
                 TextAnchor.MiddleLeft,
                 FontStyle.Normal);
-            SetAnchoredTopBox(speedSection.rectTransform, 258f, 24f, padX);
+            SetAnchoredTopBox(speedSection.rectTransform, 252f, 24f, padX);
 
             RectTransform speedRow = UguiThemeFactory.CreateRect("SpeedButtonsRow", modalRt);
-            SetAnchoredTopBox(speedRow, 290f, 60f, padX);
+            SetAnchoredTopBox(speedRow, 282f, 54f, padX);
 
             string[] speedLabels = new string[] { "1x", "2x", "4x" };
             for (int i = 0; i < 3; i++)
@@ -874,29 +919,29 @@ namespace CrownlessWarband.Presentation.UI
                 _speedButtons[i] = speedBtn;
             }
 
-            // Section 3: Display (PC Build)
+            // Section 3: Display
             TextMeshProUGUI displaySection = UguiThemeFactory.CreateTmpText(
                 "DisplaySectionTitle",
                 modalRt,
-                "3. HIỂN THỊ (PC BUILD)",
+                "3. HIỂN THỊ",
                 14f,
                 UguiThemeFactory.AllyCyan,
                 TextAnchor.MiddleLeft,
                 FontStyle.Normal);
-            SetAnchoredTopBox(displaySection.rectTransform, 368f, 24f, padX);
+            SetAnchoredTopBox(displaySection.rectTransform, 354f, 24f, padX);
 
             _fullscreenToggleButton = UguiThemeFactory.CreateTmpButton(
                 "FullscreenToggleButton",
                 modalRt,
-                "Toàn màn hình (Fullscreen Window)",
+                "Toàn màn hình",
                 BtnUnselectedColor,
                 16f);
             _fullscreenToggleLabel = _fullscreenToggleButton.GetComponentInChildren<TextMeshProUGUI>();
-            SetAnchoredTopBox(_fullscreenToggleButton.GetComponent<RectTransform>(), 400f, 58f, padX);
+            SetAnchoredTopBox(_fullscreenToggleButton.GetComponent<RectTransform>(), 384f, 52f, padX);
             _fullscreenToggleButton.onClick.AddListener(OnClickToggleFullscreen);
 
             RectTransform resRow = UguiThemeFactory.CreateRect("ResolutionRow", modalRt);
-            SetAnchoredTopBox(resRow, 470f, 58f, padX);
+            SetAnchoredTopBox(resRow, 448f, 52f, padX);
 
             _res1080Button = UguiThemeFactory.CreateTmpButton("Res1080Button", resRow, "1920 x 1080", BtnUnselectedColor, 16f);
             RectTransform res1080Rt = _res1080Button.GetComponent<RectTransform>();
@@ -914,17 +959,51 @@ namespace CrownlessWarband.Presentation.UI
             res720Rt.offsetMax = Vector2.zero;
             _res720Button.onClick.AddListener(() => OnClickResolution(1));
 
+            // Section 4: Data & Save Reset (left-aligned to keep safe distance from bottom-right Save & Close)
+            TextMeshProUGUI metaSection = UguiThemeFactory.CreateTmpText(
+                "MetaSectionTitle",
+                modalRt,
+                "4. DỮ LIỆU LƯU TRỮ",
+                14f,
+                UguiThemeFactory.AllyCyan,
+                TextAnchor.MiddleLeft,
+                FontStyle.Normal);
+            SetAnchoredTopBox(metaSection.rectTransform, 520f, 24f, padX);
+
+            RectTransform metaRow = UguiThemeFactory.CreateRect("MetaDangerRow", modalRt);
+            SetAnchoredTopBox(metaRow, 550f, 54f, padX);
+
+            _resetMetaButton = UguiThemeFactory.CreateTmpButton(
+                "ResetMetaButton",
+                metaRow,
+                "Xóa Dữ Liệu Tiến Trình",
+                BtnQuitColor,
+                15f);
+            _resetMetaLabel = _resetMetaButton.GetComponentInChildren<TextMeshProUGUI>();
+            SetLeftAnchoredBox(_resetMetaButton.GetComponent<RectTransform>(), 0f, 330f, 52f);
+            _resetMetaButton.onClick.AddListener(OnClickResetMetaSave);
+
+            TextMeshProUGUI metaHint = UguiThemeFactory.CreateTmpText(
+                "MetaDangerHint",
+                metaRow,
+                "Cẩn trọng: Sẽ xóa toàn bộ Cây Kỹ Năng và File Save.",
+                13.5f,
+                UguiThemeFactory.TextMuted,
+                TextAnchor.MiddleLeft,
+                FontStyle.Normal);
+            SetRightAnchoredBox(metaHint.rectTransform, 0f, 290f, 52f);
+
             // Bottom Action Row
             UnityEngine.UI.Image footerLine = UguiThemeFactory.CreatePanel(
                 "FooterDivider",
                 modalRt,
-                new Color(1f, 1f, 1f, 0.18f),
+                new Color(1f, 1f, 1f, 0.22f),
                 false);
             footerLine.raycastTarget = false;
-            SetAnchoredBottomBox(footerLine.rectTransform, 124f, 1f, padX);
+            SetAnchoredBottomBox(footerLine.rectTransform, 120f, 2f, padX);
 
             RectTransform bottomRow = UguiThemeFactory.CreateRect("BottomActionsRow", modalRt);
-            SetAnchoredBottomBox(bottomRow, 42f, 68f, padX);
+            SetAnchoredBottomBox(bottomRow, 36f, 66f, padX);
 
             _returnMainMenuButton = UguiThemeFactory.CreateThemedButton(
                 "ReturnMainMenuButton",
@@ -932,7 +1011,7 @@ namespace CrownlessWarband.Presentation.UI
                 "Quay về Main Menu",
                 UguiThemeFactory.GetNeutralButtonSprite(),
                 BtnQuitColor,
-                17f);
+                16.5f);
             RectTransform returnRt = _returnMainMenuButton.GetComponent<RectTransform>();
             returnRt.anchorMin = new Vector2(0f, 0f);
             returnRt.anchorMax = new Vector2(0.48f, 1f);
@@ -946,7 +1025,7 @@ namespace CrownlessWarband.Presentation.UI
                 "Lưu & Đóng",
                 UguiThemeFactory.GetGoldButtonSprite(),
                 Color.white,
-                19f);
+                18.5f);
             RectTransform saveCloseRt = _saveCloseButton.GetComponent<RectTransform>();
             saveCloseRt.anchorMin = new Vector2(0.52f, 0f);
             saveCloseRt.anchorMax = new Vector2(1f, 1f);
@@ -957,9 +1036,17 @@ namespace CrownlessWarband.Presentation.UI
 
         private void SyncSettingsModalControls()
         {
+            if (_returnMainMenuButton != null && _saveCloseButton != null)
+            {
+                RectTransform returnRt = _returnMainMenuButton.GetComponent<RectTransform>();
+                RectTransform saveRt = _saveCloseButton.GetComponent<RectTransform>();
+                returnRt.anchorMax = new Vector2(0.48f, 1f);
+                saveRt.anchorMin = new Vector2(0.52f, 0f);
+            }
+
             if (_sfxToggleButton != null && _sfxToggleLabel != null)
             {
-                _sfxToggleLabel.text = _isMuted ? "SFX: TẮT" : "SFX: BẬT";
+                _sfxToggleLabel.text = _isMuted ? "TẮT" : "BẬT";
                 SetButtonColor(_sfxToggleButton, _isMuted ? BtnMutedColor : BtnPositiveColor);
             }
 
@@ -974,6 +1061,23 @@ namespace CrownlessWarband.Presentation.UI
                 _sfxVolumeValueText.text = $"{pct}%";
             }
 
+            if (_bgmToggleButton != null && _bgmToggleLabel != null)
+            {
+                _bgmToggleLabel.text = _isBgmMuted ? "TẮT" : "BẬT";
+                SetButtonColor(_bgmToggleButton, _isBgmMuted ? BtnMutedColor : BtnPositiveColor);
+            }
+
+            if (_bgmVolumeSlider != null)
+            {
+                _bgmVolumeSlider.SetValueWithoutNotify(_bgmVolume);
+            }
+
+            if (_bgmVolumeValueText != null)
+            {
+                int bgmPct = Mathf.RoundToInt(_bgmVolume * 100f);
+                _bgmVolumeValueText.text = $"{bgmPct}%";
+            }
+
             for (int i = 0; i < _speedButtons.Length; i++)
             {
                 if (_speedButtons[i] == null) continue;
@@ -984,8 +1088,8 @@ namespace CrownlessWarband.Presentation.UI
             if (_fullscreenToggleButton != null && _fullscreenToggleLabel != null)
             {
                 _fullscreenToggleLabel.text = _isFullscreen
-                    ? "Toàn màn hình (Fullscreen Window)"
-                    : "Cửa sổ (Windowed)";
+                    ? "Chế độ: Toàn màn hình"
+                    : "Chế độ: Cửa sổ";
                 SetButtonColor(_fullscreenToggleButton, _isFullscreen ? BtnActiveColor : BtnUnselectedColor);
             }
 
@@ -998,15 +1102,67 @@ namespace CrownlessWarband.Presentation.UI
             {
                 SetButtonColor(_res720Button, _resIndex == 1 ? BtnActiveColor : BtnUnselectedColor);
             }
+
+            if (_resetMetaButton != null && _resetMetaLabel != null)
+            {
+                _resetMetaLabel.text = _resetMetaConfirmPending
+                    ? "BẤM LẦN NỮA ĐỂ XÓA VĨNH VIỄN!"
+                    : "Xóa Dữ Liệu Tiến Trình";
+                SetButtonColor(_resetMetaButton, _resetMetaConfirmPending ? UguiThemeFactory.EnemyCrimson : BtnQuitColor);
+            }
         }
 
-        private void OnClickRandomSeed()
+        private void OnClickToggleBgm()
+        {
+            _isBgmMuted = !_isBgmMuted;
+            PlayClickSfx();
+            EnsureSandboxController();
+            if (sandboxController != null && sandboxController.AudioManager != null)
+            {
+                sandboxController.AudioManager.IsBgmMuted = _isBgmMuted;
+                sandboxController.AudioManager.ApplyBgmSettings();
+            }
+            SyncSettingsModalControls();
+        }
+
+        private void OnBgmVolumeSliderChanged(float value)
+        {
+            _bgmVolume = Mathf.Clamp01(value);
+            EnsureSandboxController();
+            if (sandboxController != null && sandboxController.AudioManager != null)
+            {
+                sandboxController.AudioManager.BgmVolume = _bgmVolume;
+                sandboxController.AudioManager.ApplyBgmSettings();
+            }
+
+            if (_bgmVolumeValueText != null)
+            {
+                int pct = Mathf.RoundToInt(_bgmVolume * 100f);
+                _bgmVolumeValueText.text = $"{pct}%";
+            }
+        }
+
+        private void OnClickResetMetaSave()
         {
             PlayClickSfx();
-            if (_seedInput != null)
+            EnsureSandboxController();
+            if (!_resetMetaConfirmPending)
             {
-                int randSeed = UnityEngine.Random.Range(100000, 1000000);
-                _seedInput.text = randSeed.ToString();
+                _resetMetaConfirmPending = true;
+                SyncSettingsModalControls();
+                return;
+            }
+
+            _resetMetaConfirmPending = false;
+            sandboxController?.ResetMetaSave();
+            RefreshMainMenuState();
+            if (_resetMetaLabel != null)
+            {
+                _resetMetaLabel.text = "ĐÃ XÓA SẠCH TẤT CẢ FILE SAVE";
+            }
+            if (_resetMetaButton != null)
+            {
+                SetButtonColor(_resetMetaButton, BtnUnselectedColor);
             }
         }
 
@@ -1016,22 +1172,13 @@ namespace CrownlessWarband.Presentation.UI
             PlayClickSfx();
             if (sandboxController == null) return;
 
-            int parsedSeed = 0;
-            if (_seedInput != null && !string.IsNullOrWhiteSpace(_seedInput.text))
-            {
-                if (!int.TryParse(_seedInput.text.Trim(), out parsedSeed))
-                {
-                    parsedSeed = 0;
-                }
-            }
-
             if (_menuErrorText != null)
             {
                 _menuErrorText.text = string.Empty;
                 _menuErrorText.gameObject.SetActive(false);
             }
 
-            sandboxController.StartNewRun(parsedSeed);
+            sandboxController.StartNewProfileToHub();
         }
 
         private void OnClickContinue()
@@ -1039,6 +1186,13 @@ namespace CrownlessWarband.Presentation.UI
             EnsureSandboxController();
             PlayClickSfx();
             if (sandboxController == null) return;
+
+            SaveSlotModalView saveModal = FindFirstObjectByType<SaveSlotModalView>();
+            if (saveModal != null)
+            {
+                saveModal.OpenLoadMode();
+                return;
+            }
 
             bool loaded = sandboxController.ContinueSavedRun();
             if (!loaded && _menuErrorText != null)
@@ -1378,7 +1532,7 @@ namespace CrownlessWarband.Presentation.UI
                     iconRt.anchorMax = new Vector2(0f, 0.5f);
                     iconRt.pivot = new Vector2(0f, 0.5f);
                     iconRt.sizeDelta = new Vector2(iconSize, iconSize);
-                    iconRt.anchoredPosition = new Vector2(38f, 0f);
+                    iconRt.anchoredPosition = new Vector2(46f, 0f);
                 }
 
                 TextMeshProUGUI labelText = button.GetComponentInChildren<TextMeshProUGUI>();
@@ -1387,8 +1541,8 @@ namespace CrownlessWarband.Presentation.UI
                     labelText.alignment = TextAlignmentOptions.Left;
                     labelText.characterSpacing = charSpacing;
                     RectTransform labelRt = labelText.rectTransform;
-                    labelRt.offsetMin = new Vector2(iconSprite != null ? 88f : 38f, 6f);
-                    labelRt.offsetMax = new Vector2(-28f, -6f);
+                    labelRt.offsetMin = new Vector2(iconSprite != null ? 96f : 44f, 6f);
+                    labelRt.offsetMax = new Vector2(-36f, -6f);
                 }
             }
             else
@@ -1420,7 +1574,7 @@ namespace CrownlessWarband.Presentation.UI
             Texture2D tex = Resources.Load<Texture2D>(resourcePath);
             if (tex != null)
             {
-                tex.filterMode = FilterMode.Bilinear;
+                tex.filterMode = resourcePath.Contains("Backdrop") ? FilterMode.Bilinear : FilterMode.Point;
                 tex.wrapMode = TextureWrapMode.Clamp;
                 cache = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, 100f);
                 cache.name = resourcePath;

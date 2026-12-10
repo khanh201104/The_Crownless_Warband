@@ -59,14 +59,14 @@ namespace CrownlessWarband.Presentation.BattleView
                 GameObject floorObj = new GameObject("TileFloor");
                 floorObj.transform.SetParent(transform, false);
                 floorObj.transform.localPosition = new Vector3(0f, -0.54f, 0f);
-                floorObj.transform.localScale = new Vector3(0.68f, 0.66f, 1f);
+                floorObj.transform.localScale = new Vector3(0.78f, 0.74f, 1f);
                 _floorRenderer = floorObj.AddComponent<SpriteRenderer>();
                 _floorRenderer.sortingOrder = -5;
 
                 GameObject borderObj = new GameObject("TileBorder");
                 borderObj.transform.SetParent(transform, false);
                 borderObj.transform.localPosition = new Vector3(0f, -0.54f, 0f);
-                borderObj.transform.localScale = new Vector3(0.68f, 0.66f, 1f);
+                borderObj.transform.localScale = new Vector3(0.78f, 0.74f, 1f);
                 _borderRenderer = borderObj.AddComponent<SpriteRenderer>();
                 _borderRenderer.sortingOrder = -4;
 
@@ -183,13 +183,13 @@ namespace CrownlessWarband.Presentation.BattleView
         {
             if (team == TeamSide.Player)
             {
-                borderColor = new Color(0.84f, 0.96f, 1.00f, 0.30f);
-                floorColor = new Color(0.68f, 0.92f, 1.00f, 0.06f);
+                borderColor = new Color(0.28f, 0.90f, 1.00f, 0.88f);
+                floorColor = new Color(0.06f, 0.14f, 0.24f, 0.42f);
             }
             else
             {
-                borderColor = new Color(1.00f, 0.88f, 0.78f, 0.12f);
-                floorColor = new Color(1.00f, 0.82f, 0.72f, 0.02f);
+                borderColor = new Color(1.00f, 0.44f, 0.36f, 0.72f);
+                floorColor = new Color(0.28f, 0.06f, 0.05f, 0.30f);
             }
         }
 
@@ -207,10 +207,10 @@ namespace CrownlessWarband.Presentation.BattleView
             const float topInset = 0.18f;
             const float minV = 0.08f;
             const float maxV = 0.92f;
-            const float strokeX = 0.028f;
-            const float strokeY = 0.055f;
-            const float cornerArmU = 0.24f;
-            const float cornerArmV = 0.30f;
+            const float strokeX = 0.036f;
+            const float strokeY = 0.068f;
+            const float cornerArmU = 0.30f;
+            const float cornerArmV = 0.36f;
 
             for (int y = 0; y < TexHeight; y++)
             {
