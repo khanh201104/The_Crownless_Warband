@@ -129,10 +129,8 @@ InitTestScene*.unity*
 /BattleReplays/
 *.save.json
 
-# 3b. Bỏ qua third-party art tools checkout (chứa .git riêng và output tạm ngoài Assets/)
-/Tools/pixelfx/
-/Tools/pixelfx/records/
-/Tools/pixelfx/sheets/
+# 3b. Bỏ qua toàn bộ thư mục Tools & ArtWorkspace ngoài Assets/
+/Tools/
 /ArtWorkspace/
 
 # 4. File rác hệ điều hành & biến môi trường bí mật (API keys)
