@@ -194,6 +194,33 @@ namespace CrownlessWarband.Core.Battle
                 Description = $"Phase changed to {TurnPhase.AutoCombat}."
             });
 
+            // Iron Bulwark (Bạc): Khi bắt đầu vào trận chiến (sau khi xếp xong đội hình), toàn bộ đồng minh đứng ở Hàng Trước nhận Giáp 15% Max HP
+            if (state.CurrentTurn == 1 && !state.IronBulwarkApplied && state.HasRelic(RelicType.IronBulwark))
+            {
+                state.IronBulwarkApplied = true;
+                for (int i = 0; i < state.Units.Count; i++)
+                {
+                    UnitState ally = state.Units[i];
+                    if (ally == null || !ally.IsAlive || ally.Team != TeamSide.Player) continue;
+                    if (ally.Position.Row != RowType.Front) continue;
+
+                    int startShield = Math.Max(1, (int)Math.Round(ally.MaxHP * 0.15, MidpointRounding.AwayFromZero));
+                    ally.Shield += startShield;
+                    state.TrackShieldPeak(ally.InstanceId, ally.Shield);
+                    state.RecordRelicImpact(RelicType.IronBulwark, shield: startShield, triggers: 1);
+                    state.EnqueueEvent(new CombatEvent
+                    {
+                        EventType = CombatEventType.ShieldApplied,
+                        TurnNumber = state.CurrentTurn,
+                        SourceUnitId = "RELIC_IRON_BULWARK",
+                        TargetUnitId = ally.InstanceId,
+                        SkillName = "Iron Bulwark",
+                        Value = startShield,
+                        Description = $"[Iron Bulwark] {ally.Name} gains {startShield} starting Shield (Frontline)."
+                    });
+                }
+            }
+
             List<UnitState> turnQueue = state.GetTurnOrderQueue();
             // Warband Ascendancy (Kim Cương): Lượt 1 toàn đội +4 SPD khi sắp xếp thứ tự hành động
             if (state.CurrentTurn == 1 && state.HasRelic(RelicType.WarbandAscendancy))
@@ -288,6 +315,7 @@ namespace CrownlessWarband.Core.Battle
                     var u = state.Units[i];
                     if (u != null && u.IsAlive)
                     {
+                        if (state.IsCheatGodModeEnabled && u.Team == TeamSide.Player) continue;
                         int dmg = Math.Max(1, (int)Math.Round(u.MaxHP * 0.04, MidpointRounding.AwayFromZero));
                         if (u.Shield > 0)
                         {
@@ -419,6 +447,7 @@ namespace CrownlessWarband.Core.Battle
                     var u = state.Units[i];
                     if (u != null && u.IsAlive)
                     {
+                        if (state.IsCheatGodModeEnabled && u.Team == TeamSide.Player) continue;
                         u.CurrentHP = Math.Max(0, u.CurrentHP - fatigue);
                         if (u.CurrentHP == 0)
                         {

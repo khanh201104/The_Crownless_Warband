@@ -43,6 +43,8 @@ namespace CrownlessWarband.Core.Battle
         public HashSet<string> ChronoEchoUsedUnitIds = new HashSet<string>();
         public HashSet<string> AscendancyDiscountUsedUnitIds = new HashSet<string>();
         public bool PhoenixStandardUsed = false;
+        public bool IronBulwarkApplied = false;
+        public bool IsCheatGodModeEnabled = false;
         public int AscendancySkillCounter = 0;
         public int AscendancyStacks = 0;
         public int CombatRngCounter = 0;

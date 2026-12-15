@@ -161,7 +161,8 @@ namespace CrownlessWarband.Presentation.UI
             if (!keepOpenInBattlePrep &&
                 sandboxController.ScreenMode != SandboxScreenMode.FormationPrep &&
                 sandboxController.ScreenMode != SandboxScreenMode.CampaignMap &&
-                sandboxController.ScreenMode != SandboxScreenMode.WarbandHub)
+                sandboxController.ScreenMode != SandboxScreenMode.WarbandHub &&
+                sandboxController.ScreenMode != SandboxScreenMode.PostBattleReward)
             {
                 Close();
                 return;

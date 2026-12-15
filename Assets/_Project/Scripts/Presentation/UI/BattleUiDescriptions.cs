@@ -91,7 +91,7 @@ namespace CrownlessWarband.Presentation.UI
                 case "p_g_s1":
                     return "Chắn đòn hộ đồng đội yếu nhất (ưu tiên đồng đội lộ tuyến) trong <color=#62E0FF>2 lượt</color>.";
                 case "p_g_s2":
-                    return "Tạo <color=#62E0FF>Giáp bằng 200% ATK</color> cho bản thân.";
+                    return "Tạo <color=#62E0FF>Giáp bằng 220% DEF</color> cho bản thân.";
                 case "p_v_basic":
                     return "Đánh một mục tiêu trực diện, gây <color=#FFD144>100% ATK</color> sát thương & hồi <color=#FFD144>+20 EN</color>.";
                 case "p_v_s1":

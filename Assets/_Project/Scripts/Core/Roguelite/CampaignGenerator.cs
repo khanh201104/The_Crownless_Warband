@@ -344,7 +344,7 @@ namespace CrownlessWarband.Core.Roguelite
                     return tier == RewardTier.Diamond ? 40 : (tier == RewardTier.Gold ? 25 : 15);
 
                 case UpgradeRewardType.BoostMedicHealPower:
-                    return tier == RewardTier.Diamond ? 32 : (tier == RewardTier.Gold ? 20 : 12);
+                    return tier == RewardTier.Diamond ? 22 : (tier == RewardTier.Gold ? 14 : 8);
 
                 case UpgradeRewardType.BoostGuardianDefense:
                     return tier == RewardTier.Diamond ? 18 : (tier == RewardTier.Gold ? 11 : 6);
@@ -987,7 +987,6 @@ namespace CrownlessWarband.Core.Roguelite
 
             // Nạp các unit còn sống và reset các trạng thái tạm thời giữa các trận
             bool hasManaWellspring = run.HasRelic(RelicType.ManaWellspring);
-            bool hasIronBulwark = run.HasRelic(RelicType.IronBulwark);
             int wellspringEnergy = hasManaWellspring ? 15 : 0;
 
             for (int i = 0; i < run.PlayerRoster.Count; i++)
@@ -1013,14 +1012,8 @@ namespace CrownlessWarband.Core.Roguelite
                     battle.RecordRelicImpact(RelicType.ManaWellspring, energy: 15, triggers: 1);
                 }
 
-                // Iron Bulwark (Bạc): Đầu trận, toàn bộ Hàng Trước nhận Giáp 15% Max HP
-                if (hasIronBulwark && unit.Position.Row == RowType.Front)
-                {
-                    int startShield = Math.Max(1, (int)Math.Round(unit.MaxHP * 0.15, MidpointRounding.AwayFromZero));
-                    unit.Shield += startShield;
-                    battle.TrackShieldPeak(unit.InstanceId, unit.Shield);
-                    battle.RecordRelicImpact(RelicType.IronBulwark, shield: startShield, triggers: 1);
-                }
+                // Lưu ý: Iron Bulwark được kích hoạt tại TurnManager.ExecuteAutoCombatPhase (đầu Turn 1)
+                // sau khi người chơi hoàn tất việc kéo thả đội hình trước trận.
 
                 unit.IsStunned = false;
                 unit.IsMarked = false;
@@ -1110,7 +1103,7 @@ namespace CrownlessWarband.Core.Roguelite
             guardian.BaseThreat = 20f;
             guardian.Skills.Add(new SkillInstance("p_g_basic", "Shield Strike", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f));
             guardian.Skills.Add(new SkillInstance("p_g_s1", "Protect Ally", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleAlly, SkillEffectType.ProtectAlly, 0, 2, 1.0f));
-            guardian.Skills.Add(new SkillInstance("p_g_s2", "Bastion Shield", SkillSlotType.Skill2, SkillControlMode.Auto, SkillTargetType.Self, SkillEffectType.Shield, 20, 2, 2.0f));
+            guardian.Skills.Add(new SkillInstance("p_g_s2", "Bastion Shield", SkillSlotType.Skill2, SkillControlMode.Auto, SkillTargetType.Self, SkillEffectType.Shield, 20, 2, 2.2f));
             roster.Add(guardian);
 
             // Vanguard — Roy (Front[1])
@@ -1716,6 +1709,11 @@ namespace CrownlessWarband.Core.Roguelite
         {
             ComputeDifficultyScales(floorIndex, corruptionLevel, CampaignNodeType.Combat, hasCursedCrown,
                 out double hpScale, out double atkScale, out int defBonus, out _);
+
+            // Tăng nhẹ độ khó nhóm quái thường (+12% HP, +10% ATK, +2 DEF) để trận thường bớt quá dễ
+            hpScale *= 1.12;
+            atkScale *= 1.10;
+            defBonus += 2;
 
             // 1. Enemy Vanguard — Orc Raider (Front[1])
             var vanguard = new UnitState("e_van", "Orc Raider", TeamSide.Enemy, UnitRole.Vanguard,

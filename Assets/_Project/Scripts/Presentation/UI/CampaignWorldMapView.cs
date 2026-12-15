@@ -60,7 +60,12 @@ namespace CrownlessWarband.Presentation.UI
             BrokenCrown = 9,
             RuneStone = 10,
             RuinWall = 11,
-            Reeds = 12
+            Reeds = 12,
+            PineTree = 13,
+            Watchtower = 14,
+            StoneWell = 15,
+            Brazier = 16,
+            BarrelCrate = 17
         }
 
         private enum MapStructureTemplate
@@ -101,6 +106,9 @@ namespace CrownlessWarband.Presentation.UI
         private static Tile _tileFlowerStone;
         private static Tile _tileCobbleRoad;
         private static readonly Tile[] _tileCobbleRoadVariants = new Tile[4];
+        private static Tile _tileRoadPlaza;
+        private static Tile _tileCliffTerraceTop;
+        private static Tile _tileCliffTerraceBottom;
         private static Tile _tileWater;
         private static Tile _tileWaterShore;
         private static Tile _tilePropTree;
@@ -115,19 +123,30 @@ namespace CrownlessWarband.Presentation.UI
         private static Tile _tilePropRuneStone;
         private static Tile _tilePropRuinWall;
         private static Tile _tilePropReeds;
+        private static Tile _tilePropPineTree;
+        private static Tile _tilePropWatchtower;
+        private static Tile _tilePropStoneWell;
+        private static Tile _tilePropBrazier;
+        private static Tile _tilePropBarrelCrate;
         private static bool _tilesInitialized;
 
-        // Runtime cached autotile overhang, shoreline & wooden bridge overlays (Top-Down Glades style)
+        // Runtime cached autotile overhang, shoreline, 2.5D terrace & arched bridge overlays
         private static readonly Dictionary<int, Tile> _roadFringeTileCache = new Dictionary<int, Tile>(64);
         private static readonly Dictionary<int, Tile> _shorelineTileCache = new Dictionary<int, Tile>(128);
         private static readonly Dictionary<int, Tile> _bridgeTileCache = new Dictionary<int, Tile>(32);
-        private static Color32 _sampledGrassBaseColor = new Color32(167, 202, 76, 255);
+        private static readonly Dictionary<int, Tile> _terraceTileCache = new Dictionary<int, Tile>(192);
+        private static Color32 _sampledGrassBaseColor = new Color32(152, 162, 49, 255);
         private static Sprite[] _cachedKalvinWalkFrames;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticMapCaches()
         {
             _cachedKalvinWalkFrames = null;
+            _tilesInitialized = false;
+            _roadFringeTileCache.Clear();
+            _shorelineTileCache.Clear();
+            _bridgeTileCache.Clear();
+            _terraceTileCache.Clear();
         }
 
         [SerializeField] private BattleSandboxController sandboxController;
@@ -267,8 +286,11 @@ namespace CrownlessWarband.Presentation.UI
         {
             EnsureReferences();
 
+            bool showBehindEventReward = sandboxController != null &&
+                                         sandboxController.ScreenMode == SandboxScreenMode.PostBattleReward &&
+                                         sandboxController.CurrentState == null;
             bool shouldShow = sandboxController != null &&
-                              sandboxController.ScreenMode == SandboxScreenMode.CampaignMap &&
+                              (sandboxController.ScreenMode == SandboxScreenMode.CampaignMap || showBehindEventReward) &&
                               !sandboxController.IsDebugMode;
 
             bool canvasActive = _worldMapCanvas != null && _worldMapCanvas.gameObject.activeSelf;
@@ -378,6 +400,9 @@ namespace CrownlessWarband.Presentation.UI
             _tileCobbleRoadVariants[1] = LoadPixelTileOptional("Tile_CobbleRoad_1", new Vector2(0.5f, 0.5f)) ?? _tileCobbleRoad;
             _tileCobbleRoadVariants[2] = LoadPixelTileOptional("Tile_CobbleRoad_2", new Vector2(0.5f, 0.5f)) ?? _tileCobbleRoad;
             _tileCobbleRoadVariants[3] = LoadPixelTileOptional("Tile_CobbleRoad_3", new Vector2(0.5f, 0.5f)) ?? _tileCobbleRoad;
+            _tileRoadPlaza = LoadPixelTileOptional("Tile_RoadPlaza", new Vector2(0.5f, 0.5f));
+            _tileCliffTerraceTop = LoadPixelTileOptional("Tile_CliffTerrace_Top", new Vector2(0.5f, 0.5f));
+            _tileCliffTerraceBottom = LoadPixelTileOptional("Tile_CliffTerrace_Bottom", new Vector2(0.5f, 0.5f));
 
             if (_tileGrass != null && _tileGrass.sprite != null && _tileGrass.sprite.texture != null && _tileGrass.sprite.texture.isReadable)
             {
@@ -392,22 +417,30 @@ namespace CrownlessWarband.Presentation.UI
 
             _tileWater = LoadPixelTile("Tile_Water", new Vector2(0.5f, 0.5f));
             _tileWaterShore = LoadPixelTile("Tile_WaterShore", new Vector2(0.5f, 0.5f));
-            _tilePropTree = LoadPixelTile("Prop_Tree", new Vector2(0.5f, 0.35f));
-            _tilePropRock = LoadPixelTile("Prop_Rock", new Vector2(0.5f, 0.5f));
-            _tilePropBushSign = LoadPixelTile("Prop_BushSign", new Vector2(0.5f, 0.5f));
-            _tilePropPillar = LoadPixelTile("Prop_Pillar", new Vector2(0.5f, 0.35f));
-            _tilePropStump = LoadPixelTile("Prop_Stump", new Vector2(0.5f, 0.50f));
-            _tilePropCampfire = LoadPixelTile("Prop_Campfire", new Vector2(0.5f, 0.45f));
-            _tilePropWarBanner = LoadPixelTile("Prop_WarBanner", new Vector2(0.5f, 0.38f));
-            _tilePropSupplyCart = LoadPixelTile("Prop_SupplyCart", new Vector2(0.5f, 0.45f));
-            _tilePropBrokenCrown = LoadPixelTile("Prop_BrokenCrown", new Vector2(0.5f, 0.42f));
-            _tilePropRuneStone = LoadPixelTile("Prop_RuneStone", new Vector2(0.5f, 0.36f));
-            _tilePropRuinWall = LoadPixelTile("Prop_RuinWall", new Vector2(0.5f, 0.42f));
-            _tilePropReeds = LoadPixelTile("Prop_Reeds", new Vector2(0.5f, 0.40f));
+
+            // Harmonized world-tile PPU per prop (lower PPU = larger on map, higher PPU = smaller)
+            // Reference: 1 ground tile = 64px @ 80 PPU; hero Kalvin ≈ 1.1 tiles tall
+            _tilePropTree        = LoadPixelTile("Prop_Tree",        new Vector2(0.5f, 0.28f), 68f);
+            _tilePropPineTree    = LoadPixelTile("Prop_PineTree",    new Vector2(0.5f, 0.24f), 62f);
+            _tilePropWatchtower  = LoadPixelTile("Prop_Watchtower",  new Vector2(0.5f, 0.22f), 56f);
+            _tilePropStoneWell   = LoadPixelTile("Prop_StoneWell",   new Vector2(0.5f, 0.34f), 80f);
+            _tilePropCampfire    = LoadPixelTile("Prop_Campfire",    new Vector2(0.5f, 0.40f), 66f);
+            _tilePropSupplyCart  = LoadPixelTile("Prop_SupplyCart",  new Vector2(0.5f, 0.42f), 74f);
+            _tilePropBarrelCrate = LoadPixelTile("Prop_BarrelCrate", new Vector2(0.5f, 0.42f), 102f);
+            _tilePropBrazier     = LoadPixelTile("Prop_Brazier",     new Vector2(0.5f, 0.32f), 96f);
+            _tilePropPillar      = LoadPixelTile("Prop_Pillar",      new Vector2(0.5f, 0.30f), 72f);
+            _tilePropRuinWall    = LoadPixelTile("Prop_RuinWall",    new Vector2(0.5f, 0.38f), 72f);
+            _tilePropRuneStone   = LoadPixelTile("Prop_RuneStone",   new Vector2(0.5f, 0.30f), 70f);
+            _tilePropWarBanner   = LoadPixelTile("Prop_WarBanner",   new Vector2(0.5f, 0.32f), 76f);
+            _tilePropBrokenCrown = LoadPixelTile("Prop_BrokenCrown", new Vector2(0.5f, 0.42f), 92f);
+            _tilePropBushSign    = LoadPixelTile("Prop_BushSign",    new Vector2(0.5f, 0.46f), 96f);
+            _tilePropRock        = LoadPixelTile("Prop_Rock",        new Vector2(0.5f, 0.48f), 108f);
+            _tilePropStump       = LoadPixelTile("Prop_Stump",       new Vector2(0.5f, 0.48f), 124f);
+            _tilePropReeds       = LoadPixelTile("Prop_Reeds",       new Vector2(0.5f, 0.36f), 112f);
             _tilesInitialized = true;
         }
 
-        private static Tile LoadPixelTileOptional(string resourceName, Vector2 pivot)
+        private static Tile LoadPixelTileOptional(string resourceName, Vector2 pivot, float pixelsPerUnit = TilePixelsPerUnit)
         {
             Texture2D tex = Resources.Load<Texture2D>(TileResourcesRoot + resourceName);
             if (tex == null) return null;
@@ -415,7 +448,7 @@ namespace CrownlessWarband.Presentation.UI
             tex.filterMode = FilterMode.Point;
             tex.wrapMode = TextureWrapMode.Clamp;
 
-            Sprite sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, TilePixelsPerUnit);
+            Sprite sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, pixelsPerUnit);
             sprite.name = $"TileSprite_{resourceName}";
 
             Tile tile = ScriptableObject.CreateInstance<Tile>();
@@ -427,7 +460,7 @@ namespace CrownlessWarband.Presentation.UI
             return tile;
         }
 
-        private static Tile LoadPixelTile(string resourceName, Vector2 pivot)
+        private static Tile LoadPixelTile(string resourceName, Vector2 pivot, float pixelsPerUnit = TilePixelsPerUnit)
         {
             Texture2D tex = Resources.Load<Texture2D>(TileResourcesRoot + resourceName);
             if (tex == null)
@@ -439,7 +472,7 @@ namespace CrownlessWarband.Presentation.UI
             tex.filterMode = FilterMode.Point;
             tex.wrapMode = TextureWrapMode.Clamp;
 
-            Sprite sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, TilePixelsPerUnit);
+            Sprite sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, pixelsPerUnit);
             sprite.name = $"TileSprite_{resourceName}";
 
             Tile tile = ScriptableObject.CreateInstance<Tile>();
@@ -2030,10 +2063,10 @@ namespace CrownlessWarband.Presentation.UI
                             break;
                         }
 
-                        default: // Map 4 — Citadel Moat: full-height eastern moat (x=+6..+7) with 1 grand drawbridge at y=0
+                        default: // Map 4 — Citadel Moat: clean 1-tile eastern moat (x=+7, 1-tile grass buffer east of x=+5 road) with 1 grand drawbridge at (7,0)
                         {
-                            bool bossMoat = (cellX == 6 || cellX == 7);
-                            bool moatWings = cellX >= 6 && (cellY >= 5 || cellY <= -5);
+                            bool bossMoat = (cellX == 7);
+                            bool moatWings = cellX >= 7 && (cellY >= 5 || cellY <= -5);
                             bool westCoves = cellX <= -11 && (cellY >= 4 || cellY <= -4);
                             if (bossMoat)
                             {
@@ -2084,6 +2117,23 @@ namespace CrownlessWarband.Presentation.UI
                     {
                         int h = CellHash(GridMinX + gx, GridMinY + gy, sectorSeed + 19);
                         _terrainGrid[gx, gy] = (h % 100) < 30 ? TerrainCellKind.FlowerStone : TerrainCellKind.Grass;
+                    }
+                }
+            }
+
+            // Step 3: Safety invariant — a bridge tile must border actual Water on north or south (never float over dry grass)
+            for (int gx = 0; gx < GridWidth; gx++)
+            {
+                for (int gy = 0; gy < GridHeight; gy++)
+                {
+                    if (_terrainGrid[gx, gy] != TerrainCellKind.Road) continue;
+                    if (_underRoadTerrainGrid[gx, gy] != TerrainCellKind.Water) continue;
+
+                    bool waterNorth = IsAnyWater(gx, gy + 1);
+                    bool waterSouth = IsAnyWater(gx, gy - 1);
+                    if (!waterNorth && !waterSouth)
+                    {
+                        _underRoadTerrainGrid[gx, gy] = TerrainCellKind.Grass;
                     }
                 }
             }
@@ -2154,57 +2204,72 @@ namespace CrownlessWarband.Presentation.UI
                 case 1: // Map 1 — Frontier Valley
                     TryPlaceExactDecor(-10, 2, DecorPropKind.Campfire);
                     TryPlaceExactDecor(-12, -2, DecorPropKind.SupplyCart);
+                    TryPlaceExactDecor(-10, -3, DecorPropKind.BarrelCrate);
+                    TryPlaceExactDecor(-7, -3, DecorPropKind.StoneWell);
                     TryPlaceExactDecor(-8, 2, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(-6, 3, DecorPropKind.Watchtower);
                     TryPlaceExactDecor(2, 4, DecorPropKind.WarBanner);
                     TryPlaceExactDecor(6, -4, DecorPropKind.WarBanner);
                     TryPlaceExactDecor(6, 4, DecorPropKind.Campfire);
                     TryPlaceExactDecor(10, 3, DecorPropKind.RuinWall);
                     TryPlaceExactDecor(9, 3, DecorPropKind.Pillar);
                     TryPlaceExactDecor(11, 3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(8, 3, DecorPropKind.Brazier);
+                    TryPlaceExactDecor(8, -3, DecorPropKind.Brazier);
                     TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
                     TryPlaceExactDecor(0, 4, DecorPropKind.BushSign);
-                    TryPlaceExactDecor(-6, -3, DecorPropKind.BushSign);
                     break;
 
-                case 2: // Map 2 — River Crossing (WarBanners framing both wooden bridges)
+                case 2: // Map 2 — River Crossing (Watchtower, StoneWell, Braziers & WarBanners)
                     TryPlaceExactDecor(-11, 2, DecorPropKind.Campfire);
                     TryPlaceExactDecor(-11, -2, DecorPropKind.SupplyCart);
+                    TryPlaceExactDecor(-9, -3, DecorPropKind.BarrelCrate);
+                    TryPlaceExactDecor(-7, -3, DecorPropKind.StoneWell);
+                    TryPlaceExactDecor(-6, 3, DecorPropKind.Watchtower);
                     TryPlaceExactDecor(-2, 4, DecorPropKind.WarBanner);
-                    TryPlaceExactDecor(1, 4, DecorPropKind.WarBanner);
-                    TryPlaceExactDecor(-2, -3, DecorPropKind.WarBanner);
+                    TryPlaceExactDecor(1, 4, DecorPropKind.Brazier);
+                    TryPlaceExactDecor(-2, -3, DecorPropKind.Brazier);
                     TryPlaceExactDecor(1, -3, DecorPropKind.WarBanner);
                     TryPlaceExactDecor(-8, 2, DecorPropKind.BushSign);
                     TryPlaceExactDecor(7, -3, DecorPropKind.BushSign);
+                    TryPlaceExactDecor(8, 3, DecorPropKind.Brazier);
                     TryPlaceExactDecor(10, 3, DecorPropKind.RuinWall);
                     TryPlaceExactDecor(11, 3, DecorPropKind.Pillar);
                     TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
                     break;
 
-                case 3: // Map 3 — Sunken Peninsula (Ruin clusters along peninsula waist)
+                case 3: // Map 3 — Sunken Peninsula (Ruin clusters, Watchtower, StoneWell & Braziers)
                     TryPlaceExactDecor(-11, 2, DecorPropKind.SupplyCart);
+                    TryPlaceExactDecor(-10, 3, DecorPropKind.BarrelCrate);
                     TryPlaceExactDecor(-11, -2, DecorPropKind.Campfire);
+                    TryPlaceExactDecor(-7, -2, DecorPropKind.StoneWell);
+                    TryPlaceExactDecor(-7, 2, DecorPropKind.Watchtower);
                     TryPlaceExactDecor(-2, 3, DecorPropKind.RuinWall);
                     TryPlaceExactDecor(-1, 3, DecorPropKind.Pillar);
                     TryPlaceExactDecor(1, -3, DecorPropKind.RuinWall);
                     TryPlaceExactDecor(2, -3, DecorPropKind.Pillar);
                     TryPlaceExactDecor(6, 2, DecorPropKind.RuinWall);
                     TryPlaceExactDecor(7, 2, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(8, 3, DecorPropKind.Brazier);
+                    TryPlaceExactDecor(8, -3, DecorPropKind.Brazier);
                     TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
-                    TryPlaceExactDecor(-7, 2, DecorPropKind.WarBanner);
                     TryPlaceExactDecor(6, -3, DecorPropKind.WarBanner);
                     break;
 
-                default: // Map 4 — Citadel Moat (4 symmetric RuneStones guarding the drawbridge)
+                default: // Map 4 — Citadel Moat (RuneStones, Watchtowers, StoneWell & Flaming Braziers)
                     TryPlaceExactDecor(4, 2, DecorPropKind.RuneStone);
                     TryPlaceExactDecor(4, -2, DecorPropKind.RuneStone);
-                    TryPlaceExactDecor(8, 2, DecorPropKind.RuneStone);
-                    TryPlaceExactDecor(8, -2, DecorPropKind.RuneStone);
+                    TryPlaceExactDecor(8, 3, DecorPropKind.Brazier);
+                    TryPlaceExactDecor(8, -3, DecorPropKind.Brazier);
                     TryPlaceExactDecor(10, 3, DecorPropKind.RuinWall);
                     TryPlaceExactDecor(11, 3, DecorPropKind.Pillar);
                     TryPlaceExactDecor(10, -3, DecorPropKind.RuinWall);
                     TryPlaceExactDecor(11, -3, DecorPropKind.Pillar);
+                    TryPlaceExactDecor(-8, 3, DecorPropKind.Watchtower);
                     TryPlaceExactDecor(11, 2, DecorPropKind.BrokenCrown);
                     TryPlaceExactDecor(-11, 2, DecorPropKind.Campfire);
+                    TryPlaceExactDecor(-11, -2, DecorPropKind.BarrelCrate);
+                    TryPlaceExactDecor(-8, -3, DecorPropKind.StoneWell);
                     TryPlaceExactDecor(-2, 4, DecorPropKind.WarBanner);
                     TryPlaceExactDecor(3, 4, DecorPropKind.WarBanner);
                     break;
@@ -2255,7 +2320,9 @@ namespace CrownlessWarband.Presentation.UI
                         int treeChance = presetIndex == 1 ? 44 : 36;
                         if (h < treeChance)
                         {
-                            _decorGrid[gx, gy] = DecorPropKind.Tree;
+                            // Blend PineTree & Apple Tree for richer forest silhouettes across all 4 maps
+                            bool usePine = ((CellHash(cellX, cellY, sectorSeed + 211) % 100) < (presetIndex >= 3 ? 62 : 48));
+                            _decorGrid[gx, gy] = usePine ? DecorPropKind.PineTree : DecorPropKind.Tree;
                         }
                         else if (h < treeChance + 14)
                         {
@@ -2264,13 +2331,14 @@ namespace CrownlessWarband.Presentation.UI
                     }
                     else
                     {
-                        if (HasNearbyDecor(gx, gy, DecorPropKind.Tree, 2)) continue;
+                        if (HasNearbyDecor(gx, gy, DecorPropKind.Tree, 2) || HasNearbyDecor(gx, gy, DecorPropKind.PineTree, 2)) continue;
 
                         int innerRoll = CellHash(cellX, cellY, sectorSeed + 149) % 100;
                         int innerTreeChance = presetIndex == 1 ? 15 : 10;
                         if (innerRoll < innerTreeChance)
                         {
-                            _decorGrid[gx, gy] = DecorPropKind.Tree;
+                            bool usePine = ((CellHash(cellX, cellY, sectorSeed + 223) % 100) < (presetIndex >= 3 ? 65 : 45));
+                            _decorGrid[gx, gy] = usePine ? DecorPropKind.PineTree : DecorPropKind.Tree;
                         }
                         else if (innerRoll < innerTreeChance + 7)
                         {
@@ -2645,7 +2713,9 @@ namespace CrownlessWarband.Presentation.UI
                             _groundTilemap.SetTileFlags(pos, TileFlags.None);
                             _groundTilemap.SetColor(pos, biomeGroundTint);
 
-                            Tile roadVariant = _tileCobbleRoadVariants[(gx * 7 + gy * 11) & 3] ?? _tileCobbleRoad;
+                            Tile roadVariant = (_tileRoadPlaza != null && IsRoadJunctionOrCorner(gx, gy))
+                                ? _tileRoadPlaza
+                                : (_tileCobbleRoadVariants[(gx * 7 + gy * 11) & 3] ?? _tileCobbleRoad);
                             _roadTilemap.SetTile(pos, roadVariant);
                             _roadTilemap.SetTileFlags(pos, TileFlags.None);
                             _roadTilemap.SetColor(pos, ResolveRoadTint(_roadStateGrid[gx, gy]));
@@ -2698,6 +2768,11 @@ namespace CrownlessWarband.Presentation.UI
                         switch (prop)
                         {
                             case DecorPropKind.Tree:        propTile = _tilePropTree; break;
+                            case DecorPropKind.PineTree:    propTile = _tilePropPineTree; break;
+                            case DecorPropKind.Watchtower:  propTile = _tilePropWatchtower; break;
+                            case DecorPropKind.StoneWell:   propTile = _tilePropStoneWell; break;
+                            case DecorPropKind.Brazier:     propTile = _tilePropBrazier; break;
+                            case DecorPropKind.BarrelCrate: propTile = _tilePropBarrelCrate; break;
                             case DecorPropKind.Rock:        propTile = _tilePropRock; break;
                             case DecorPropKind.BushSign:    propTile = _tilePropBushSign; break;
                             case DecorPropKind.Stump:       propTile = _tilePropStump; break;
@@ -2717,6 +2792,280 @@ namespace CrownlessWarband.Presentation.UI
                     }
                 }
             }
+
+            Paint25DTerraceOverlays(biomeGroundTint);
+        }
+
+        private void Paint25DTerraceOverlays(Color biomeGroundTint)
+        {
+            if (_fringeTilemap == null) return;
+
+            bool[] topClear = new bool[GridWidth];
+            bool[] botClear = new bool[GridWidth];
+
+            for (int gx = 0; gx < GridWidth; gx++)
+            {
+                topClear[gx] = IsGrassForFringe(gx, GridHeight - 1) && IsGrassForFringe(gx, GridHeight - 2);
+                botClear[gx] = IsGrassForFringe(gx, 0) && IsGrassForFringe(gx, 1);
+            }
+
+            for (int gx = 0; gx < GridWidth; gx++)
+            {
+                int cellX = GridMinX + gx;
+
+                if (topClear[gx])
+                {
+                    bool leftBlocked = gx > 0 && !topClear[gx - 1];
+                    bool rightBlocked = gx < GridWidth - 1 && !topClear[gx + 1];
+                    for (int rowFromTop = 0; rowFromTop < 3; rowFromTop++)
+                    {
+                        int gy = GridHeight - 1 - rowFromTop;
+                        if (!IsGrassForFringe(gx, gy)) continue;
+
+                        Tile tTile = GetOrCreate25DTerraceTile(gx, rowFromTop, true, leftBlocked, rightBlocked);
+                        if (tTile != null)
+                        {
+                            Vector3Int pos = new Vector3Int(cellX, GridMinY + gy, 0);
+                            _fringeTilemap.SetTile(pos, tTile);
+                            _fringeTilemap.SetTileFlags(pos, TileFlags.None);
+                            _fringeTilemap.SetColor(pos, biomeGroundTint);
+                        }
+                    }
+                }
+
+                if (botClear[gx])
+                {
+                    bool leftBlocked = gx > 0 && !botClear[gx - 1];
+                    bool rightBlocked = gx < GridWidth - 1 && !botClear[gx + 1];
+                    for (int rowFromBot = 0; rowFromBot < 3; rowFromBot++)
+                    {
+                        int gy = rowFromBot;
+                        if (!IsGrassForFringe(gx, gy)) continue;
+
+                        Tile tTile = GetOrCreate25DTerraceTile(gx, rowFromBot, false, leftBlocked, rightBlocked);
+                        if (tTile != null)
+                        {
+                            Vector3Int pos = new Vector3Int(cellX, GridMinY + gy, 0);
+                            _fringeTilemap.SetTile(pos, tTile);
+                            _fringeTilemap.SetTileFlags(pos, TileFlags.None);
+                            _fringeTilemap.SetColor(pos, biomeGroundTint);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static float TerraceHash01(int ix, int iy)
+        {
+            unchecked
+            {
+                uint n = (uint)(ix * 374761393 + iy * 668265263) ^ 0x5BF03635u;
+                n = (n ^ (n >> 13)) * 1274126177u;
+                n = n ^ (n >> 16);
+                return (n & 0x00FFFFFFu) / 16777215f;
+            }
+        }
+
+        private static Tile GetOrCreate25DTerraceTile(int gx, int rowIndex, bool isTop, bool leftBlocked, bool rightBlocked)
+        {
+            int cacheKey = ((gx & 0x3F) << 6) |
+                           ((rowIndex & 0x3) << 4) |
+                           (isTop ? 8 : 0) |
+                           (leftBlocked ? 4 : 0) |
+                           (rightBlocked ? 2 : 0);
+            Tile cached;
+            if (_terraceTileCache.TryGetValue(cacheKey, out cached))
+            {
+                return cached;
+            }
+
+            const int LP = 32;
+            const int TilePx = 64;
+            int totalW = GridWidth * LP;
+
+            Color32 colLipHi = new Color32(178, 194, 70, 255);
+            Color32 colLipMid = new Color32(126, 148, 48, 255);
+            Color32 colLipDark = new Color32(84, 106, 36, 255);
+            Color32 colRockHi = new Color32(182, 134, 84, 255);
+            Color32 colRockMid = new Color32(146, 98, 60, 255);
+            Color32 colRockLow = new Color32(114, 74, 44, 255);
+            Color32 colCrevice = new Color32(66, 42, 26, 255);
+            Color32 colDarkShadow = new Color32(30, 48, 22, 125);
+            Color32 colSoftShadow = new Color32(30, 48, 22, 62);
+
+            Color32 colBotRimHi = new Color32(186, 200, 78, 255);
+            Color32 colBotRimEarth = new Color32(94, 68, 40, 255);
+            Color32 colBotShade = new Color32(38, 62, 28, 72);
+            Color32 colBotShadeSoft = new Color32(38, 62, 28, 34);
+            Color32 colBotRimSoft = new Color32(162, 174, 56, 115);
+            Color32 colFlowerY = new Color32(248, 224, 96, 255);
+            Color32 colFlowerW = new Color32(245, 248, 250, 255);
+            Color32 colClear = new Color32(0, 0, 0, 0);
+
+            bool anyOpaque = false;
+
+            for (int ly = 0; ly < LP; ly++)
+            {
+                int pyFromTop = LP - 1 - ly;
+                int wyFromTop = rowIndex * LP + pyFromTop;
+                int wyFromBot = rowIndex * LP + ly;
+
+                for (int lx = 0; lx < LP; lx++)
+                {
+                    int wx = gx * LP + lx;
+                    float u = wx / (float)totalW;
+
+                    // Taper gracefully into adjacent water/road columns
+                    float edgeFactor = 1f;
+                    if (leftBlocked && lx < 22) edgeFactor = Mathf.Min(edgeFactor, 0.45f + 0.55f * (lx / 22f));
+                    if (rightBlocked && lx > LP - 23) edgeFactor = Mathf.Min(edgeFactor, 0.45f + 0.55f * ((LP - 1 - lx) / 22f));
+
+                    Color32 col = colClear;
+
+                    if (isTop)
+                    {
+                        float cornerBoost = 0f;
+                        if (u < 0.14f) cornerBoost = 28f * Mathf.Pow((0.14f - u) / 0.14f, 1.3f);
+                        else if (u > 0.84f) cornerBoost = 34f * Mathf.Pow((u - 0.84f) / 0.16f, 1.3f);
+
+                        float shelf = (18f + cornerBoost + 6.5f * Mathf.Sin(wx * 0.032f + 0.5f) + 3.0f * Mathf.Cos(wx * 0.085f)) * edgeFactor;
+                        int lipY = Mathf.RoundToInt(shelf);
+                        int cliffH = 15 + Mathf.RoundToInt(2.5f * Mathf.Sin(wx * 0.06f));
+                        int baseY = lipY + cliffH;
+                        int tuft = Mathf.RoundToInt(1.6f * Mathf.Sin(wx * 0.45f) + 0.8f * Mathf.Cos(wx * 0.9f));
+                        int effLip = lipY + tuft;
+
+                        if (wyFromTop >= effLip - 2 && wyFromTop < baseY + 9)
+                        {
+                            if (wyFromTop < effLip)
+                            {
+                                col = ((wx + wyFromTop) % 3 == 0) ? colLipHi : colLipMid;
+                            }
+                            else if (wyFromTop == effLip)
+                            {
+                                col = colLipDark;
+                            }
+                            else if (wyFromTop < baseY)
+                            {
+                                int relY = wyFromTop - effLip;
+                                int course = (relY < cliffH / 2) ? 0 : 1;
+                                int bw = (course == 0) ? 9 : 11;
+                                int bx = (wx + course * 5) / bw;
+                                int lxIn = (wx + course * 5) % bw;
+                                bool rowEdge = (relY == cliffH / 2) || (wyFromTop == baseY - 1);
+                                bool colEdge = (lxIn == 0);
+
+                                if (rowEdge || colEdge)
+                                {
+                                    col = colCrevice;
+                                }
+                                else
+                                {
+                                    float h = TerraceHash01(bx + course * 31, course + 7);
+                                    if ((relY == 1 || relY == 2 || relY == cliffH / 2 + 1) && lxIn < bw - 2)
+                                    {
+                                        col = (h > 0.25f) ? colRockHi : colRockMid;
+                                    }
+                                    else if (relY >= cliffH - 3 || lxIn >= bw - 2)
+                                    {
+                                        col = colRockLow;
+                                    }
+                                    else
+                                    {
+                                        col = (h > 0.30f) ? colRockMid : colRockHi;
+                                    }
+                                }
+                            }
+                            else if (wyFromTop == baseY)
+                            {
+                                col = colCrevice;
+                            }
+                            else if (wyFromTop < baseY + 4)
+                            {
+                                col = colDarkShadow;
+                            }
+                            else
+                            {
+                                col = colSoftShadow;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        float cornerRise = 0f;
+                        if (u < 0.28f) cornerRise = 30f * Mathf.Pow((0.28f - u) / 0.28f, 1.45f);
+                        else if (u > 0.68f) cornerRise = 28f * Mathf.Pow((u - 0.68f) / 0.32f, 1.35f);
+
+                        float ridgeH = (18f + cornerRise + 5.5f * Mathf.Sin(wx * 0.036f + 1.2f) + 2.2f * Mathf.Cos(wx * 0.09f)) * edgeFactor;
+                        int effRim = Mathf.RoundToInt(ridgeH) - Mathf.RoundToInt(1.2f * Mathf.Sin(wx * 0.42f));
+
+                        // wyFromBot = 0 at bottom edge, increasing upward
+                        if (wyFromBot <= effRim + 14)
+                        {
+                            if (wyFromBot > effRim + 6)
+                            {
+                                col = colBotShadeSoft;
+                            }
+                            else if (wyFromBot > effRim + 1)
+                            {
+                                col = colBotShade;
+                            }
+                            else if (wyFromBot == effRim + 1)
+                            {
+                                col = colBotRimEarth;
+                            }
+                            else if (wyFromBot == effRim)
+                            {
+                                col = (wx % 4 == 0) ? colBotRimEarth : colBotRimHi;
+                            }
+                            else if (wyFromBot == effRim - 1)
+                            {
+                                col = colBotRimHi;
+                            }
+                            else if (wyFromBot == effRim - 2)
+                            {
+                                col = ((wx + wyFromBot) % 3 == 0) ? colLipMid : colBotRimSoft;
+                            }
+                            else if (TerraceHash01(wx, wyFromBot + 101) > 0.992f)
+                            {
+                                col = ((wx & 1) == 0) ? colFlowerY : colFlowerW;
+                            }
+                        }
+                    }
+
+                    if (col.a > 0) anyOpaque = true;
+                    int row0 = (ly * 2) * TilePx + (lx * 2);
+                    int row1 = row0 + TilePx;
+                    _fringePixelBuffer[row0] = col;
+                    _fringePixelBuffer[row0 + 1] = col;
+                    _fringePixelBuffer[row1] = col;
+                    _fringePixelBuffer[row1 + 1] = col;
+                }
+            }
+
+            if (!anyOpaque)
+            {
+                _terraceTileCache[cacheKey] = null;
+                return null;
+            }
+
+            Texture2D tex = new Texture2D(TilePx, TilePx, TextureFormat.RGBA32, false);
+            tex.name = $"Terrace25DTex_{cacheKey}";
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.SetPixels32(_fringePixelBuffer);
+            tex.Apply(false, true);
+
+            Sprite sprite = Sprite.Create(tex, new Rect(0f, 0f, TilePx, TilePx), new Vector2(0.5f, 0.5f), TilePixelsPerUnit);
+            sprite.name = $"Terrace25DSprite_{cacheKey}";
+            Tile tile = ScriptableObject.CreateInstance<Tile>();
+            tile.name = $"Terrace25DTile_{cacheKey}";
+            tile.sprite = sprite;
+            tile.color = Color.white;
+            tile.flags = TileFlags.None;
+            tile.colliderType = Tile.ColliderType.None;
+            _terraceTileCache[cacheKey] = tile;
+            return tile;
         }
 
         private bool IsGrassForFringe(int gx, int gy)
@@ -2724,6 +3073,17 @@ namespace CrownlessWarband.Presentation.UI
             if (gx < 0 || gx >= GridWidth || gy < 0 || gy >= GridHeight) return false;
             TerrainCellKind k = _terrainGrid[gx, gy];
             return k == TerrainCellKind.Grass || k == TerrainCellKind.FlowerStone;
+        }
+
+        private bool IsRoadJunctionOrCorner(int gx, int gy)
+        {
+            bool n = IsTerrainAt(gx, gy + 1, TerrainCellKind.Road);
+            bool s = IsTerrainAt(gx, gy - 1, TerrainCellKind.Road);
+            bool w = IsTerrainAt(gx - 1, gy, TerrainCellKind.Road);
+            bool e = IsTerrainAt(gx + 1, gy, TerrainCellKind.Road);
+            int count = (n ? 1 : 0) + (s ? 1 : 0) + (w ? 1 : 0) + (e ? 1 : 0);
+            if (count >= 3) return true;
+            return (n || s) && (w || e);
         }
 
         private bool IsGrassOrLandRoadAt(int gx, int gy)
@@ -2797,9 +3157,9 @@ namespace CrownlessWarband.Presentation.UI
             bool seGrass = (mask & (1 << 7)) != 0;
 
             Color32 colGrassBase = _sampledGrassBaseColor;
-            Color32 colGrassLight = new Color32(186, 222, 102, 255);
-            Color32 colGrassMid = new Color32(132, 180, 62, 255);
-            Color32 colDirtEdge = new Color32(178, 122, 56, 255);
+            Color32 colGrassLight = new Color32(166, 184, 72, 255);
+            Color32 colGrassMid = new Color32(124, 146, 48, 255);
+            Color32 colDirtEdge = new Color32(138, 124, 96, 255);
             Color32 colClear = new Color32(0, 0, 0, 0);
 
             float ph = (variant & 3) * 1.57f;
@@ -2903,13 +3263,19 @@ namespace CrownlessWarband.Presentation.UI
 
             const int LP = 32;
             const int TilePx = 64;
-            Color32 colWoodHi = new Color32(208, 154, 94, 255);
-            Color32 colWoodBase = new Color32(172, 118, 66, 255);
-            Color32 colWoodDark = new Color32(128, 82, 44, 255);
-            Color32 colWoodOut = new Color32(84, 54, 32, 255);
-            Color32 colCliffTop = new Color32(184, 124, 82, 255);
-            Color32 colCliffDark = new Color32(114, 70, 46, 255);
-            Color32 colGrassMid = new Color32(132, 180, 62, 255);
+            // Demo 3 True 2.5D Parabolic Arched Stone-and-Timber Bridge palette
+            Color32 colWoodHi = new Color32(196, 138, 78, 255);
+            Color32 colWoodBase = new Color32(162, 108, 56, 255);
+            Color32 colWoodDark = new Color32(118, 74, 38, 255);
+            Color32 colWoodOut = new Color32(54, 36, 24, 255);
+            Color32 colStoneHi = new Color32(212, 198, 168, 255);
+            Color32 colStoneMid = new Color32(168, 154, 128, 255);
+            Color32 colStoneDark = new Color32(112, 100, 82, 255);
+            Color32 colArchUnderside = new Color32(62, 54, 44, 255);
+            Color32 colArchShadow = new Color32(18, 58, 72, 210);
+            Color32 colCliffTop = new Color32(158, 118, 76, 255);
+            Color32 colCliffDark = new Color32(86, 58, 38, 255);
+            Color32 colGrassMid = new Color32(124, 146, 48, 255);
             Color32 colClear = new Color32(0, 0, 0, 0);
 
             for (int ly = 0; ly < LP; ly++)
@@ -2929,27 +3295,56 @@ namespace CrownlessWarband.Presentation.UI
                             }
                         }
 
-                        if (pyFromTop >= 4 && pyFromTop < 28)
+                        // Compute normalized arch coordinate norm in [-1..+1] across 1-tile or 2-tile bridge span
+                        float norm;
+                        if (westLand && !eastLand) norm = -1f + (lx / (float)(LP - 1));       // Left half: -1 -> 0 (peak at right edge)
+                        else if (!westLand && eastLand) norm = lx / (float)(LP - 1);          // Right half: 0 -> +1 (peak at left edge)
+                        else if (westLand && eastLand) norm = -1f + 2f * (lx / (float)(LP - 1)); // Single tile: -1 -> +1
+                        else norm = 0f;                                                       // Middle span of 3+ tile bridge
+
+                        int archLift = Mathf.RoundToInt(4.5f * (1f - norm * norm));
+                        int topY = 5 - archLift;
+                        int botDeckY = topY + 20;
+                        int archUnderY = Mathf.Min(LP - 2, botDeckY + 3 + Mathf.RoundToInt(2f * norm * norm));
+
+                        if (pyFromTop == topY || pyFromTop == botDeckY)
                         {
-                            if (pyFromTop == 4 || pyFromTop == 27)
+                            col = colWoodOut;
+                        }
+                        else if (pyFromTop == topY + 1 || pyFromTop == topY + 2 || pyFromTop == botDeckY - 2 || pyFromTop == botDeckY - 1)
+                        {
+                            bool isJoint = (lx % 6) == 0;
+                            bool isTopEdge = (pyFromTop == topY + 1 || pyFromTop == botDeckY - 2);
+                            col = isJoint ? colStoneDark : (isTopEdge ? colStoneHi : colStoneMid);
+                        }
+                        else if (pyFromTop == topY + 3 || pyFromTop == botDeckY - 3)
+                        {
+                            col = colStoneDark;
+                        }
+                        else if (pyFromTop > topY + 3 && pyFromTop < botDeckY - 3)
+                        {
+                            int mod = lx % 4;
+                            col = (mod == 0) ? colWoodOut : (mod == 1 ? colWoodHi : (mod == 2 ? colWoodBase : colWoodDark));
+                        }
+                        else if (pyFromTop > botDeckY && pyFromTop <= archUnderY)
+                        {
+                            if (pyFromTop == archUnderY)
                             {
                                 col = colWoodOut;
                             }
-                            else if (pyFromTop == 5 || pyFromTop == 6 || pyFromTop == 25 || pyFromTop == 26)
+                            else if (Mathf.Abs(norm) > 0.62f)
                             {
-                                bool isPost = (lx % 8) < 2;
-                                bool isTopSide = (pyFromTop == 5 || pyFromTop == 25);
-                                col = isPost ? (isTopSide ? colWoodHi : colWoodDark) : (isTopSide ? colWoodBase : colWoodOut);
-                            }
-                            else if (pyFromTop == 7 || pyFromTop == 24)
-                            {
-                                col = colWoodDark;
+                                bool isJoint = (lx % 5 == 0) || (pyFromTop % 3 == 0);
+                                col = isJoint ? colStoneDark : colStoneMid;
                             }
                             else
                             {
-                                int mod = lx % 4;
-                                col = (mod == 0) ? colWoodOut : (mod == 1 ? colWoodHi : colWoodBase);
+                                col = colArchUnderside;
                             }
+                        }
+                        else if (pyFromTop > archUnderY && pyFromTop <= Mathf.Min(LP - 1, archUnderY + 3))
+                        {
+                            col = colArchShadow;
                         }
                     }
                     else
@@ -2963,21 +3358,21 @@ namespace CrownlessWarband.Presentation.UI
                             }
                         }
 
-                        if (lx >= 4 && lx < 28)
+                        if (lx >= 3 && lx < 29)
                         {
-                            if (lx == 4 || lx == 27)
+                            if (lx == 3 || lx == 28)
                             {
                                 col = colWoodOut;
                             }
-                            else if (lx == 5 || lx == 6 || lx == 25 || lx == 26)
+                            else if (lx == 4 || lx == 5 || lx == 26 || lx == 27)
                             {
-                                bool isPost = (pyFromTop % 8) < 2;
-                                bool isLeftSide = (lx == 5 || lx == 25);
-                                col = isPost ? (isLeftSide ? colWoodHi : colWoodDark) : (isLeftSide ? colWoodBase : colWoodOut);
+                                bool isJoint = (pyFromTop % 6) == 0;
+                                bool isLeftSide = (lx == 4 || lx == 26);
+                                col = isJoint ? colStoneDark : (isLeftSide ? colStoneHi : colStoneMid);
                             }
-                            else if (lx == 7 || lx == 24)
+                            else if (lx == 6 || lx == 25)
                             {
-                                col = colWoodDark;
+                                col = colStoneDark;
                             }
                             else
                             {
@@ -3047,15 +3442,15 @@ namespace CrownlessWarband.Presentation.UI
             bool seLand = seKind > 0;
 
             Color32 colGrassBase = _sampledGrassBaseColor;
-            Color32 colGrassMid = new Color32(132, 180, 62, 255);
-            Color32 colDirtBase = new Color32(206, 150, 74, 255);
-            Color32 colDirtEdge = new Color32(178, 122, 56, 255);
-            Color32 colStoneFill = new Color32(234, 198, 138, 255);
-            Color32 colCliffTop = new Color32(184, 124, 82, 255);
-            Color32 colCliffMid = new Color32(154, 98, 64, 255);
-            Color32 colCliffDark = new Color32(114, 70, 46, 255);
-            Color32 colWaterFoam = new Color32(186, 224, 252, 255);
-            Color32 colWaterShallow = new Color32(132, 186, 244, 255);
+            Color32 colGrassMid = new Color32(124, 146, 48, 255);
+            Color32 colDirtBase = new Color32(174, 148, 108, 255);
+            Color32 colDirtEdge = new Color32(138, 124, 96, 255);
+            Color32 colStoneFill = new Color32(203, 188, 144, 255);
+            Color32 colCliffTop = new Color32(158, 118, 76, 255);
+            Color32 colCliffMid = new Color32(126, 88, 56, 255);
+            Color32 colCliffDark = new Color32(86, 58, 38, 255);
+            Color32 colWaterFoam = new Color32(158, 214, 218, 255);
+            Color32 colWaterShallow = new Color32(64, 158, 166, 255);
             Color32 colClear = new Color32(0, 0, 0, 0);
 
             float ph = (variant & 3) * 1.3f;
@@ -3118,25 +3513,40 @@ namespace CrownlessWarband.Presentation.UI
                     float maxOtherDir = Mathf.Max(dS, Mathf.Max(dW, dE));
 
                     Color32 col;
-                    if (pen < -0.6f)
+                    if (pen < -1.1f)
                     {
-                        col = (((lx + pyFromTop + variant) % 5) != 0) ? colWaterFoam : colWaterShallow;
+                        col = (((lx + pyFromTop + variant) % 4) == 0) ? colWaterFoam : colClear;
                     }
-                    else if (pen < 0.4f)
+                    else if (pen < -0.1f)
+                    {
+                        col = new Color32(22, 74, 86, 175);
+                    }
+                    else if (pen < 0.7f)
                     {
                         col = colCliffDark;
                     }
-                    else if (dN >= maxOtherDir && pen < (isRoadBank ? 3.2f : 4.2f))
+                    else if (pen < (isRoadBank ? 3.2f : 3.9f))
                     {
-                        col = (pen > 2.0f) ? colCliffTop : colCliffMid;
+                        // 2.5D Stepped rocky embankment around ALL recessed river/lake banks (N, W, E, S)
+                        bool isBlockSeam = (dN >= maxOtherDir)
+                            ? ((lx % 6) == 0 || (pyFromTop % 4 == 0 && pen < 2.2f))
+                            : ((pyFromTop % 6) == 0);
+                        if (isBlockSeam)
+                        {
+                            col = colCliffDark;
+                        }
+                        else
+                        {
+                            col = (pen > 2.4f) ? colCliffTop : colCliffMid;
+                        }
                     }
                     else if (isRoadBank)
                     {
-                        if (pen < 1.6f)
+                        if (pen < 4.8f)
                         {
                             col = (((lx + pyFromTop + variant) % 3) != 0) ? colCliffTop : colDirtEdge;
                         }
-                        else if (((lx * 5 + pyFromTop * 7 + variant) % 19) == 0 && pen > 2.2f)
+                        else if (((lx * 5 + pyFromTop * 7 + variant) % 19) == 0)
                         {
                             col = colStoneFill;
                         }
@@ -3147,7 +3557,7 @@ namespace CrownlessWarband.Presentation.UI
                     }
                     else
                     {
-                        col = (pen < 1.8f) ? colGrassMid : colGrassBase;
+                        col = (pen < 5.0f) ? colGrassMid : colGrassBase;
                     }
 
                     int row0 = (ly * 2) * TilePx + (lx * 2);

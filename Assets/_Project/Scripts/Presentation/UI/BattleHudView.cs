@@ -255,7 +255,9 @@ namespace CrownlessWarband.Presentation.UI
         private UnityEngine.UI.Button _finalMainMenuButton;
         private BattleState _lastObservedBattleState;
         private RunState _lastStatsTrackedRun;
+        private BattleState _lastStatsTrackedBattle;
         private readonly Dictionary<string, HeroRunCombatStat> _runHeroStats = new Dictionary<string, HeroRunCombatStat>(8);
+        private readonly Dictionary<string, HeroRunCombatStat> _battleHeroStats = new Dictionary<string, HeroRunCombatStat>(8);
         private bool _subscribedToEventPresenter;
         private int _finalEndModalState; // 0 = Không mở, 1 = Modal Chiến Thắng Trò Chơi, 2 = Modal Thua Trò Chơi
 
@@ -330,6 +332,7 @@ namespace CrownlessWarband.Presentation.UI
         private void Update()
         {
             EnsureReferences();
+            SyncTrackedRunAndBattleStats();
 
             bool shouldShow = sandboxController != null &&
                               sandboxController.ScreenMode == SandboxScreenMode.ActiveBattle &&
@@ -389,12 +392,7 @@ namespace CrownlessWarband.Presentation.UI
                 _relicCardOwnerState = state;
                 CloseRelicStatsCard();
             }
-            RunState currentRun = sandboxController.CurrentRun;
-            if (_lastStatsTrackedRun != currentRun)
-            {
-                _lastStatsTrackedRun = currentRun;
-                _runHeroStats.Clear();
-            }
+            SyncTrackedRunAndBattleStats();
             SyncGridSelectionToHud(state);
 
             bool isBattleOver = TurnManager.IsBattleOver(state, out TeamSide? winner);
@@ -511,41 +509,78 @@ namespace CrownlessWarband.Presentation.UI
             }
         }
 
-        private void HandleCombatEventPresented(CombatEvent evt)
+        private void SyncTrackedRunAndBattleStats()
         {
-            if (evt == null) return;
-            RunState currentRun = sandboxController != null ? sandboxController.CurrentRun : null;
-            if (_lastStatsTrackedRun != currentRun)
+            if (sandboxController == null) return;
+
+            RunState currentRun = sandboxController.CurrentRun;
+            if (!ReferenceEquals(_lastStatsTrackedRun, currentRun))
             {
                 _lastStatsTrackedRun = currentRun;
                 _runHeroStats.Clear();
+                _battleHeroStats.Clear();
+                _lastStatsTrackedBattle = sandboxController.CurrentState;
             }
+
+            BattleState currentBattle = sandboxController.CurrentState;
+            if (currentBattle != null && !ReferenceEquals(_lastStatsTrackedBattle, currentBattle))
+            {
+                _lastStatsTrackedBattle = currentBattle;
+                _battleHeroStats.Clear();
+            }
+        }
+
+        public void GetHeroRewardModalStats(string unitId, out int dmgDealt, out int dmgTaken, out int healingDone, out bool isBattleScope)
+        {
+            SyncTrackedRunAndBattleStats();
+            dmgDealt = 0;
+            dmgTaken = 0;
+            healingDone = 0;
+            isBattleScope = _battleHeroStats.Count > 0;
+            if (string.IsNullOrEmpty(unitId)) return;
+
+            Dictionary<string, HeroRunCombatStat> source = isBattleScope ? _battleHeroStats : _runHeroStats;
+            if (source.TryGetValue(unitId, out HeroRunCombatStat stat) && stat != null)
+            {
+                dmgDealt = stat.DamageDealt;
+                dmgTaken = stat.DamageTaken;
+                healingDone = stat.HealingDone;
+            }
+        }
+
+        private void HandleCombatEventPresented(CombatEvent evt)
+        {
+            if (evt == null) return;
+            SyncTrackedRunAndBattleStats();
 
             if (evt.EventType == CombatEventType.DamageDealt && evt.Value > 0)
             {
                 if (!string.IsNullOrEmpty(evt.SourceUnitId))
                 {
-                    GetOrCreateHeroStat(evt.SourceUnitId).DamageDealt += evt.Value;
+                    GetOrCreateHeroStat(_runHeroStats, evt.SourceUnitId).DamageDealt += evt.Value;
+                    GetOrCreateHeroStat(_battleHeroStats, evt.SourceUnitId).DamageDealt += evt.Value;
                 }
                 if (!string.IsNullOrEmpty(evt.TargetUnitId))
                 {
-                    GetOrCreateHeroStat(evt.TargetUnitId).DamageTaken += evt.Value;
+                    GetOrCreateHeroStat(_runHeroStats, evt.TargetUnitId).DamageTaken += evt.Value;
+                    GetOrCreateHeroStat(_battleHeroStats, evt.TargetUnitId).DamageTaken += evt.Value;
                 }
             }
             else if ((evt.EventType == CombatEventType.HealApplied || evt.EventType == CombatEventType.ShieldApplied) &&
                      evt.Value > 0 &&
                      !string.IsNullOrEmpty(evt.SourceUnitId))
             {
-                GetOrCreateHeroStat(evt.SourceUnitId).HealingDone += evt.Value;
+                GetOrCreateHeroStat(_runHeroStats, evt.SourceUnitId).HealingDone += evt.Value;
+                GetOrCreateHeroStat(_battleHeroStats, evt.SourceUnitId).HealingDone += evt.Value;
             }
         }
 
-        private HeroRunCombatStat GetOrCreateHeroStat(string unitId)
+        private static HeroRunCombatStat GetOrCreateHeroStat(Dictionary<string, HeroRunCombatStat> dict, string unitId)
         {
-            if (!_runHeroStats.TryGetValue(unitId, out HeroRunCombatStat stat))
+            if (!dict.TryGetValue(unitId, out HeroRunCombatStat stat))
             {
                 stat = new HeroRunCombatStat();
-                _runHeroStats[unitId] = stat;
+                dict[unitId] = stat;
             }
             return stat;
         }
@@ -4242,20 +4277,10 @@ namespace CrownlessWarband.Presentation.UI
 
         private void PopulateFinalResultHeroPortraits()
         {
+            SyncTrackedRunAndBattleStats();
             _playerUnitsBuffer.Clear();
-            BattleState state = sandboxController != null ? sandboxController.CurrentState : null;
-            if (state != null && state.Units != null)
-            {
-                for (int i = 0; i < state.Units.Count; i++)
-                {
-                    UnitState u = state.Units[i];
-                    if (u != null && u.Team == TeamSide.Player)
-                    {
-                        _playerUnitsBuffer.Add(u);
-                    }
-                }
-            }
-            else if (sandboxController != null && sandboxController.CurrentRun != null && sandboxController.CurrentRun.PlayerRoster != null)
+            // Ưu tiên đọc toàn bộ đội hình Run (PlayerRoster) để luôn thống kê & tính MVP cả các thành viên đã hy sinh từ tầng trước
+            if (sandboxController != null && sandboxController.CurrentRun != null && sandboxController.CurrentRun.PlayerRoster != null && sandboxController.CurrentRun.PlayerRoster.Count > 0)
             {
                 List<UnitState> roster = sandboxController.CurrentRun.PlayerRoster;
                 for (int i = 0; i < roster.Count; i++)
@@ -4263,6 +4288,21 @@ namespace CrownlessWarband.Presentation.UI
                     if (roster[i] != null)
                     {
                         _playerUnitsBuffer.Add(roster[i]);
+                    }
+                }
+            }
+            else
+            {
+                BattleState state = sandboxController != null ? sandboxController.CurrentState : null;
+                if (state != null && state.Units != null)
+                {
+                    for (int i = 0; i < state.Units.Count; i++)
+                    {
+                        UnitState u = state.Units[i];
+                        if (u != null && u.Team == TeamSide.Player)
+                        {
+                            _playerUnitsBuffer.Add(u);
+                        }
                     }
                 }
             }

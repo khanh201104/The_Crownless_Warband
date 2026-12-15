@@ -258,9 +258,16 @@ namespace CrownlessWarband.Presentation.BattleView
         private static bool CanBatchSimultaneously(CombatEvent firstEvt, CombatEvent nextEvt)
         {
             if (!IsBatchableImpactEvent(nextEvt)) return false;
-            return nextEvt.TurnNumber == firstEvt.TurnNumber &&
-                   string.Equals(nextEvt.SourceUnitId, firstEvt.SourceUnitId, StringComparison.Ordinal) &&
-                   string.Equals(nextEvt.SkillName, firstEvt.SkillName, StringComparison.Ordinal);
+            if (nextEvt.TurnNumber != firstEvt.TurnNumber) return false;
+            if (!string.Equals(nextEvt.SkillName, firstEvt.SkillName, StringComparison.Ordinal)) return false;
+
+            // Hiệu ứng tạo khiên nhiều mục tiêu (từ Di vật hoặc kỹ năng toàn đội) luôn diễn hoạt đồng thời trên tất cả mục tiêu
+            if (firstEvt.EventType == CombatEventType.ShieldApplied && nextEvt.EventType == CombatEventType.ShieldApplied)
+            {
+                return true;
+            }
+
+            return string.Equals(nextEvt.SourceUnitId, firstEvt.SourceUnitId, StringComparison.Ordinal);
         }
 
         public void SkipAllPendingEvents()
@@ -457,12 +464,13 @@ namespace CrownlessWarband.Presentation.BattleView
                         SpawnOutwardFloatingText(
                             sourceView,
                             evt.SkillName,
-                            new Color(1.0f, 0.92f, 0.28f, 1f),
-                            yOffset: 0.16f,
+                            new Color(1.0f, 0.92f, 0.34f, 1f),
+                            FloatingTextKind.SkillCallout,
+                            yOffset: 0.24f,
                             sideOffset: 0f,
-                            duration: 0.85f,
-                            fontSize: 13,
-                            riseSpeed: 0.28f
+                            duration: 1.65f,
+                            fontSize: 17,
+                            riseSpeed: 0.32f
                         );
                     }
                     return 0.42f;
@@ -486,13 +494,14 @@ namespace CrownlessWarband.Presentation.BattleView
 
                         SpawnOutwardFloatingText(
                             guardianView,
-                            "INTERCEPT!",
-                            new Color(0.30f, 1.0f, 0.80f, 1f),
-                            yOffset: 0.24f,
+                            "CHẮN ĐÒN!",
+                            new Color(0.32f, 1.0f, 0.84f, 1f),
+                            FloatingTextKind.StatusBadge,
+                            yOffset: 0.36f,
                             sideOffset: 0f,
-                            duration: 0.95f,
-                            fontSize: 15,
-                            riseSpeed: 0.34f
+                            duration: 2.25f,
+                            fontSize: 24,
+                            riseSpeed: 0.38f
                         );
                     }
                     return 0.48f;
@@ -525,18 +534,23 @@ namespace CrownlessWarband.Presentation.BattleView
                                 TriggerCameraShake(evt.IsCritical ? 0.22f : 0.16f, evt.IsCritical ? 0.085f : 0.06f);
                             }
 
-                            int fontSize = evt.IsCritical ? 18 : ((evt.SkillName != null && evt.Value >= 45) ? 16 : 14);
+                            FloatingTextKind dmgKind = evt.IsCritical
+                                ? FloatingTextKind.Critical
+                                : (evt.Value >= 45 ? FloatingTextKind.HeavyDamage : FloatingTextKind.NormalDamage);
+                            int fontSize = evt.IsCritical ? 31 : (evt.Value >= 45 ? 28 : 24);
                             string dmgText = evt.IsCritical ? $"CRIT! -{evt.Value}" : $"-{evt.Value}";
-                            Color dmgColor = evt.IsCritical ? new Color(1.0f, 0.80f, 0.18f, 1f) : new Color(1.0f, 0.32f, 0.25f, 1f);
+                            Color dmgColor = evt.IsCritical ? new Color(1.0f, 0.86f, 0.22f, 1f) : new Color(1.0f, 0.34f, 0.26f, 1f);
                             SpawnOutwardFloatingText(
                                 targetView,
                                 dmgText,
                                 dmgColor,
-                                yOffset: 0.14f,
-                                sideOffset: 0.26f,
-                                duration: evt.IsCritical ? 1.10f : 0.92f,
+                                dmgKind,
+                                yOffset: 0.22f,
+                                sideOffset: 0.28f,
+                                duration: evt.IsCritical ? 2.40f : 1.95f,
                                 fontSize: fontSize,
-                                riseSpeed: 0.42f
+                                riseSpeed: 0.48f,
+                                outwardArcSpeed: evt.IsCritical ? 0.55f : 0.32f
                             );
                         }
                     }
@@ -599,12 +613,14 @@ namespace CrownlessWarband.Presentation.BattleView
                         SpawnOutwardFloatingText(
                             targetView,
                             $"+{evt.Value} HP",
-                            new Color(0.30f, 1.0f, 0.45f, 1f),
-                            yOffset: 0.14f,
+                            new Color(0.32f, 1.0f, 0.48f, 1f),
+                            FloatingTextKind.Heal,
+                            yOffset: 0.20f,
                             sideOffset: 0.26f,
-                            duration: 0.92f,
-                            fontSize: 14,
-                            riseSpeed: 0.40f
+                            duration: 2.15f,
+                            fontSize: 24,
+                            riseSpeed: 0.44f,
+                            outwardArcSpeed: 0.24f
                         );
                     }
                     return 0.30f;
@@ -621,13 +637,15 @@ namespace CrownlessWarband.Presentation.BattleView
                         vfxManager?.SpawnVfx(CombatVfxType.DefenseShieldDome, targetView.transform.position + new Vector3(0f, 0.42f, 0f), null, 0.85f, faceLeft, speedMult);
                         SpawnOutwardFloatingText(
                             targetView,
-                            $"+{evt.Value} SHD",
-                            new Color(0.35f, 0.90f, 1.0f, 1f),
-                            yOffset: 0.36f,
+                            $"+{evt.Value} GIÁP",
+                            new Color(0.38f, 0.92f, 1.0f, 1f),
+                            FloatingTextKind.Shield,
+                            yOffset: 0.42f,
                             sideOffset: 0.26f,
-                            duration: 0.92f,
-                            fontSize: 14,
-                            riseSpeed: 0.40f
+                            duration: 2.15f,
+                            fontSize: 24,
+                            riseSpeed: 0.44f,
+                            outwardArcSpeed: 0.24f
                         );
                     }
                     return 0.30f;
@@ -641,7 +659,11 @@ namespace CrownlessWarband.Presentation.BattleView
                     bool isFrostStatus = IsFrostSkill(evt.SkillName);
                     Color badgeColor = isFrostStatus
                         ? new Color(0.48f, 0.94f, 1.00f, 1f)
-                        : new Color(1.0f, 0.78f, 0.20f, 1f);
+                        : (badgeText == "MARKED!"
+                            ? new Color(1.00f, 0.36f, 0.24f, 1f)
+                            : (badgeText == "STUNNED!"
+                                ? new Color(0.95f, 0.78f, 0.22f, 1f)
+                                : new Color(1.0f, 0.78f, 0.20f, 1f)));
 
                     if (unitView != null)
                     {
@@ -692,11 +714,12 @@ namespace CrownlessWarband.Presentation.BattleView
                             unitView,
                             badgeText,
                             badgeColor,
-                            yOffset: 0.22f,
+                            FloatingTextKind.StatusBadge,
+                            yOffset: 0.38f,
                             sideOffset: 0f,
-                            duration: 0.95f,
-                            fontSize: 14,
-                            riseSpeed: 0.34f
+                            duration: 2.30f,
+                            fontSize: 24,
+                            riseSpeed: 0.36f
                         );
                     }
                     return 0.32f;
@@ -714,13 +737,14 @@ namespace CrownlessWarband.Presentation.BattleView
                         TriggerCameraShake(0.20f, 0.07f);
                         SpawnOutwardFloatingText(
                             deadView,
-                            "DEFEATED!",
-                            new Color(0.95f, 0.18f, 0.25f, 1f),
-                            yOffset: 0.22f,
+                            "HẠ GỤC!",
+                            new Color(1.00f, 0.24f, 0.30f, 1f),
+                            FloatingTextKind.StatusBadge,
+                            yOffset: 0.34f,
                             sideOffset: 0f,
-                            duration: 1.10f,
-                            fontSize: 16,
-                            riseSpeed: 0.32f
+                            duration: 2.35f,
+                            fontSize: 24,
+                            riseSpeed: 0.36f
                         );
                     }
                     return 0.40f;
@@ -839,17 +863,21 @@ namespace CrownlessWarband.Presentation.BattleView
             UnitVisualView view,
             string text,
             Color color,
+            FloatingTextKind kind,
             float yOffset,
             float sideOffset,
             float duration,
             int fontSize,
-            float riseSpeed)
+            float riseSpeed,
+            float outwardArcSpeed = 0f)
         {
             if (floatingTextView == null || view == null || string.IsNullOrEmpty(text)) return;
 
-            float sideSign = sideOffset > 0f ? (view.transform.position.x >= 0f ? sideOffset : -sideOffset) : 0f;
+            float dirSign = view.transform.position.x >= 0f ? 1f : -1f;
+            float sideSign = sideOffset > 0f ? (dirSign * sideOffset) : 0f;
+            float arcVel = outwardArcSpeed > 0f ? (dirSign * outwardArcSpeed) : 0f;
             Vector3 spawnPos = view.transform.position + new Vector3(sideSign, yOffset, 0f);
-            floatingTextView.SpawnFloatingText(spawnPos, text, color, duration, fontSize, riseSpeed);
+            floatingTextView.SpawnFloatingText(spawnPos, text, color, kind, duration, fontSize, riseSpeed, arcVel);
         }
 
         private static bool IsFrostSkill(string skillName)

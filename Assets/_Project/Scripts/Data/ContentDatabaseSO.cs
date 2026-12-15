@@ -37,7 +37,7 @@ namespace CrownlessWarband.Data
             // 1. Kỹ năng mặc định cho 5 Class Player
             SkillDataSO pGBasic = BuildSkill("p_g_basic", "Shield Strike", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, false, persistToEditorAssets, db);
             SkillDataSO pGS1 = BuildSkill("p_g_s1", "Protect Ally", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleAlly, SkillEffectType.ProtectAlly, 0, 2, 1.0f, false, persistToEditorAssets, db);
-            SkillDataSO pGS2 = BuildSkill("p_g_s2", "Bastion Shield", SkillSlotType.Skill2, SkillControlMode.Auto, SkillTargetType.Self, SkillEffectType.Shield, 20, 2, 2.0f, false, persistToEditorAssets, db);
+            SkillDataSO pGS2 = BuildSkill("p_g_s2", "Bastion Shield", SkillSlotType.Skill2, SkillControlMode.Auto, SkillTargetType.Self, SkillEffectType.Shield, 20, 2, 2.2f, false, persistToEditorAssets, db);
 
             SkillDataSO pVBasic = BuildSkill("p_v_basic", "Heavy Slash", SkillSlotType.BasicAttack, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Damage, 0, 0, 1.0f, false, persistToEditorAssets, db);
             SkillDataSO pVS1 = BuildSkill("p_v_s1", "Stunning Blow", SkillSlotType.Skill1, SkillControlMode.Auto, SkillTargetType.SingleEnemy, SkillEffectType.Stun, 20, 2, 1.2f, false, persistToEditorAssets, db);

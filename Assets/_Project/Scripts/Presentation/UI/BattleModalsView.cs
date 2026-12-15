@@ -52,6 +52,21 @@ namespace CrownlessWarband.Presentation.UI
             public RelicType BoundRelic;
         }
 
+        private sealed class RewardHeroStatSlot
+        {
+            public GameObject Root;
+            public UnityEngine.UI.Button Button;
+            public UnityEngine.UI.Image Outline;
+            public UnityEngine.UI.Image PortraitIcon;
+            public GameObject KoBadge;
+            public TextMeshProUGUI NameText;
+            public TextMeshProUGUI DmgText;
+            public TextMeshProUGUI TakenText;
+            public RectTransform DmgBarFill;
+            public RectTransform TakenBarFill;
+            public string BoundUnitId;
+        }
+
         private sealed class PolicyTabSlot
         {
             public GameObject Root;
@@ -75,6 +90,12 @@ namespace CrownlessWarband.Presentation.UI
         private GameObject _rewardOwnedStripRoot;
         private TextMeshProUGUI _rewardOwnedEmptyText;
         private readonly RewardMiniRelicSlot[] _rewardMiniRelics = new RewardMiniRelicSlot[MaxRewardMiniRelics];
+        private GameObject _rewardHeroStatsStripRoot;
+        private TextMeshProUGUI _rewardHeroStatsTitleText;
+        private readonly RewardHeroStatSlot[] _rewardHeroStatSlots = new RewardHeroStatSlot[MaxShopPreviewHeroes];
+        private string _lastRewardHeroClickId;
+        private float _lastRewardHeroClickTime;
+        private BattleHudView _cachedBattleHudView;
         private GameObject _rewardRelicInfoRoot;
         private UnityEngine.UI.Image _rewardRelicInfoOutline;
         private UnityEngine.UI.Image _rewardRelicInfoSocket;
@@ -285,6 +306,13 @@ namespace CrownlessWarband.Presentation.UI
                     UnbindButton(_rewardMiniRelics[i].Button);
                 }
             }
+            for (int i = 0; i < _rewardHeroStatSlots.Length; i++)
+            {
+                if (_rewardHeroStatSlots[i] != null)
+                {
+                    UnbindButton(_rewardHeroStatSlots[i].Button);
+                }
+            }
             UnbindButton(_rewardRerollButton);
             UnbindButton(_rewardEmptyReturnButton);
 
@@ -394,7 +422,7 @@ namespace CrownlessWarband.Presentation.UI
             UnityEngine.UI.Image dimmer = UguiThemeFactory.CreatePanel(
                 "DimmerBackdrop",
                 root,
-                new Color(0f, 0f, 0f, 0.78f),
+                new Color(0f, 0f, 0f, 0.58f),
                 false);
             dimmer.raycastTarget = true;
             StretchFull(dimmer.rectTransform, 0f, 0f);
@@ -408,7 +436,7 @@ namespace CrownlessWarband.Presentation.UI
             cardRt.anchorMin = new Vector2(0.5f, 0.5f);
             cardRt.anchorMax = new Vector2(0.5f, 0.5f);
             cardRt.pivot = new Vector2(0.5f, 0.5f);
-            cardRt.sizeDelta = new Vector2(1360f, 848f);
+            cardRt.sizeDelta = new Vector2(1360f, 952f);
             cardRt.anchoredPosition = Vector2.zero;
 
             TextMeshProUGUI title = UguiThemeFactory.CreateTmpText(
@@ -423,15 +451,15 @@ namespace CrownlessWarband.Presentation.UI
                 title,
                 new Color(1.00f, 0.94f, 0.65f, 1f),
                 new Color(0.92f, 0.54f, 0.04f, 1f));
-            SetTopAnchored(title.rectTransform, 28f, 46f, 44f);
+            SetTopAnchored(title.rectTransform, 24f, 44f, 44f);
 
             RectTransform cardsRowRt = UguiThemeFactory.CreateRect("RewardCardsRow", cardRt);
             _rewardCardsContainer = cardsRowRt.gameObject;
             cardsRowRt.anchorMin = new Vector2(0.5f, 1f);
             cardsRowRt.anchorMax = new Vector2(0.5f, 1f);
             cardsRowRt.pivot = new Vector2(0.5f, 1f);
-            cardsRowRt.sizeDelta = new Vector2(1236f, 456f);
-            cardsRowRt.anchoredPosition = new Vector2(0f, -86f);
+            cardsRowRt.sizeDelta = new Vector2(1236f, 446f);
+            cardsRowRt.anchoredPosition = new Vector2(0f, -78f);
 
             UnityEngine.UI.HorizontalLayoutGroup rowLayout = cardsRowRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             rowLayout.spacing = 30f;
@@ -593,6 +621,191 @@ namespace CrownlessWarband.Presentation.UI
                 _rewardCards[i] = slot;
             }
 
+            // Horizontal Hero Combat Stats Strip (Damage Dealt & Damage Taken, double-click hero to inspect details)
+            UnityEngine.UI.Image statsStripBg = UguiThemeFactory.CreatePanel(
+                "RewardHeroStatsStrip",
+                cardRt,
+                new Color(0.09f, 0.08f, 0.07f, 0.90f),
+                true);
+            _rewardHeroStatsStripRoot = statsStripBg.gameObject;
+            statsStripBg.raycastTarget = false;
+            RectTransform hsRt = statsStripBg.rectTransform;
+            hsRt.anchorMin = new Vector2(0f, 0f);
+            hsRt.anchorMax = new Vector2(0f, 0f);
+            hsRt.pivot = new Vector2(0f, 0f);
+            hsRt.sizeDelta = new Vector2(1236f, 126f);
+            hsRt.anchoredPosition = new Vector2(62f, 240f);
+            UguiThemeFactory.CreateOutlineFrame("Outline", hsRt, UguiThemeFactory.CardBorderBronze);
+
+            _rewardHeroStatsTitleText = UguiThemeFactory.CreateTmpText(
+                "RewardHeroStatsTitle",
+                hsRt,
+                "THỐNG KÊ TRẬN ĐẤU  •  GÂY SÁT THƯƠNG & CHỊU ĐÒN",
+                14.5f,
+                UguiThemeFactory.StatSandGold,
+                TextAnchor.MiddleLeft,
+                FontStyle.Bold);
+            RectTransform hstRt = _rewardHeroStatsTitleText.rectTransform;
+            hstRt.anchorMin = new Vector2(0f, 1f);
+            hstRt.anchorMax = new Vector2(0.65f, 1f);
+            hstRt.pivot = new Vector2(0f, 1f);
+            hstRt.offsetMin = new Vector2(16f, -28f);
+            hstRt.offsetMax = new Vector2(0f, -6f);
+
+            TextMeshProUGUI dblClickHint = UguiThemeFactory.CreateTmpText(
+                "RewardHeroStatsHint",
+                hsRt,
+                "Nhấn đúp vào tướng để xem chi tiết",
+                13.5f,
+                UguiThemeFactory.TextMuted,
+                TextAnchor.MiddleRight,
+                FontStyle.Italic);
+            RectTransform dchRt = dblClickHint.rectTransform;
+            dchRt.anchorMin = new Vector2(0.65f, 1f);
+            dchRt.anchorMax = new Vector2(1f, 1f);
+            dchRt.pivot = new Vector2(1f, 1f);
+            dchRt.offsetMin = new Vector2(0f, -28f);
+            dchRt.offsetMax = new Vector2(-16f, -6f);
+
+            RectTransform heroStatsRowRt = UguiThemeFactory.CreateRect("RewardHeroStatsRow", hsRt);
+            heroStatsRowRt.anchorMin = new Vector2(0f, 0f);
+            heroStatsRowRt.anchorMax = new Vector2(1f, 1f);
+            heroStatsRowRt.offsetMin = new Vector2(12f, 8f);
+            heroStatsRowRt.offsetMax = new Vector2(-12f, -30f);
+
+            UnityEngine.UI.HorizontalLayoutGroup heroStatsLayout = heroStatsRowRt.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            heroStatsLayout.spacing = 10f;
+            heroStatsLayout.childAlignment = TextAnchor.MiddleCenter;
+            heroStatsLayout.childControlWidth = true;
+            heroStatsLayout.childControlHeight = true;
+            heroStatsLayout.childForceExpandWidth = true;
+            heroStatsLayout.childForceExpandHeight = true;
+
+            for (int h = 0; h < MaxShopPreviewHeroes; h++)
+            {
+                int capturedHeroIdx = h;
+                RewardHeroStatSlot hSlot = new RewardHeroStatSlot();
+
+                UnityEngine.UI.Image hCard = UguiThemeFactory.CreatePanel(
+                    $"RewardHeroStatCard_{h}",
+                    heroStatsRowRt,
+                    new Color(0.13f, 0.11f, 0.09f, 0.96f),
+                    true);
+                hCard.raycastTarget = true;
+
+                UnityEngine.UI.Button hBtn = hCard.gameObject.AddComponent<UnityEngine.UI.Button>();
+                UnityEngine.UI.Navigation noNav = hBtn.navigation;
+                noNav.mode = UnityEngine.UI.Navigation.Mode.None;
+                hBtn.navigation = noNav;
+                hBtn.onClick.AddListener(() => OnClickRewardHeroStatCard(capturedHeroIdx));
+
+                UnityEngine.UI.Image hOutline = UguiThemeFactory.CreateOutlineFrame("Outline", hCard.rectTransform, new Color(0.42f, 0.50f, 0.62f, 0.72f));
+                hOutline.raycastTarget = false;
+
+                UnityEngine.UI.Image pBox = UguiThemeFactory.CreatePanel("PortraitBox", hCard.rectTransform, new Color(0.06f, 0.08f, 0.12f, 0.96f), true);
+                pBox.raycastTarget = false;
+                RectTransform pbRt = pBox.rectTransform;
+                pbRt.anchorMin = new Vector2(0f, 0.5f);
+                pbRt.anchorMax = new Vector2(0f, 0.5f);
+                pbRt.pivot = new Vector2(0f, 0.5f);
+                pbRt.sizeDelta = new Vector2(56f, 56f);
+                pbRt.anchoredPosition = new Vector2(10f, 0f);
+
+                UnityEngine.UI.Image pIcon = UguiThemeFactory.CreatePanel("PortraitIcon", pbRt, Color.white, false);
+                pIcon.preserveAspect = true;
+                pIcon.raycastTarget = false;
+                StretchFull(pIcon.rectTransform, 3f, 3f);
+
+                UnityEngine.UI.Image koBg = UguiThemeFactory.CreatePanel("KoBadge", pbRt, new Color(0.75f, 0.16f, 0.18f, 0.92f), true);
+                koBg.raycastTarget = false;
+                RectTransform koRt = koBg.rectTransform;
+                koRt.anchorMin = new Vector2(0f, 0f);
+                koRt.anchorMax = new Vector2(1f, 0f);
+                koRt.pivot = new Vector2(0.5f, 0f);
+                koRt.sizeDelta = new Vector2(0f, 18f);
+                koRt.anchoredPosition = Vector2.zero;
+                TextMeshProUGUI koTxt = UguiThemeFactory.CreateTmpText("KoTxt", koRt, "KO", 11f, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                koTxt.raycastTarget = false;
+                StretchFull(koTxt.rectTransform, 0f, 0f);
+                koBg.gameObject.SetActive(false);
+
+                TextMeshProUGUI hName = UguiThemeFactory.CreateTmpText("HeroName", hCard.rectTransform, string.Empty, 14.5f, UguiThemeFactory.TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
+                hName.raycastTarget = false;
+                RectTransform hnRt = hName.rectTransform;
+                hnRt.anchorMin = new Vector2(0f, 1f);
+                hnRt.anchorMax = new Vector2(1f, 1f);
+                hnRt.pivot = new Vector2(0f, 1f);
+                hnRt.offsetMin = new Vector2(74f, -26f);
+                hnRt.offsetMax = new Vector2(-8f, -6f);
+
+                // Row 1: Gây ST + bar
+                TextMeshProUGUI dmgTxt = UguiThemeFactory.CreateTmpText("DmgText", hCard.rectTransform, "ST: 0", 12.5f, new Color(1.00f, 0.72f, 0.28f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                dmgTxt.raycastTarget = false;
+                RectTransform dtRt = dmgTxt.rectTransform;
+                dtRt.anchorMin = new Vector2(0f, 1f);
+                dtRt.anchorMax = new Vector2(1f, 1f);
+                dtRt.pivot = new Vector2(0f, 1f);
+                dtRt.offsetMin = new Vector2(74f, -44f);
+                dtRt.offsetMax = new Vector2(-8f, -26f);
+
+                UnityEngine.UI.Image dmgTrack = UguiThemeFactory.CreatePanel("DmgTrack", hCard.rectTransform, new Color(0.06f, 0.07f, 0.10f, 0.90f), false);
+                dmgTrack.raycastTarget = false;
+                RectTransform dtrRt = dmgTrack.rectTransform;
+                dtrRt.anchorMin = new Vector2(0f, 1f);
+                dtrRt.anchorMax = new Vector2(1f, 1f);
+                dtrRt.pivot = new Vector2(0f, 1f);
+                dtrRt.offsetMin = new Vector2(74f, -51f);
+                dtrRt.offsetMax = new Vector2(-10f, -45f);
+
+                UnityEngine.UI.Image dmgFill = UguiThemeFactory.CreatePanel("DmgFill", dtrRt, new Color(0.96f, 0.56f, 0.16f, 1f), false);
+                dmgFill.raycastTarget = false;
+                RectTransform dfRt = dmgFill.rectTransform;
+                dfRt.anchorMin = new Vector2(0f, 0f);
+                dfRt.anchorMax = new Vector2(0f, 1f);
+                dfRt.offsetMin = Vector2.zero;
+                dfRt.offsetMax = Vector2.zero;
+
+                // Row 2: Chịu Đòn + bar
+                TextMeshProUGUI takenTxt = UguiThemeFactory.CreateTmpText("TakenText", hCard.rectTransform, "Chịu: 0", 12.5f, new Color(0.55f, 0.86f, 1.00f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                takenTxt.raycastTarget = false;
+                RectTransform ttRt = takenTxt.rectTransform;
+                ttRt.anchorMin = new Vector2(0f, 1f);
+                ttRt.anchorMax = new Vector2(1f, 1f);
+                ttRt.pivot = new Vector2(0f, 1f);
+                ttRt.offsetMin = new Vector2(74f, -71f);
+                ttRt.offsetMax = new Vector2(-8f, -53f);
+
+                UnityEngine.UI.Image takenTrack = UguiThemeFactory.CreatePanel("TakenTrack", hCard.rectTransform, new Color(0.06f, 0.07f, 0.10f, 0.90f), false);
+                takenTrack.raycastTarget = false;
+                RectTransform ttrRt = takenTrack.rectTransform;
+                ttrRt.anchorMin = new Vector2(0f, 1f);
+                ttrRt.anchorMax = new Vector2(1f, 1f);
+                ttrRt.pivot = new Vector2(0f, 1f);
+                ttrRt.offsetMin = new Vector2(74f, -78f);
+                ttrRt.offsetMax = new Vector2(-10f, -72f);
+
+                UnityEngine.UI.Image takenFill = UguiThemeFactory.CreatePanel("TakenFill", ttrRt, new Color(0.32f, 0.74f, 0.98f, 1f), false);
+                takenFill.raycastTarget = false;
+                RectTransform tfRt = takenFill.rectTransform;
+                tfRt.anchorMin = new Vector2(0f, 0f);
+                tfRt.anchorMax = new Vector2(0f, 1f);
+                tfRt.offsetMin = Vector2.zero;
+                tfRt.offsetMax = Vector2.zero;
+
+                hSlot.Root = hCard.gameObject;
+                hSlot.Button = hBtn;
+                hSlot.Outline = hOutline;
+                hSlot.PortraitIcon = pIcon;
+                hSlot.KoBadge = koBg.gameObject;
+                hSlot.NameText = hName;
+                hSlot.DmgText = dmgTxt;
+                hSlot.TakenText = takenTxt;
+                hSlot.DmgBarFill = dfRt;
+                hSlot.TakenBarFill = tfRt;
+                hSlot.Root.SetActive(false);
+                _rewardHeroStatSlots[h] = hSlot;
+            }
+
             // Bottom Owned Relics Strip (left-aligned to Card 0 edge, 2 rows of mini icons + click-to-inspect box)
             UnityEngine.UI.Image ownedStripBg = UguiThemeFactory.CreatePanel(
                 "RewardOwnedRelicsStrip",
@@ -606,7 +819,7 @@ namespace CrownlessWarband.Presentation.UI
             osRt.anchorMax = new Vector2(0f, 0f);
             osRt.pivot = new Vector2(0f, 0f);
             osRt.sizeDelta = new Vector2(1236f, 130f);
-            osRt.anchoredPosition = new Vector2(62f, 104f);
+            osRt.anchoredPosition = new Vector2(62f, 98f);
             UguiThemeFactory.CreateOutlineFrame("Outline", osRt, UguiThemeFactory.CardBorderBronze);
 
             TextMeshProUGUI ownedTitle = UguiThemeFactory.CreateTmpText(
@@ -872,6 +1085,7 @@ namespace CrownlessWarband.Presentation.UI
 
             bool hasRewards = pendingCount > 0;
             _rewardCardsContainer.SetActive(hasRewards);
+            if (_rewardHeroStatsStripRoot != null) _rewardHeroStatsStripRoot.SetActive(hasRewards);
             if (_rewardOwnedStripRoot != null) _rewardOwnedStripRoot.SetActive(hasRewards);
             if (_rewardRerollButton != null) _rewardRerollButton.gameObject.SetActive(hasRewards);
             _rewardEmptyFallback.SetActive(!hasRewards);
@@ -883,6 +1097,7 @@ namespace CrownlessWarband.Presentation.UI
                 return;
             }
 
+            RefreshRewardHeroStatsStrip(run);
             RefreshRewardOwnedRelicsStrip(run);
 
             for (int i = 0; i < MaxRewardCards; i++)
@@ -972,6 +1187,129 @@ namespace CrownlessWarband.Presentation.UI
                         : (canReroll ? UguiThemeFactory.GetRivetedTealButtonSprite() : UguiThemeFactory.GetRivetedMutedButtonSprite());
                     btnImg.color = Color.white;
                 }
+            }
+        }
+
+        private void RefreshRewardHeroStatsStrip(RunState run)
+        {
+            if (_rewardHeroStatsStripRoot == null || run == null || run.PlayerRoster == null) return;
+
+            if (_cachedBattleHudView == null)
+            {
+                _cachedBattleHudView = FindFirstObjectByType<BattleHudView>();
+            }
+
+            List<UnitState> roster = run.PlayerRoster;
+            int count = Mathf.Min(roster.Count, MaxShopPreviewHeroes);
+            int maxDmg = 1;
+            int maxTaken = 1;
+            bool isBattleScope = true;
+
+            int[] dmgs = new int[MaxShopPreviewHeroes];
+            int[] takens = new int[MaxShopPreviewHeroes];
+
+            for (int i = 0; i < count; i++)
+            {
+                UnitState u = roster[i];
+                if (u == null) continue;
+                int d = 0;
+                int t = 0;
+                if (_cachedBattleHudView != null)
+                {
+                    _cachedBattleHudView.GetHeroRewardModalStats(u.InstanceId, out d, out t, out _, out bool battleScope);
+                    if (i == 0) isBattleScope = battleScope;
+                }
+                dmgs[i] = d;
+                takens[i] = t;
+                if (d > maxDmg) maxDmg = d;
+                if (t > maxTaken) maxTaken = t;
+            }
+
+            if (_rewardHeroStatsTitleText != null)
+            {
+                _rewardHeroStatsTitleText.text = isBattleScope
+                    ? "THỐNG KÊ TRẬN ĐẤU  •  GÂY SÁT THƯƠNG & CHỊU ĐÒN"
+                    : "THỐNG KÊ CHIẾN DỊCH  •  GÂY SÁT THƯƠNG & CHỊU ĐÒN";
+            }
+
+            for (int i = 0; i < MaxShopPreviewHeroes; i++)
+            {
+                RewardHeroStatSlot slot = _rewardHeroStatSlots[i];
+                if (slot == null) continue;
+
+                bool active = i < count && roster[i] != null;
+                slot.Root.SetActive(active);
+                if (!active)
+                {
+                    slot.BoundUnitId = null;
+                    continue;
+                }
+
+                UnitState u = roster[i];
+                slot.BoundUnitId = u.InstanceId;
+                slot.NameText.text = u.Name ?? u.Role.ToString();
+                slot.NameText.color = u.IsAlive ? UguiThemeFactory.TextPrimary : UguiThemeFactory.TextMuted;
+                slot.Outline.color = u.IsAlive ? GetRewardHeroRoleColor(u.Role) : UguiThemeFactory.EnemyCrimson;
+
+                slot.DmgText.text = $"Gây ST: {dmgs[i]}";
+                slot.TakenText.text = $"Chịu đòn: {takens[i]}";
+
+                float dmgRatio = dmgs[i] > 0 ? Mathf.Clamp01((float)dmgs[i] / maxDmg) : 0f;
+                float takenRatio = takens[i] > 0 ? Mathf.Clamp01((float)takens[i] / maxTaken) : 0f;
+                slot.DmgBarFill.anchorMax = new Vector2(dmgRatio, 1f);
+                slot.TakenBarFill.anchorMax = new Vector2(takenRatio, 1f);
+
+                if (slot.KoBadge != null)
+                {
+                    slot.KoBadge.SetActive(!u.IsAlive);
+                }
+
+                if (UnitSpriteAnimationSet.TryGetPortrait(u, out Sprite portrait))
+                {
+                    slot.PortraitIcon.sprite = portrait;
+                    slot.PortraitIcon.color = u.IsAlive ? Color.white : new Color(0.45f, 0.45f, 0.48f, 0.78f);
+                    slot.PortraitIcon.gameObject.SetActive(true);
+                }
+                else
+                {
+                    slot.PortraitIcon.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private static Color GetRewardHeroRoleColor(UnitRole role)
+        {
+            switch (role)
+            {
+                case UnitRole.Guardian: return new Color(0.24f, 0.56f, 0.96f, 1f);
+                case UnitRole.Vanguard: return new Color(0.94f, 0.42f, 0.16f, 1f);
+                case UnitRole.Ranger:   return new Color(0.20f, 0.76f, 0.42f, 1f);
+                case UnitRole.Mage:     return new Color(0.68f, 0.36f, 0.96f, 1f);
+                case UnitRole.Medic:    return new Color(0.18f, 0.78f, 0.72f, 1f);
+                default:                return UguiThemeFactory.CardBorderBronze;
+            }
+        }
+
+        private void OnClickRewardHeroStatCard(int index)
+        {
+            if (index < 0 || index >= _rewardHeroStatSlots.Length) return;
+            RewardHeroStatSlot slot = _rewardHeroStatSlots[index];
+            if (slot == null || string.IsNullOrEmpty(slot.BoundUnitId)) return;
+
+            PlayClickSfx();
+            float now = Time.unscaledTime;
+            bool isDoubleClick = string.Equals(_lastRewardHeroClickId, slot.BoundUnitId, StringComparison.Ordinal) &&
+                                 (now - _lastRewardHeroClickTime) <= 0.42f;
+            _lastRewardHeroClickId = slot.BoundUnitId;
+            _lastRewardHeroClickTime = now;
+
+            if (!isDoubleClick) return;
+
+            _lastRewardHeroClickId = null;
+            HeroDetailModalView heroModal = FindFirstObjectByType<HeroDetailModalView>();
+            if (heroModal != null)
+            {
+                heroModal.OpenForHero(slot.BoundUnitId, fromCampaignMap: true, fromBattlePrep: false);
             }
         }
 

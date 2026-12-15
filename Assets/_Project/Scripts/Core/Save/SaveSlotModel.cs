@@ -274,6 +274,13 @@ namespace CrownlessWarband.Core.Save
         }
     }
 
+    public enum AutoSaveFrequencyMode
+    {
+        EveryBattleAndEvent = 0,
+        BossAndHubOnly = 1,
+        Periodic3Min = 2
+    }
+
     [Serializable]
     public class SaveSlotData
     {
@@ -283,6 +290,8 @@ namespace CrownlessWarband.Core.Save
         public string SlotId;
         public string SlotName;
         public string LastSavedUtc;
+        public bool IsAutoSave;
+        public string AutoSaveContext;
         public MetaProgressionState Meta = new MetaProgressionState();
         public List<UnitTemplateSaveEntry> SavedFormation = new List<UnitTemplateSaveEntry>();
         public RunState ActiveRun;
@@ -299,6 +308,8 @@ namespace CrownlessWarband.Core.Save
         public string SlotId;
         public string SlotName;
         public string LastSavedUtc;
+        public bool IsAutoSave;
+        public string AutoSaveContext;
         public int CrownShards;
         public int UpgradedSkillLevels;
         public int TotalRunsStarted;

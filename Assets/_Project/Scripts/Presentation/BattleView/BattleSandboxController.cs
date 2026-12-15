@@ -47,6 +47,11 @@ namespace CrownlessWarband.Presentation.BattleView
         public string ActiveSlotId { get; private set; }
         public string ActiveSlotName { get; private set; } = "Chiến Đoàn Mới (Chưa Lưu)";
         public bool HasAssignedSaveSlot => !string.IsNullOrEmpty(ActiveSlotId);
+        public bool AutoSaveEnabled { get; set; } = true;
+        public AutoSaveFrequencyMode AutoSaveFrequency { get; set; } = AutoSaveFrequencyMode.EveryBattleAndEvent;
+        public const float PeriodicAutoSaveIntervalSeconds = 180f;
+        private float _periodicAutoSaveTimer = 0f;
+        public event Action<string> OnAutoSaveTriggered;
         public int ProfileRevision { get; private set; }
         public SandboxScreenMode ScreenMode = SandboxScreenMode.MainMenu;
         public bool IsDebugMode { get; private set; }
@@ -57,6 +62,8 @@ namespace CrownlessWarband.Presentation.BattleView
         public bool IsSkillTreeModalOpen { get; set; }
         public bool IsSaveSlotModalOpen { get; set; }
         public bool IsHeroDetailModalOpen { get; set; }
+        public bool IsCheatModalOpen { get; set; }
+        public bool CheatGodMode { get; set; }
         /// <summary>Giai đoạn chuẩn bị chiến đấu: đang ở màn trận, lượt 1, pha Planning, chưa bấm bắt đầu.</summary>
         public bool IsBattlePreparationStage =>
             ScreenMode == SandboxScreenMode.ActiveBattle &&
@@ -66,7 +73,7 @@ namespace CrownlessWarband.Presentation.BattleView
             !TurnManager.IsBattleOver(CurrentState) &&
             (_eventPresenter == null || !_eventPresenter.IsPlayingEvents);
 
-        public bool IsAnyModalOpen => IsSettingsOpen || IsPolicyModalOpen || IsFinalGameOverModalOpen || IsSkillTreeModalOpen || IsSaveSlotModalOpen || IsHeroDetailModalOpen;
+        public bool IsAnyModalOpen => IsSettingsOpen || IsPolicyModalOpen || IsFinalGameOverModalOpen || IsSkillTreeModalOpen || IsSaveSlotModalOpen || IsHeroDetailModalOpen || IsCheatModalOpen;
         public int LastBankedShards { get; private set; }
         public BattleAudioManager AudioManager => _audioManager;
         public CombatEventPresenter EventPresenter => _eventPresenter;
@@ -89,13 +96,16 @@ namespace CrownlessWarband.Presentation.BattleView
         // Trạng thái cho Headless AI Batch Simulator
         private BatchSimulationResult _lastSimResult;
         private EndlessBenchmarkResult _lastEndlessResult;
+        private FourMapProgressionAuditResult _lastFourMapAudit;
         private WorldModifierType _simModifier = WorldModifierType.None;
         private UnitBehaviorPreset _simPreset = UnitBehaviorPreset.Balanced;
         private string _qaAuditReport;
-        private int _simViewTab = 0; // 0 = 5v5, 1 = QA Audit, 2 = Giới Hạn Endless, 3 = 5v5 + QA
+        private int _simViewTab = 0; // 0 = 5v5, 1 = QA Audit, 2 = Giới Hạn Endless, 3 = 5v5 + QA, 4 = Test 4 Map (10 Lần)
         private int _simMetaTierPercent = 100; // 0, 45, 100 hoặc -1 (Đội hiện tại)
         private int _endlessFloorCap = 40;
         private Vector2 _endlessReportScrollPos = Vector2.zero;
+        private Vector2 _fourMapReportScrollPos = Vector2.zero;
+        private string _lastExportedReportPath = string.Empty;
         private Vector2 _metaTreeScrollPos = Vector2.zero;
         private int _debugUpgradeCycleIndex = 0;
         private int _debugRelicCycleIndex = 0;
@@ -201,6 +211,13 @@ namespace CrownlessWarband.Presentation.BattleView
                 heroDetailModal = heroDetailObj.AddComponent<HeroDetailModalView>();
             }
 
+            CheatTableModalView cheatModal = FindFirstObjectByType<CheatTableModalView>();
+            if (cheatModal == null)
+            {
+                GameObject cheatModalObj = new GameObject("CheatTableModalUI");
+                cheatModal = cheatModalObj.AddComponent<CheatTableModalView>();
+            }
+
             if (contentDatabase == null)
             {
                 contentDatabase = ContentDatabaseSO.CreateRuntimeDefaultDatabase();
@@ -250,6 +267,25 @@ namespace CrownlessWarband.Presentation.BattleView
             if (Input.GetKeyDown(KeyCode.F8))
             {
                 ToggleDebugMode();
+            }
+
+            SyncCheatGodModeToActiveBattle();
+
+            if (AutoSaveEnabled &&
+                AutoSaveFrequency == AutoSaveFrequencyMode.Periodic3Min &&
+                ScreenMode != SandboxScreenMode.MainMenu &&
+                !IsDebugMode)
+            {
+                _periodicAutoSaveTimer += Time.unscaledDeltaTime;
+                if (_periodicAutoSaveTimer >= PeriodicAutoSaveIntervalSeconds)
+                {
+                    _periodicAutoSaveTimer = 0f;
+                    TryTriggerAutoSave("Định kỳ", isMajorMilestone: true, forcePeriodicTrigger: true);
+                }
+            }
+            else
+            {
+                _periodicAutoSaveTimer = 0f;
             }
 
             if (ScreenMode == SandboxScreenMode.ActiveBattle && CurrentState != null && !IsAnyModalOpen)
@@ -1882,6 +1918,24 @@ namespace CrownlessWarband.Presentation.BattleView
             GUI.backgroundColor = Color.white;
             GUILayout.EndHorizontal();
 
+            GUILayout.Space(4);
+
+            // Hàng kiểm thử tiến trình 10 vòng lặp vượt 4 Map đầu (tính đủ Relic + Mảnh Chỉ Số + Shop + Skill Tree)
+            GUILayout.BeginHorizontal();
+            GUI.backgroundColor = new Color(0.86f, 0.52f, 0.22f);
+            if (GUILayout.Button("Test 10 Vòng Lặp Vượt 4 Map (Relic + Mảnh + Skill Tree)", _btnStyle, GUILayout.Height(32)))
+            {
+                RunFourMapProgressionAuditFromUi();
+            }
+
+            GUI.backgroundColor = _lastFourMapAudit != null ? new Color(0.28f, 0.62f, 0.50f) : new Color(0.32f, 0.34f, 0.38f);
+            if (GUILayout.Button("Xuất .TXT + .CSV", _btnStyle, GUILayout.Height(32), GUILayout.Width(130)))
+            {
+                ExportFourMapAuditReportToDisk();
+            }
+            GUI.backgroundColor = Color.white;
+            GUILayout.EndHorizontal();
+
             GUILayout.EndVertical();
 
             GUILayout.Space(6);
@@ -1915,6 +1969,15 @@ namespace CrownlessWarband.Presentation.BattleView
                 _simViewTab = 3;
             }
 
+            GUI.backgroundColor = _simViewTab == 4 ? new Color(0.86f, 0.52f, 0.22f) : Color.white;
+            string fourMapTabTitle = _lastFourMapAudit != null
+                ? $"5. 4 Map ({_lastFourMapAudit.AvgRunsToClear:F1}R)"
+                : "5. Test 4 Map";
+            if (GUILayout.Button(fourMapTabTitle, _btnStyle, GUILayout.Height(26)))
+            {
+                _simViewTab = 4;
+            }
+
             GUI.backgroundColor = Color.white;
             GUILayout.EndHorizontal();
 
@@ -1932,12 +1995,115 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 DrawEndlessBenchmarkSection(panelWidth);
             }
+            else if (_simViewTab == 4)
+            {
+                DrawFourMapProgressionSection(panelWidth);
+            }
             else
             {
                 DrawMatchSimulationSection(panelWidth, isCompact: true);
                 GUILayout.Space(6);
                 DrawQAAuditSection(isCompact: true);
             }
+        }
+
+        public void RunFourMapProgressionAuditFromUi()
+        {
+            int baseSeed = CurrentRun != null ? CurrentRun.Seed : CampaignGenerator.FixedCampaignSeed;
+            try
+            {
+                _lastFourMapAudit = FourMapProgressionAuditor.RunFourMapProgressionAudit(
+                    FourMapProgressionAuditor.DefaultTrialCount,
+                    baseSeed,
+                    FourMapProgressionAuditor.DefaultMaxRunsPerTrial,
+                    _simPreset,
+                    SavedFormation);
+                _simViewTab = 4;
+                _fourMapReportScrollPos = Vector2.zero;
+                _saveStatusMsg = _lastFourMapAudit.TrialsClearedCount > 0
+                    ? $"Hoàn tất 10 vòng lặp 4 Map: TB {_lastFourMapAudit.AvgRunsToClear:F2} Run (Min {_lastFourMapAudit.MinRunsToClear} / Max {_lastFourMapAudit.MaxRunsToClear}) trong {_lastFourMapAudit.ElapsedMilliseconds:F0}ms"
+                    : $"Hoàn tất 10 vòng lặp 4 Map: 0/10 vượt được trong trần {FourMapProgressionAuditor.DefaultMaxRunsPerTrial} Run!";
+            }
+            catch (Exception ex)
+            {
+                _saveStatusMsg = $"Test 4 Map gặp lỗi: {ex.Message}";
+            }
+        }
+
+        public void ExportFourMapAuditReportToDisk()
+        {
+            if (_lastFourMapAudit == null)
+            {
+                _saveStatusMsg = "Hãy chạy 'Test 10 Vòng Lặp Vượt 4 Map' trước khi xuất báo cáo.";
+                return;
+            }
+
+            try
+            {
+                string reportsDir = Path.Combine(Application.persistentDataPath, "BalanceReports");
+                if (!Directory.Exists(reportsDir))
+                {
+                    Directory.CreateDirectory(reportsDir);
+                }
+
+                string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                string txtPath = Path.Combine(reportsDir, $"four_map_balance_{stamp}.txt");
+                string csvPath = Path.Combine(reportsDir, $"four_map_balance_{stamp}.csv");
+
+                File.WriteAllText(txtPath, _lastFourMapAudit.SummaryReport ?? string.Empty);
+                File.WriteAllText(csvPath, _lastFourMapAudit.CsvReport ?? string.Empty);
+
+                _lastExportedReportPath = txtPath;
+                _saveStatusMsg = $"Đã xuất báo cáo .TXT & .CSV vào: {reportsDir}";
+            }
+            catch (Exception ex)
+            {
+                _saveStatusMsg = $"Xuất báo cáo thất bại: {ex.Message}";
+            }
+        }
+
+        private void DrawFourMapProgressionSection(float panelWidth)
+        {
+            if (_lastFourMapAudit == null)
+            {
+                GUILayout.Label("Chưa có dữ liệu Test 10 Vòng Lặp Vượt 4 Map.\nBấm nút 'Test 10 Vòng Lặp Vượt 4 Map (Relic + Mảnh + Skill Tree)' ở trên để bắt đầu.", _logStyle);
+                return;
+            }
+
+            GUILayout.Label("KẾT QUẢ KIỂM THỬ 10 VÒNG LẶP VƯỢT 4 MAP ĐẦU (RELIC + MẢNH CHỈ SỐ + SKILL TREE)", _subHeaderStyle);
+
+            GUILayout.BeginHorizontal();
+
+            GUILayout.BeginVertical(_cardSectionStyle, GUILayout.Width(panelWidth * 0.34f));
+            string avgRunsText = _lastFourMapAudit.TrialsClearedCount > 0
+                ? $"TB: {_lastFourMapAudit.AvgRunsToClear:F2} Run"
+                : "Chưa vượt được";
+            GUILayout.Label($"<color=#F2CE68><b>{avgRunsText}</b></color>", _headerStyle);
+            GUILayout.Label($"Min: {_lastFourMapAudit.MinRunsToClear} • Max: {_lastFourMapAudit.MaxRunsToClear} • Trung vị: {_lastFourMapAudit.MedianRunsToClear:F1}", _logStyle);
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(_cardSectionStyle, GUILayout.Width(panelWidth * 0.34f));
+            GUILayout.Label($"<color=#7CE0F4><b>Qua 4 Map: {_lastFourMapAudit.TrialsClearedCount}/{_lastFourMapAudit.TrialCount} ({_lastFourMapAudit.ClearRatePercent:F0}%)</b></color>", _headerStyle);
+            GUILayout.Label($"Meta lúc thắng TB: Lv.{_lastFourMapAudit.AvgFinalMetaLevels:F1}/{MetaSkillCatalog.TotalMaxLevels} ({_lastFourMapAudit.AvgFinalMetaPercent:F0}%)", _logStyle);
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(_cardSectionStyle);
+            GUILayout.Label($"<color=#9AE8A4><b>Run Thắng TB: {_lastFourMapAudit.AvgWinningRunRelics:F1} Relic</b></color>", _headerStyle);
+            GUILayout.Label($"{_lastFourMapAudit.AvgWinningRunStatShards:F1} Mảnh đơn • {_lastFourMapAudit.AvgWinningRunTeamShards:F1} Mảnh Đội • {_lastFourMapAudit.ElapsedMilliseconds:F0}ms", _logStyle);
+            GUILayout.EndVertical();
+
+            GUILayout.EndHorizontal();
+
+            if (!string.IsNullOrEmpty(_lastExportedReportPath))
+            {
+                GUILayout.Label($"<color=#9AE8A4>File báo cáo gần nhất: {_lastExportedReportPath}</color>", _logStyle);
+            }
+
+            GUILayout.Space(4);
+
+            _fourMapReportScrollPos = GUILayout.BeginScrollView(_fourMapReportScrollPos, _cardSectionStyle, GUILayout.ExpandHeight(true));
+            GUILayout.Label(_lastFourMapAudit.SummaryReport ?? string.Empty, _logStyle);
+            GUILayout.EndScrollView();
         }
 
         public void RunEndlessSimulationFromUi(bool compareNineTiers)
@@ -2131,6 +2297,7 @@ namespace CrownlessWarband.Presentation.BattleView
             aiDebug?.SetVisible(false);
 
             ScreenMode = SandboxScreenMode.WarbandHub;
+            TryTriggerAutoSave("Trại Chiến Đoàn", isMajorMilestone: true);
             BumpProfileRevision();
             _saveStatusMsg = "Khởi tạo Chiến Đoàn mới tại Trại (chưa ghi file Save).";
         }
@@ -2197,8 +2364,10 @@ namespace CrownlessWarband.Presentation.BattleView
             try
             {
                 string slotId = SaveSystem.GenerateNextSlotId(SavesDirectoryPath, out string defaultName);
-                string resolvedName = string.IsNullOrWhiteSpace(customName) ? defaultName : customName;
+                string cleanCustom = SaveSystem.NormalizeCustomSlotName(customName, 40);
+                string resolvedName = string.IsNullOrEmpty(cleanCustom) ? defaultName : cleanCustom;
                 SaveSlotData slot = BuildCurrentSlotDataSnapshot(slotId, resolvedName);
+                slot.IsAutoSave = false;
                 SaveSystem.SaveSlotToDirectory(slot, SavesDirectoryPath);
                 ActiveSlotId = slot.SlotId;
                 ActiveSlotName = slot.SlotName;
@@ -2215,17 +2384,61 @@ namespace CrownlessWarband.Presentation.BattleView
             }
         }
 
+        public bool RenameSaveSlot(string slotId, string newName)
+        {
+            if (string.IsNullOrEmpty(slotId)) return false;
+            string cleanName = SaveSystem.NormalizeCustomSlotName(newName, 40);
+            if (string.IsNullOrEmpty(cleanName))
+            {
+                _saveStatusMsg = "Tên bản lưu không được để trống.";
+                return false;
+            }
+
+            try
+            {
+                if (!SaveSystem.RenameSlotInDirectory(SavesDirectoryPath, slotId, cleanName))
+                {
+                    _saveStatusMsg = "Không thể đổi tên bản lưu.";
+                    return false;
+                }
+
+                if (ActiveSlotId == slotId)
+                {
+                    ActiveSlotName = cleanName;
+                }
+                BumpProfileRevision();
+                _saveStatusMsg = $"Đã đổi tên bản lưu thành '{cleanName}'.";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _saveStatusMsg = $"Đổi tên thất bại: {ex.Message}";
+                return false;
+            }
+        }
+
         public bool OverwriteSaveSlot(string slotId)
         {
             if (string.IsNullOrEmpty(slotId)) return false;
+            if (SaveSystem.IsAutoSaveSlotId(slotId))
+            {
+                _saveStatusMsg = "Không thể ghi đè tay lên ô Auto-Save. Hãy lưu vào Ô Mới hoặc bản lưu tay.";
+                return false;
+            }
             try
             {
                 SaveSlotData existing = SaveSystem.LoadSlotFromDirectory(SavesDirectoryPath, slotId);
+                if (existing != null && existing.IsAutoSave)
+                {
+                    _saveStatusMsg = "Không thể ghi đè tay lên ô Auto-Save. Hãy lưu vào Ô Mới hoặc bản lưu tay.";
+                    return false;
+                }
                 string slotName = (existing != null && !string.IsNullOrWhiteSpace(existing.SlotName))
                     ? existing.SlotName
                     : $"Chiến Đoàn ({slotId})";
 
                 SaveSlotData slot = BuildCurrentSlotDataSnapshot(slotId, slotName);
+                slot.IsAutoSave = false;
                 SaveSystem.SaveSlotToDirectory(slot, SavesDirectoryPath);
                 ActiveSlotId = slot.SlotId;
                 ActiveSlotName = slot.SlotName;
@@ -2303,10 +2516,42 @@ namespace CrownlessWarband.Presentation.BattleView
             };
         }
 
-        private void AutoSyncActiveSlotIfAssigned()
+        private void TryTriggerAutoSave(string contextLabel, bool isMajorMilestone, bool forcePeriodicTrigger = false)
         {
-            if (!HasAssignedSaveSlot) return;
-            OverwriteSaveSlot(ActiveSlotId);
+            if (!AutoSaveEnabled || IsDebugMode || ScreenMode == SandboxScreenMode.MainMenu)
+            {
+                return;
+            }
+
+            if (AutoSaveFrequency == AutoSaveFrequencyMode.BossAndHubOnly && !isMajorMilestone)
+            {
+                return;
+            }
+
+            if (AutoSaveFrequency == AutoSaveFrequencyMode.Periodic3Min && !forcePeriodicTrigger && !isMajorMilestone)
+            {
+                return;
+            }
+
+            try
+            {
+                SaveSlotData snapshot = BuildCurrentSlotDataSnapshot(string.Empty, string.Empty);
+                SaveSlotData saved = SaveSystem.SaveAutoSaveSlot(snapshot, SavesDirectoryPath, contextLabel, SaveSystem.MaxAutoSaveSlots);
+                if (saved != null)
+                {
+                    _periodicAutoSaveTimer = 0f;
+                    RefreshHasResumableRunSave();
+                    BumpProfileRevision();
+                    string toastMsg = string.IsNullOrWhiteSpace(contextLabel)
+                        ? "Đã tự động lưu"
+                        : $"Đã tự động lưu • {contextLabel}";
+                    OnAutoSaveTriggered?.Invoke(toastMsg);
+                }
+            }
+            catch (Exception ex)
+            {
+                _saveStatusMsg = $"Auto-Save thất bại: {ex.Message}";
+            }
         }
 
         public List<UnitState> BuildPreviewWarbandForHub()
@@ -2402,10 +2647,10 @@ namespace CrownlessWarband.Presentation.BattleView
                 UnitTemplateSaveEntry.ApplyToRoster(SavedFormation, CurrentRun.PlayerRoster);
             }
 
-            AutoSyncActiveSlotIfAssigned();
+            TryTriggerAutoSave("Đội hình", isMajorMilestone: false);
             BumpProfileRevision();
-            _saveStatusMsg = HasAssignedSaveSlot
-                ? $"Đã lưu Đội Hình & Chiến Thuật vào '{ActiveSlotName}'."
+            _saveStatusMsg = AutoSaveEnabled
+                ? "Đã lưu Đội Hình & Chiến Thuật (Auto-Save đang bật)."
                 : "Đã lưu Đội Hình & Chiến Thuật tạm thời (Bấm 'Lưu Tiến Trình' ở Trại để tạo File Save).";
         }
 
@@ -2437,6 +2682,7 @@ namespace CrownlessWarband.Presentation.BattleView
             AIDebugOverlayUI aiDebug = FindFirstObjectByType<AIDebugOverlayUI>();
             aiDebug?.SetVisible(false);
             ScreenMode = SandboxScreenMode.WarbandHub;
+            TryTriggerAutoSave("Trại Chiến Đoàn", isMajorMilestone: true);
             BumpProfileRevision();
         }
 
@@ -2464,8 +2710,8 @@ namespace CrownlessWarband.Presentation.BattleView
             IsSaveSlotModalOpen = false;
             AIDebugOverlayUI aiDebug = FindFirstObjectByType<AIDebugOverlayUI>();
             aiDebug?.SetVisible(false);
-            AutoSyncActiveSlotIfAssigned();
             ScreenMode = SandboxScreenMode.CampaignMap;
+            TryTriggerAutoSave("Bắt đầu Run", isMajorMilestone: false);
             BumpProfileRevision();
             _saveStatusMsg = $"Started New Stage (Seed: {CurrentRun.Seed} | Meta: {MetaState.GetTotalUpgradedLevels()}/{MetaSkillCatalog.TotalMaxLevels})";
         }
@@ -3055,7 +3301,7 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 CurrentRun.IsRunFailed = true;
                 LastBankedShards = CampaignGenerator.BankRunShardsToMeta(CurrentRun, MetaState, applyCampaignVictoryBonus: false);
-                AutoSyncActiveSlotIfAssigned();
+                TryTriggerAutoSave("Kết thúc Run", isMajorMilestone: true);
                 BumpProfileRevision();
                 if (LastBankedShards > 0) _audioManager?.PlayShardBank();
                 _saveStatusMsg = $"Run Failed — Banked +{LastBankedShards} Crown Shards (Total: {MetaState.CrownShards})";
@@ -3097,7 +3343,7 @@ namespace CrownlessWarband.Presentation.BattleView
 
             CurrentRun.IsRunCompleted = true;
             LastBankedShards = CampaignGenerator.BankRunShardsToMeta(CurrentRun, MetaState, applyCampaignVictoryBonus: true);
-            AutoSyncActiveSlotIfAssigned();
+            TryTriggerAutoSave("Hạ Boss Chiến Dịch", isMajorMilestone: true);
             BumpProfileRevision();
             if (LastBankedShards > 0) _audioManager?.PlayShardBank();
             _saveStatusMsg = $"Campaign Victory! Banked +{LastBankedShards} Crown Shards (×1.25 Bonus, Total: {MetaState.CrownShards})";
@@ -3123,10 +3369,15 @@ namespace CrownlessWarband.Presentation.BattleView
             if (CurrentRun == null && !HasAssignedSaveSlot) return;
             try
             {
-                AutoSyncActiveSlotIfAssigned();
+                CampaignNode node = CurrentRun != null ? CurrentRun.GetCurrentNode() : null;
+                bool isBoss = node != null && node.NodeType == CampaignNodeType.Boss;
+                string ctx = CurrentRun != null
+                    ? (isBoss ? $"Hạ Boss Tầng {CurrentRun.CurrentFloor + 1}" : $"Tầng {CurrentRun.CurrentFloor + 1}")
+                    : "Tiến trình";
+                TryTriggerAutoSave(ctx, isMajorMilestone: isBoss);
                 BumpProfileRevision();
-                _saveStatusMsg = HasAssignedSaveSlot
-                    ? $"Đã đồng bộ tiến trình vào '{ActiveSlotName}'"
+                _saveStatusMsg = AutoSaveEnabled
+                    ? $"Đã cập nhật tiến trình ({ctx})"
                     : "Tiến trình tạm đang giữ trong bộ nhớ (Bấm 'Lưu Run' để chọn Slot).";
             }
             catch (Exception ex)
@@ -3158,7 +3409,7 @@ namespace CrownlessWarband.Presentation.BattleView
             if (MetaState == null) MetaState = new MetaProgressionState();
             try
             {
-                AutoSyncActiveSlotIfAssigned();
+                TryTriggerAutoSave("Cây Kỹ Năng", isMajorMilestone: true);
                 BumpProfileRevision();
                 _saveStatusMsg = $"Saved Meta ({MetaState.CrownShards} Shards, {MetaState.GetTotalUpgradedLevels()}/{MetaSkillCatalog.TotalMaxLevels} Lv)";
             }
@@ -3210,6 +3461,402 @@ namespace CrownlessWarband.Presentation.BattleView
         public void ResetMetaSave()
         {
             WipeAllSaveSlots();
+        }
+
+        // =====================================================================
+        // CHEAT TABLE ACTIONS (RShift + C)
+        // =====================================================================
+
+        public void SyncCheatGodModeToActiveBattle()
+        {
+            if (CurrentState != null)
+            {
+                CurrentState.IsCheatGodModeEnabled = CheatGodMode;
+            }
+        }
+
+        public void CheatAddGold(int delta)
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi cộng Vàng.";
+                return;
+            }
+            CurrentRun.Gold = Math.Max(0, CurrentRun.Gold + delta);
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Vàng hiện tại: {CurrentRun.Gold} (+{delta}).";
+        }
+
+        public void CheatSetGold(int amount)
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi đặt Vàng.";
+                return;
+            }
+            CurrentRun.Gold = Math.Max(0, amount);
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã đặt Vàng = {CurrentRun.Gold}.";
+        }
+
+        public void CheatAddShards(int delta)
+        {
+            if (MetaState == null) MetaState = new MetaProgressionState();
+            MetaState.CrownShards = Math.Max(0, MetaState.CrownShards + delta);
+            if (delta > 0) MetaState.TotalShardsEarned += delta;
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Crown Shards: {MetaState.CrownShards} (+{delta}).";
+        }
+
+        public void CheatMaxAllMetaSkills()
+        {
+            if (MetaState == null) MetaState = new MetaProgressionState();
+            IReadOnlyList<MetaSkillDefinition> all = MetaSkillCatalog.AllSkills;
+            for (int i = 0; i < all.Count; i++)
+            {
+                MetaState.SetLevel(all[i].Id, all[i].MaxLevel);
+            }
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã nâng MAX toàn bộ Cây Kỹ Năng ({MetaState.GetTotalUpgradedLevels()}/{MetaSkillCatalog.GetTotalMaxLevels()} Lv).";
+        }
+
+        public void CheatResetMetaSkills()
+        {
+            if (MetaState == null) MetaState = new MetaProgressionState();
+            int refunded = MetaSkillCatalog.RespecAll(MetaState);
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã Reset Cây Kỹ Năng (+{refunded} Shards hoàn lại).";
+        }
+
+        public void CheatToggleRelic(RelicType relic)
+        {
+            if (CurrentRun == null || relic == RelicType.None)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi thêm/gỡ Di vật.";
+                return;
+            }
+
+            bool removed = false;
+            if (CurrentRun.HasRelic(relic))
+            {
+                CurrentRun.CollectedRelics.Remove(relic);
+                if (CurrentState != null && CurrentState.ActiveRelics != null)
+                {
+                    CurrentState.ActiveRelics.Remove(relic);
+                }
+                removed = true;
+            }
+            else
+            {
+                CurrentRun.CollectedRelics.Add(relic);
+                if (CurrentState != null && CurrentState.ActiveRelics != null && !CurrentState.ActiveRelics.Contains(relic))
+                {
+                    CurrentState.ActiveRelics.Add(relic);
+                }
+            }
+
+            BumpProfileRevision();
+            _saveStatusMsg = removed
+                ? $"[CHEAT] Đã gỡ Di vật: {BattleUiDescriptions.GetRelicTitle(relic)}."
+                : $"[CHEAT] Đã thêm Di vật: {BattleUiDescriptions.GetRelicTitle(relic)}.";
+        }
+
+        public void CheatAddAllRelics()
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi thêm Di vật.";
+                return;
+            }
+
+            Array all = Enum.GetValues(typeof(RelicType));
+            int added = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                RelicType r = (RelicType)all.GetValue(i);
+                if (r == RelicType.None || CurrentRun.HasRelic(r)) continue;
+                CurrentRun.CollectedRelics.Add(r);
+                if (CurrentState != null && CurrentState.ActiveRelics != null && !CurrentState.ActiveRelics.Contains(r))
+                {
+                    CurrentState.ActiveRelics.Add(r);
+                }
+                added++;
+            }
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã thêm {added} Di vật (Tổng: {CurrentRun.CollectedRelics.Count}).";
+        }
+
+        public void CheatClearAllRelics()
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi xóa Di vật.";
+                return;
+            }
+            CurrentRun.CollectedRelics.Clear();
+            if (CurrentState != null && CurrentState.ActiveRelics != null)
+            {
+                CurrentState.ActiveRelics.Clear();
+            }
+            BumpProfileRevision();
+            _saveStatusMsg = "[CHEAT] Đã xóa sạch toàn bộ Di vật trong Run.";
+        }
+
+        public void CheatApplyStatShard(UpgradeRewardType rewardType, RewardTier tier)
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi cộng Mảnh Chỉ Số.";
+                return;
+            }
+            var opt = new RewardOption($"cheat_{rewardType}_{tier}", rewardType.ToString(), string.Empty, rewardType, RelicType.None, 0, tier, 0);
+            CampaignGenerator.ApplyReward(CurrentRun, opt);
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã áp dụng {rewardType} ({tier}).";
+        }
+
+        public void CheatOpenShopNow()
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi mở Shop.";
+                return;
+            }
+            CampaignGenerator.OpenShopVisit(CurrentRun, CurrentRun.CurrentFloor, CurrentRun.BossesDefeated);
+            ScreenMode = SandboxScreenMode.Shop;
+            BumpProfileRevision();
+            _saveStatusMsg = "[CHEAT] Đã mở Cửa Hàng ngay lập tức.";
+        }
+
+        public void CheatOpenRewardNow(RewardTier tier)
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi mở Bảng Thưởng.";
+                return;
+            }
+            CampaignNodeType srcType = tier == RewardTier.Diamond
+                ? CampaignNodeType.Boss
+                : (tier == RewardTier.Gold ? CampaignNodeType.EliteCombat : CampaignNodeType.Combat);
+            CurrentRun.RewardRerollCount = 0;
+            CurrentRun.PendingRewardSourceNodeType = srcType;
+            CurrentRun.PendingRewards = CampaignGenerator.GeneratePostBattleRewards(
+                CurrentRun.Seed + UnityEngine.Random.Range(1, 9999),
+                CurrentRun.CurrentFloor,
+                CurrentRun.CollectedRelics,
+                srcType);
+            ScreenMode = SandboxScreenMode.PostBattleReward;
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã mở Bảng Phần Thưởng (Bậc {tier}).";
+        }
+
+        public void CheatHealAndReviveTeam()
+        {
+            int count = 0;
+            if (CurrentRun != null && CurrentRun.PlayerRoster != null)
+            {
+                for (int i = 0; i < CurrentRun.PlayerRoster.Count; i++)
+                {
+                    UnitState u = CurrentRun.PlayerRoster[i];
+                    if (u == null) continue;
+                    u.CurrentHP = u.MaxHP;
+                    u.IsStunned = false;
+                    u.IsMarked = false;
+                    count++;
+                }
+            }
+            if (CurrentState != null && CurrentState.Units != null)
+            {
+                for (int i = 0; i < CurrentState.Units.Count; i++)
+                {
+                    UnitState u = CurrentState.Units[i];
+                    if (u == null || u.Team != TeamSide.Player) continue;
+                    u.CurrentHP = u.MaxHP;
+                    u.IsStunned = false;
+                    u.IsMarked = false;
+                }
+                BattlefieldGridView grid = FindFirstObjectByType<BattlefieldGridView>();
+                grid?.RefreshBattlefield(CurrentState);
+            }
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã hồi đầy 100% HP & hồi sinh {count} tướng.";
+        }
+
+        public void CheatFullEnergyAndResetCooldowns()
+        {
+            if (CurrentState == null || CurrentState.Units == null)
+            {
+                _saveStatusMsg = "Chỉ dùng được khi đang ở trong trận đấu.";
+                return;
+            }
+            for (int i = 0; i < CurrentState.Units.Count; i++)
+            {
+                UnitState u = CurrentState.Units[i];
+                if (u == null || u.Team != TeamSide.Player || !u.IsAlive) continue;
+                u.CurrentEnergy = u.MaxEnergy;
+                if (u.Skills != null)
+                {
+                    for (int s = 0; s < u.Skills.Count; s++)
+                    {
+                        if (u.Skills[s] != null) u.Skills[s].CurrentCooldown = 0;
+                    }
+                }
+            }
+            BattlefieldGridView grid = FindFirstObjectByType<BattlefieldGridView>();
+            grid?.RefreshBattlefield(CurrentState);
+            _saveStatusMsg = "[CHEAT] Đã nạp 100% Energy & Reset toàn bộ hồi chiêu đội hình.";
+        }
+
+        public void CheatInstantWinBattle()
+        {
+            if (ScreenMode != SandboxScreenMode.ActiveBattle || CurrentState == null || CurrentState.Units == null)
+            {
+                _saveStatusMsg = "Chỉ dùng được khi đang ở trong trận đấu.";
+                return;
+            }
+            for (int i = 0; i < CurrentState.Units.Count; i++)
+            {
+                UnitState u = CurrentState.Units[i];
+                if (u != null && u.Team == TeamSide.Enemy && u.IsAlive)
+                {
+                    u.Shield = 0;
+                    u.CurrentHP = 0;
+                }
+            }
+            CurrentState.EventQueue.Clear();
+            BattlefieldGridView grid = FindFirstObjectByType<BattlefieldGridView>();
+            grid?.RefreshBattlefield(CurrentState);
+            _saveStatusMsg = "[CHEAT] Đã tiêu diệt toàn bộ kẻ địch (Thắng ngay lập tức).";
+        }
+
+        public void CheatInstantDefeatBattle()
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi test thua nhanh.";
+                return;
+            }
+            if (ScreenMode == SandboxScreenMode.ActiveBattle && CurrentState != null && CurrentState.Units != null)
+            {
+                CheatGodMode = false;
+                CurrentState.IsCheatGodModeEnabled = false;
+                for (int i = 0; i < CurrentState.Units.Count; i++)
+                {
+                    UnitState u = CurrentState.Units[i];
+                    if (u != null && u.Team == TeamSide.Player && u.IsAlive)
+                    {
+                        u.Shield = 0;
+                        u.CurrentHP = 0;
+                    }
+                }
+                CurrentState.EventQueue.Clear();
+                BattlefieldGridView grid = FindFirstObjectByType<BattlefieldGridView>();
+                grid?.RefreshBattlefield(CurrentState);
+                _saveStatusMsg = "[CHEAT] Đã cho toàn đội gục ngã để test Game Over.";
+            }
+            else
+            {
+                SurrenderCurrentRun();
+            }
+        }
+
+        public void CheatJumpToCurrentMapBoss()
+        {
+            if (CurrentRun == null || CurrentRun.Nodes == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi nhảy tới Boss.";
+                return;
+            }
+
+            CampaignNode targetBoss = null;
+            int highestFloor = -1;
+            for (int i = 0; i < CurrentRun.Nodes.Count; i++)
+            {
+                CampaignNode n = CurrentRun.Nodes[i];
+                if (n != null && n.NodeType == CampaignNodeType.Boss && !n.IsCompleted && n.FloorIndex >= highestFloor)
+                {
+                    highestFloor = n.FloorIndex;
+                    targetBoss = n;
+                }
+            }
+
+            if (targetBoss == null)
+            {
+                // Ở các Map Endless (Map 2/3/4+), các tầng được sinh dần — tự mở tiếp tới node Boss của Map hiện tại
+                for (int step = 0; step < 6 && targetBoss == null; step++)
+                {
+                    for (int i = 0; i < CurrentRun.Nodes.Count; i++)
+                    {
+                        if (CurrentRun.Nodes[i] != null) CurrentRun.Nodes[i].IsCompleted = true;
+                    }
+                    CampaignNode generated = CampaignGenerator.AdvanceToNextEndlessFloor(CurrentRun);
+                    if (generated == null) break;
+                    if (generated.NodeType == CampaignNodeType.Boss)
+                    {
+                        targetBoss = generated;
+                        break;
+                    }
+                    for (int i = 0; i < CurrentRun.Nodes.Count; i++)
+                    {
+                        CampaignNode n = CurrentRun.Nodes[i];
+                        if (n != null && n.NodeType == CampaignNodeType.Boss && !n.IsCompleted)
+                        {
+                            targetBoss = n;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (targetBoss == null)
+            {
+                _saveStatusMsg = "Không tìm thấy Boss chưa hạ ở Map hiện tại. Hãy dùng 'Sang Map Kế Tiếp'.";
+                return;
+            }
+
+            CurrentRun.CurrentNodeId = targetBoss.NodeId;
+            CurrentRun.CurrentFloor = targetBoss.FloorIndex;
+            CurrentState = CampaignGenerator.CreateBattleForNode(CurrentRun, targetBoss);
+            SyncCheatGodModeToActiveBattle();
+            TurnManager.StartPlanningPhase(CurrentState);
+            ScreenMode = SandboxScreenMode.ActiveBattle;
+            BumpProfileRevision();
+            _saveStatusMsg = $"[CHEAT] Đã nhảy thẳng vào trận Boss: {targetBoss.Title} (Tầng {targetBoss.FloorIndex + 1}).";
+        }
+
+        public void CheatAdvanceToNextMap()
+        {
+            if (CurrentRun == null)
+            {
+                _saveStatusMsg = "Cần vào một Run trước khi sang Map kế tiếp.";
+                return;
+            }
+
+            // Đánh dấu hoàn thành các node hiện có và sinh toàn bộ 5 tầng của Map kế tiếp (Endless sector)
+            if (CurrentRun.Nodes != null)
+            {
+                for (int i = 0; i < CurrentRun.Nodes.Count; i++)
+                {
+                    if (CurrentRun.Nodes[i] != null)
+                    {
+                        CurrentRun.Nodes[i].IsCompleted = true;
+                    }
+                }
+            }
+
+            CurrentRun.IsRunCompleted = false;
+            CurrentRun.BossesDefeated++;
+            CampaignNode entryNode = CampaignGenerator.AdvanceToNextEndlessFloor(CurrentRun);
+            if (entryNode != null)
+            {
+                CurrentRun.CurrentNodeId = entryNode.NodeId;
+                CurrentRun.CurrentFloor = entryNode.FloorIndex;
+            }
+            CurrentState = null;
+            ScreenMode = SandboxScreenMode.CampaignMap;
+            BumpProfileRevision();
+            int nextMap = CampaignGenerator.ResolveMapPresetForRun(CurrentRun, out int dispFloor);
+            _saveStatusMsg = $"[CHEAT] Đã mở khóa & chuyển sang Map {nextMap} (Tầng {dispFloor}).";
         }
     }
 }

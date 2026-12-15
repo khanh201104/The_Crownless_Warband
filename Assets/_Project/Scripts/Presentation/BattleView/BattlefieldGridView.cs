@@ -101,7 +101,8 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 return sandboxController.FormationPrepState;
             }
-            if (sandboxController.ScreenMode == SandboxScreenMode.ActiveBattle)
+            if (sandboxController.ScreenMode == SandboxScreenMode.ActiveBattle ||
+                sandboxController.ScreenMode == SandboxScreenMode.PostBattleReward)
             {
                 return sandboxController.CurrentState;
             }

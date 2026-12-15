@@ -300,6 +300,26 @@ namespace CrownlessWarband.Core.Save
         // v2.1 UNIFIED MULTI-SLOT SAVE SYSTEM (Meta + Formation + ActiveRun)
         // =====================================================================
 
+        public const int MaxAutoSaveSlots = 3;
+        public const string AutoSaveIdPrefix = "slot_autosave_";
+
+        public static bool IsAutoSaveSlotId(string slotId)
+        {
+            if (string.IsNullOrWhiteSpace(slotId)) return false;
+            return SanitizeSlotId(slotId).StartsWith(AutoSaveIdPrefix, StringComparison.Ordinal);
+        }
+
+        public static string NormalizeCustomSlotName(string rawName, int maxLength = 40)
+        {
+            if (string.IsNullOrWhiteSpace(rawName)) return string.Empty;
+            string trimmed = rawName.Trim().Replace("\r", " ").Replace("\n", " ");
+            if (trimmed.Length > maxLength)
+            {
+                trimmed = trimmed.Substring(0, maxLength).Trim();
+            }
+            return trimmed;
+        }
+
         public static string SerializeSlot(SaveSlotData slot)
         {
             if (slot == null) return string.Empty;
@@ -320,6 +340,10 @@ namespace CrownlessWarband.Core.Save
             if (slot == null) return;
 
             slot.SchemaVersion = SaveSlotData.CurrentSchemaVersion;
+            if (!slot.IsAutoSave && IsAutoSaveSlotId(slot.SlotId))
+            {
+                slot.IsAutoSave = true;
+            }
             if (slot.Meta == null)
             {
                 slot.Meta = new MetaProgressionState();
@@ -391,10 +415,92 @@ namespace CrownlessWarband.Core.Save
                 }
             }
 
-            slot.LastSavedUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+            slot.LastSavedUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
             string filePath = GetSlotFilePath(savesDir, slot.SlotId);
             string json = SerializeSlot(slot);
             WriteTextAtomic(filePath, json);
+        }
+
+        /// <summary>
+        /// Lưu một bản Auto-Save riêng biệt và tự động xoay vòng giữ tối đa maxAutoSaves bản mới nhất (mặc định 3).
+        /// Không bao giờ ghi đè lên các bản lưu tay của người chơi.
+        /// </summary>
+        public static SaveSlotData SaveAutoSaveSlot(
+            SaveSlotData slot,
+            string savesDir,
+            string contextLabel = null,
+            int maxAutoSaves = MaxAutoSaveSlots)
+        {
+            if (slot == null || string.IsNullOrWhiteSpace(savesDir)) return null;
+
+            string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
+            string candidateId = $"{AutoSaveIdPrefix}{stamp}";
+            int suffix = 1;
+            while (File.Exists(GetSlotFilePath(savesDir, candidateId)) && suffix < 100)
+            {
+                candidateId = $"{AutoSaveIdPrefix}{stamp}_{suffix}";
+                suffix++;
+            }
+
+            string cleanContext = NormalizeCustomSlotName(contextLabel, 32);
+            slot.SlotId = candidateId;
+            slot.IsAutoSave = true;
+            slot.AutoSaveContext = cleanContext;
+            slot.SlotName = string.IsNullOrEmpty(cleanContext)
+                ? "Auto-Save"
+                : $"Auto-Save • {cleanContext}";
+
+            SaveSlotToDirectory(slot, savesDir);
+            PruneOldAutoSaveSlots(savesDir, Math.Max(1, maxAutoSaves));
+            return slot;
+        }
+
+        /// <summary>
+        /// Xóa các bản Auto-Save cũ vượt quá giới hạn maxAutoSaves (giữ lại các bản mới nhất).
+        /// </summary>
+        public static int PruneOldAutoSaveSlots(string savesDir, int maxAutoSaves = MaxAutoSaveSlots)
+        {
+            if (string.IsNullOrWhiteSpace(savesDir) || !Directory.Exists(savesDir)) return 0;
+
+            List<SaveSlotSummary> all = ListSlotSummaries(savesDir);
+            var autoSaves = new List<SaveSlotSummary>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i] != null && all[i].IsAutoSave)
+                {
+                    autoSaves.Add(all[i]);
+                }
+            }
+
+            int deleted = 0;
+            for (int i = Math.Max(1, maxAutoSaves); i < autoSaves.Count; i++)
+            {
+                DeleteSlotFromDirectory(savesDir, autoSaves[i].SlotId);
+                deleted++;
+            }
+
+            return deleted;
+        }
+
+        /// <summary>
+        /// Đổi tên hiển thị của một bản lưu đã tồn tại (giữ nguyên LastSavedUtc để không làm nhảy vị trí).
+        /// </summary>
+        public static bool RenameSlotInDirectory(string savesDir, string slotId, string newName)
+        {
+            if (string.IsNullOrWhiteSpace(savesDir) || string.IsNullOrWhiteSpace(slotId)) return false;
+
+            string cleanName = NormalizeCustomSlotName(newName, 40);
+            if (string.IsNullOrEmpty(cleanName)) return false;
+
+            SaveSlotData slot = LoadSlotFromDirectory(savesDir, slotId);
+            if (slot == null) return false;
+
+            slot.SlotId = SanitizeSlotId(slotId);
+            slot.SlotName = cleanName;
+            string filePath = GetSlotFilePath(savesDir, slot.SlotId);
+            string json = SerializeSlot(slot);
+            WriteTextAtomic(filePath, json);
+            return true;
         }
 
         public static SaveSlotData LoadSlotFromDirectory(string savesDir, string slotId)
@@ -501,13 +607,18 @@ namespace CrownlessWarband.Core.Save
                     relics = slot.ActiveRun.CollectedRelics != null ? slot.ActiveRun.CollectedRelics.Count : 0;
                 }
 
+                string resolvedSlotId = string.IsNullOrWhiteSpace(slot.SlotId)
+                    ? Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(path))
+                    : slot.SlotId;
+                bool isAuto = slot.IsAutoSave || IsAutoSaveSlotId(resolvedSlotId);
+
                 results.Add(new SaveSlotSummary
                 {
-                    SlotId = string.IsNullOrWhiteSpace(slot.SlotId)
-                        ? Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(path))
-                        : slot.SlotId,
-                    SlotName = string.IsNullOrWhiteSpace(slot.SlotName) ? slot.SlotId : slot.SlotName,
+                    SlotId = resolvedSlotId,
+                    SlotName = string.IsNullOrWhiteSpace(slot.SlotName) ? resolvedSlotId : slot.SlotName,
                     LastSavedUtc = slot.LastSavedUtc ?? string.Empty,
+                    IsAutoSave = isAuto,
+                    AutoSaveContext = slot.AutoSaveContext ?? string.Empty,
                     CrownShards = shards,
                     UpgradedSkillLevels = skillLv,
                     TotalRunsStarted = runs,
@@ -529,6 +640,11 @@ namespace CrownlessWarband.Core.Save
             if (a == null && b == null) return 0;
             if (a == null) return 1;
             if (b == null) return -1;
+
+            if (a.IsAutoSave != b.IsAutoSave)
+            {
+                return a.IsAutoSave ? -1 : 1;
+            }
 
             int cmp = string.Compare(b.LastSavedUtc ?? string.Empty, a.LastSavedUtc ?? string.Empty, StringComparison.Ordinal);
             if (cmp != 0) return cmp;

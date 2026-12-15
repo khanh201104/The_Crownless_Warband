@@ -145,3 +145,18 @@ InitTestScene*.unity*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# 5. Báo cáo, slide, tài liệu văn phòng, ảnh chụp kiểm thử & file tạm không cần đẩy lên GitHub
+/BaoCao/
+/Screenshots/
+/ArtUpdate/
+*.docx
+*.pdf
+*.pptx
+*.zip
+/PLAYTEST_REVIEW_REPORT.md
+/art_update.md
+/art_update_prompts.md
+/v2.1_task.md
+/review.diff
+/scratch_test.dll

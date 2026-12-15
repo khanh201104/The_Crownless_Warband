@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CrownlessWarband.Core.Save;
 using CrownlessWarband.Presentation.BattleView;
 using TMPro;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace CrownlessWarband.Presentation.UI
         private const string PrefDefaultSpeed = "CW_DefaultSpeed";
         private const string PrefFullscreen = "CW_Fullscreen";
         private const string PrefResIndex = "CW_ResIndex";
+        private const string PrefAutoSaveEnabled = "CW_AutoSaveEnabled";
+        private const string PrefAutoSaveMode = "CW_AutoSaveMode";
 
         [SerializeField] private BattleSandboxController sandboxController;
 
@@ -82,7 +85,6 @@ namespace CrownlessWarband.Presentation.UI
         private UnityEngine.UI.Button _openSettingsButton;
         private UnityEngine.UI.Button _quitButton;
         private TextMeshProUGUI _menuErrorText;
-        private TextMeshProUGUI _footerShortcutsText;
 
         // Settings controls
         private UnityEngine.UI.Button _sfxToggleButton;
@@ -101,8 +103,18 @@ namespace CrownlessWarband.Presentation.UI
         private UnityEngine.UI.Button _resetMetaButton;
         private TextMeshProUGUI _resetMetaLabel;
         private bool _resetMetaConfirmPending;
+        private UnityEngine.UI.Button _autoSaveToggleButton;
+        private TextMeshProUGUI _autoSaveToggleLabel;
+        private readonly UnityEngine.UI.Button[] _autoSaveModeButtons = new UnityEngine.UI.Button[3];
         private UnityEngine.UI.Button _returnMainMenuButton;
         private UnityEngine.UI.Button _saveCloseButton;
+
+        // Auto-save toast
+        private Canvas _autoSaveToastCanvas;
+        private CanvasGroup _autoSaveToastGroup;
+        private TextMeshProUGUI _autoSaveToastText;
+        private float _autoSaveToastTimer;
+        private bool _autoSaveEventBound;
 
         // Cached state & settings
         private bool _isMuted;
@@ -112,12 +124,15 @@ namespace CrownlessWarband.Presentation.UI
         private PlaybackSpeedMode _defaultSpeed = PlaybackSpeedMode.Speed1x;
         private bool _isFullscreen = true;
         private int _resIndex;
+        private bool _autoSaveEnabled = true;
+        private AutoSaveFrequencyMode _autoSaveMode = AutoSaveFrequencyMode.EveryBattleAndEvent;
 
         private bool _isSettingsOpen;
         private bool _hasObservedScreenMode;
         private SandboxScreenMode _lastScreenMode;
         private bool _audioSynced;
         private bool _presenterSynced;
+        private bool _autoSaveSynced;
 
         private static readonly Color BtnNewRunColor = Color.white;
         private static readonly Color BtnContinueColor = new Color(0.22f, 0.52f, 0.38f, 1f);
@@ -135,6 +150,7 @@ namespace CrownlessWarband.Presentation.UI
             LoadPreferences();
             BuildMainMenuCanvas();
             BuildSettingsCanvas();
+            BuildAutoSaveToastCanvas();
             SyncSettingsModalControls();
         }
 
@@ -185,6 +201,8 @@ namespace CrownlessWarband.Presentation.UI
             {
                 UpdateMenuAmbience();
             }
+
+            UpdateAutoSaveToast();
         }
 
         private void OnDestroy()
@@ -213,10 +231,26 @@ namespace CrownlessWarband.Presentation.UI
             UnbindButton(_fullscreenToggleButton);
             UnbindButton(_res1080Button);
             UnbindButton(_res720Button);
+            UnbindButton(_autoSaveToggleButton);
+            for (int i = 0; i < _autoSaveModeButtons.Length; i++)
+            {
+                UnbindButton(_autoSaveModeButtons[i]);
+            }
             UnbindButton(_resetMetaButton);
             UnbindButton(_returnMainMenuButton);
             UnbindButton(_saveCloseButton);
 
+            if (sandboxController != null && _autoSaveEventBound)
+            {
+                sandboxController.OnAutoSaveTriggered -= HandleAutoSaveTriggered;
+                _autoSaveEventBound = false;
+            }
+
+            if (_autoSaveToastCanvas != null)
+            {
+                Destroy(_autoSaveToastCanvas.gameObject);
+                _autoSaveToastCanvas = null;
+            }
             if (_settingsCanvas != null)
             {
                 Destroy(_settingsCanvas.gameObject);
@@ -288,14 +322,6 @@ namespace CrownlessWarband.Presentation.UI
                 _menuErrorText.text = string.Empty;
                 _menuErrorText.gameObject.SetActive(false);
             }
-
-            if (_footerShortcutsText != null)
-            {
-                bool isDebug = sandboxController != null && sandboxController.IsDebugMode;
-                _footerShortcutsText.text = isDebug
-                    ? "[F1–F7] Kịch bản Demo AI   •   [F3] Explainable AI   •   [F8] Debug Sandbox   •   v2.1"
-                    : "The Crownless Warband   •   v2.1   •   [ESC] Cài Đặt Hệ Thống";
-            }
         }
 
         private void EnsureSandboxController()
@@ -322,6 +348,13 @@ namespace CrownlessWarband.Presentation.UI
 
             _isFullscreen = PlayerPrefs.GetInt(PrefFullscreen, 1) != 0;
             _resIndex = PlayerPrefs.GetInt(PrefResIndex, 0) == 1 ? 1 : 0;
+            _autoSaveEnabled = PlayerPrefs.GetInt(PrefAutoSaveEnabled, 1) != 0;
+            int autoModeRaw = PlayerPrefs.GetInt(PrefAutoSaveMode, (int)AutoSaveFrequencyMode.EveryBattleAndEvent);
+            if (autoModeRaw < 0 || autoModeRaw > (int)AutoSaveFrequencyMode.Periodic3Min)
+            {
+                autoModeRaw = (int)AutoSaveFrequencyMode.EveryBattleAndEvent;
+            }
+            _autoSaveMode = (AutoSaveFrequencyMode)autoModeRaw;
         }
 
         private void SavePreferences()
@@ -333,12 +366,27 @@ namespace CrownlessWarband.Presentation.UI
             PlayerPrefs.SetInt(PrefDefaultSpeed, (int)_defaultSpeed);
             PlayerPrefs.SetInt(PrefFullscreen, _isFullscreen ? 1 : 0);
             PlayerPrefs.SetInt(PrefResIndex, _resIndex);
+            PlayerPrefs.SetInt(PrefAutoSaveEnabled, _autoSaveEnabled ? 1 : 0);
+            PlayerPrefs.SetInt(PrefAutoSaveMode, (int)_autoSaveMode);
             PlayerPrefs.Save();
         }
 
         private void ApplyPreferencesToServices()
         {
             if (sandboxController == null) return;
+
+            if (!_autoSaveEventBound)
+            {
+                sandboxController.OnAutoSaveTriggered += HandleAutoSaveTriggered;
+                _autoSaveEventBound = true;
+            }
+
+            if (!_autoSaveSynced)
+            {
+                sandboxController.AutoSaveEnabled = _autoSaveEnabled;
+                sandboxController.AutoSaveFrequency = _autoSaveMode;
+                _autoSaveSynced = true;
+            }
 
             if (!_audioSynced && sandboxController.AudioManager != null)
             {
@@ -404,9 +452,25 @@ namespace CrownlessWarband.Presentation.UI
 
         private void UpdateReturnMenuButtonVisibility()
         {
-            if (_returnMainMenuButton == null) return;
             bool showReturn = sandboxController != null && sandboxController.ScreenMode != SandboxScreenMode.MainMenu;
-            _returnMainMenuButton.gameObject.SetActive(showReturn);
+            if (_returnMainMenuButton != null)
+            {
+                _returnMainMenuButton.gameObject.SetActive(showReturn);
+                RectTransform returnRt = _returnMainMenuButton.GetComponent<RectTransform>();
+                returnRt.anchorMin = new Vector2(0f, 0f);
+                returnRt.anchorMax = new Vector2(0.48f, 1f);
+                returnRt.offsetMin = Vector2.zero;
+                returnRt.offsetMax = Vector2.zero;
+            }
+
+            if (_saveCloseButton != null)
+            {
+                RectTransform saveRt = _saveCloseButton.GetComponent<RectTransform>();
+                saveRt.anchorMin = new Vector2(showReturn ? 0.52f : 0.26f, 0f);
+                saveRt.anchorMax = new Vector2(showReturn ? 1f : 0.74f, 1f);
+                saveRt.offsetMin = Vector2.zero;
+                saveRt.offsetMax = Vector2.zero;
+            }
         }
 
         private void BuildMainMenuCanvas()
@@ -691,18 +755,6 @@ namespace CrownlessWarband.Presentation.UI
             SetAnchoredTopBox(_menuErrorText.rectTransform, 808f, 26f, cardPadX);
             _menuErrorText.gameObject.SetActive(false);
 
-            // Card Bottom Tactical Tag
-            TextMeshProUGUI cardTag = UguiThemeFactory.CreateTmpText(
-                "CardTacticalTag",
-                cardRt,
-                "CHIẾN THUẬT ĐỘI HÌNH 3×3   •   AI CHIẾN ĐẤU THÔNG MINH",
-                12f,
-                UguiThemeFactory.TextMuted,
-                TextAnchor.MiddleCenter,
-                FontStyle.Normal);
-            cardTag.characterSpacing = 0.6f;
-            SetAnchoredBottomBox(cardTag.rectTransform, 40f, 24f, cardPadX);
-
             // Full-Width Bottom Footer Bar (Unified Pixel-2D Theme)
             UnityEngine.UI.Image footerBar = UguiThemeFactory.CreateThemedPanel(
                 "BottomFooterBar",
@@ -717,20 +769,6 @@ namespace CrownlessWarband.Presentation.UI
             footerRt.pivot = new Vector2(0.5f, 0f);
             footerRt.sizeDelta = new Vector2(0f, 50f);
             footerRt.anchoredPosition = Vector2.zero;
-
-            _footerShortcutsText = UguiThemeFactory.CreateTmpText(
-                "FooterShortcutsText",
-                footerRt,
-                "The Crownless Warband   •   v2.1   •   [ESC] Cài Đặt Hệ Thống",
-                13f,
-                UguiThemeFactory.EnergyGold,
-                TextAnchor.MiddleCenter,
-                FontStyle.Normal);
-            RectTransform shortcutsRt = _footerShortcutsText.rectTransform;
-            shortcutsRt.anchorMin = new Vector2(0f, 0f);
-            shortcutsRt.anchorMax = new Vector2(1f, 1f);
-            shortcutsRt.offsetMin = new Vector2(36f, 0f);
-            shortcutsRt.offsetMax = new Vector2(-36f, 0f);
         }
 
         private void BuildSettingsCanvas()
@@ -747,7 +785,7 @@ namespace CrownlessWarband.Presentation.UI
             dimmer.raycastTarget = true;
             StretchFull(dimmer.rectTransform);
 
-            // Centered Unified Pixel-2D Modal (740 x 790)
+            // Centered Unified Pixel-2D Modal (740 x 910)
             UnityEngine.UI.Image modal = UguiThemeFactory.CreateThemedPanel(
                 "SettingsModal",
                 dimmer.rectTransform,
@@ -759,7 +797,7 @@ namespace CrownlessWarband.Presentation.UI
             modalRt.anchorMin = new Vector2(0.5f, 0.5f);
             modalRt.anchorMax = new Vector2(0.5f, 0.5f);
             modalRt.pivot = new Vector2(0.5f, 0.5f);
-            modalRt.sizeDelta = new Vector2(740f, 790f);
+            modalRt.sizeDelta = new Vector2(740f, 910f);
             modalRt.anchoredPosition = Vector2.zero;
 
             const float padX = 52f;
@@ -959,19 +997,67 @@ namespace CrownlessWarband.Presentation.UI
             res720Rt.offsetMax = Vector2.zero;
             _res720Button.onClick.AddListener(() => OnClickResolution(1));
 
-            // Section 4: Data & Save Reset (left-aligned to keep safe distance from bottom-right Save & Close)
+            // Section 4: Auto-Save & Data Storage
             TextMeshProUGUI metaSection = UguiThemeFactory.CreateTmpText(
                 "MetaSectionTitle",
                 modalRt,
-                "4. DỮ LIỆU LƯU TRỮ",
+                "4. TỰ ĐỘNG LƯU & DỮ LIỆU LƯU TRỮ",
                 14f,
                 UguiThemeFactory.AllyCyan,
                 TextAnchor.MiddleLeft,
                 FontStyle.Normal);
-            SetAnchoredTopBox(metaSection.rectTransform, 520f, 24f, padX);
+            SetAnchoredTopBox(metaSection.rectTransform, 518f, 24f, padX);
+
+            RectTransform autoSaveRow = UguiThemeFactory.CreateRect("AutoSaveToggleRow", modalRt);
+            SetAnchoredTopBox(autoSaveRow, 548f, 44f, padX);
+
+            TextMeshProUGUI autoSaveLabel = UguiThemeFactory.CreateTmpText(
+                "AutoSaveLabel",
+                autoSaveRow,
+                "Tự động lưu riêng (Tối đa 3 bản xoay vòng)",
+                15.5f,
+                UguiThemeFactory.TextPrimary,
+                TextAnchor.MiddleLeft,
+                FontStyle.Normal);
+            SetLeftAnchoredBox(autoSaveLabel.rectTransform, 0f, 480f, 42f);
+
+            _autoSaveToggleButton = UguiThemeFactory.CreateThemedButton(
+                "AutoSaveToggleButton",
+                autoSaveRow,
+                "BẬT",
+                UguiThemeFactory.GetNeutralButtonSprite(),
+                BtnPositiveColor,
+                15f);
+            _autoSaveToggleLabel = _autoSaveToggleButton.GetComponentInChildren<TextMeshProUGUI>();
+            SetRightAnchoredBox(_autoSaveToggleButton.GetComponent<RectTransform>(), 0f, 110f, 42f);
+            _autoSaveToggleButton.onClick.AddListener(OnClickToggleAutoSave);
+
+            RectTransform autoModeRow = UguiThemeFactory.CreateRect("AutoSaveModeRow", modalRt);
+            SetAnchoredTopBox(autoModeRow, 600f, 48f, padX);
+
+            string[] autoModeLabels = new string[] { "Mỗi trận & sự kiện", "Boss & Trại", "Định kỳ (3p)" };
+            for (int i = 0; i < 3; i++)
+            {
+                int capturedMode = i;
+                UnityEngine.UI.Button modeBtn = UguiThemeFactory.CreateTmpButton(
+                    $"AutoSaveMode_{i}",
+                    autoModeRow,
+                    autoModeLabels[i],
+                    BtnUnselectedColor,
+                    14.5f);
+                RectTransform btnRt = modeBtn.GetComponent<RectTransform>();
+                float minX = i / 3f;
+                float maxX = (i + 1) / 3f;
+                btnRt.anchorMin = new Vector2(minX, 0f);
+                btnRt.anchorMax = new Vector2(maxX, 1f);
+                btnRt.offsetMin = new Vector2(i == 0 ? 0f : 6f, 0f);
+                btnRt.offsetMax = new Vector2(i == 2 ? 0f : -6f, 0f);
+                modeBtn.onClick.AddListener(() => OnClickAutoSaveMode((AutoSaveFrequencyMode)capturedMode));
+                _autoSaveModeButtons[i] = modeBtn;
+            }
 
             RectTransform metaRow = UguiThemeFactory.CreateRect("MetaDangerRow", modalRt);
-            SetAnchoredTopBox(metaRow, 550f, 54f, padX);
+            SetAnchoredTopBox(metaRow, 668f, 54f, padX);
 
             _resetMetaButton = UguiThemeFactory.CreateTmpButton(
                 "ResetMetaButton",
@@ -1036,13 +1122,7 @@ namespace CrownlessWarband.Presentation.UI
 
         private void SyncSettingsModalControls()
         {
-            if (_returnMainMenuButton != null && _saveCloseButton != null)
-            {
-                RectTransform returnRt = _returnMainMenuButton.GetComponent<RectTransform>();
-                RectTransform saveRt = _saveCloseButton.GetComponent<RectTransform>();
-                returnRt.anchorMax = new Vector2(0.48f, 1f);
-                saveRt.anchorMin = new Vector2(0.52f, 0f);
-            }
+            UpdateReturnMenuButtonVisibility();
 
             if (_sfxToggleButton != null && _sfxToggleLabel != null)
             {
@@ -1101,6 +1181,22 @@ namespace CrownlessWarband.Presentation.UI
             if (_res720Button != null)
             {
                 SetButtonColor(_res720Button, _resIndex == 1 ? BtnActiveColor : BtnUnselectedColor);
+            }
+
+            if (_autoSaveToggleButton != null && _autoSaveToggleLabel != null)
+            {
+                _autoSaveToggleLabel.text = _autoSaveEnabled ? "BẬT" : "TẮT";
+                SetButtonColor(_autoSaveToggleButton, _autoSaveEnabled ? BtnPositiveColor : BtnMutedColor);
+            }
+
+            for (int i = 0; i < _autoSaveModeButtons.Length; i++)
+            {
+                if (_autoSaveModeButtons[i] == null) continue;
+                _autoSaveModeButtons[i].interactable = _autoSaveEnabled;
+                bool selected = (int)_autoSaveMode == i;
+                SetButtonColor(
+                    _autoSaveModeButtons[i],
+                    (_autoSaveEnabled && selected) ? BtnActiveColor : BtnUnselectedColor);
             }
 
             if (_resetMetaButton != null && _resetMetaLabel != null)
@@ -1271,6 +1367,100 @@ namespace CrownlessWarband.Presentation.UI
             _resIndex = index == 1 ? 1 : 0;
             ApplyResolutionSettings();
             SyncSettingsModalControls();
+        }
+
+        private void OnClickToggleAutoSave()
+        {
+            PlayClickSfx();
+            _autoSaveEnabled = !_autoSaveEnabled;
+            EnsureSandboxController();
+            if (sandboxController != null)
+            {
+                sandboxController.AutoSaveEnabled = _autoSaveEnabled;
+            }
+            SavePreferences();
+            SyncSettingsModalControls();
+        }
+
+        private void OnClickAutoSaveMode(AutoSaveFrequencyMode mode)
+        {
+            PlayClickSfx();
+            _autoSaveMode = mode;
+            EnsureSandboxController();
+            if (sandboxController != null)
+            {
+                sandboxController.AutoSaveFrequency = _autoSaveMode;
+            }
+            SavePreferences();
+            SyncSettingsModalControls();
+        }
+
+        private void BuildAutoSaveToastCanvas()
+        {
+            _autoSaveToastCanvas = UguiThemeFactory.CreateOverlayCanvas("AutoSaveToastCanvas", 55);
+            RectTransform root = _autoSaveToastCanvas.GetComponent<RectTransform>();
+
+            UnityEngine.UI.Image pill = UguiThemeFactory.CreatePanel(
+                "AutoSaveToastPill",
+                root,
+                new Color(0.08f, 0.11f, 0.16f, 0.92f),
+                true);
+            pill.raycastTarget = false;
+            RectTransform pillRt = pill.rectTransform;
+            pillRt.anchorMin = new Vector2(0.5f, 1f);
+            pillRt.anchorMax = new Vector2(0.5f, 1f);
+            pillRt.pivot = new Vector2(0.5f, 1f);
+            pillRt.sizeDelta = new Vector2(390f, 44f);
+            pillRt.anchoredPosition = new Vector2(0f, -84f);
+            UguiThemeFactory.CreateOutlineFrame("Outline", pillRt, new Color(0.36f, 0.88f, 0.90f, 0.78f));
+
+            _autoSaveToastGroup = pill.gameObject.AddComponent<CanvasGroup>();
+            _autoSaveToastGroup.alpha = 0f;
+            _autoSaveToastGroup.blocksRaycasts = false;
+            _autoSaveToastGroup.interactable = false;
+
+            _autoSaveToastText = UguiThemeFactory.CreateTmpText(
+                "ToastLabel",
+                pillRt,
+                "Đã tự động lưu",
+                15f,
+                UguiThemeFactory.AllyCyan,
+                TextAnchor.MiddleCenter,
+                FontStyle.Bold);
+            _autoSaveToastText.raycastTarget = false;
+            StretchFull(_autoSaveToastText.rectTransform);
+
+            _autoSaveToastCanvas.gameObject.SetActive(false);
+        }
+
+        private void HandleAutoSaveTriggered(string message)
+        {
+            if (_autoSaveToastCanvas == null || _autoSaveToastText == null || _autoSaveToastGroup == null) return;
+            _autoSaveToastText.text = string.IsNullOrWhiteSpace(message) ? "Đã tự động lưu" : message;
+            _autoSaveToastTimer = 2.4f;
+            _autoSaveToastGroup.alpha = 1f;
+            if (!_autoSaveToastCanvas.gameObject.activeSelf)
+            {
+                _autoSaveToastCanvas.gameObject.SetActive(true);
+            }
+        }
+
+        private void UpdateAutoSaveToast()
+        {
+            if (_autoSaveToastCanvas == null || !_autoSaveToastCanvas.gameObject.activeSelf) return;
+
+            _autoSaveToastTimer -= Time.unscaledDeltaTime;
+            if (_autoSaveToastTimer <= 0f)
+            {
+                _autoSaveToastGroup.alpha = 0f;
+                _autoSaveToastCanvas.gameObject.SetActive(false);
+                return;
+            }
+
+            if (_autoSaveToastTimer < 0.6f && _autoSaveToastGroup != null)
+            {
+                _autoSaveToastGroup.alpha = Mathf.Clamp01(_autoSaveToastTimer / 0.6f);
+            }
         }
 
         private void OnClickReturnToMainMenu()

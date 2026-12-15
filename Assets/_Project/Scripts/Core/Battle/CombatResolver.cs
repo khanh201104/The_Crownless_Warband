@@ -221,7 +221,7 @@ namespace CrownlessWarband.Core.Battle
                     break;
 
                 case SkillEffectType.Mark:
-                    ResolveMark(state, attacker, skill, target, aiDebugSummary);
+                    ResolveMark(state, attacker, skill, target, aiDebugSummary, wasIntercepted);
                     break;
 
                 case SkillEffectType.ProtectAlly:
@@ -441,6 +441,12 @@ namespace CrownlessWarband.Core.Battle
                     finalDamage = Math.Max(1, (int)Math.Round(finalDamage * dmgMult, MidpointRounding.AwayFromZero));
                     target.CurrentEnergy = Math.Min(target.MaxEnergy, target.CurrentEnergy + (4 * g2));
                 }
+            }
+
+            // Cheat God Mode (Test Mode): đồng minh phe Player không nhận sát thương
+            if (state != null && state.IsCheatGodModeEnabled && target.Team == TeamSide.Player)
+            {
+                finalDamage = 0;
             }
 
             int shieldBeforeHit = target.Shield;
@@ -952,13 +958,16 @@ namespace CrownlessWarband.Core.Battle
         {
             if (target == null || !target.IsAlive) return;
 
-            int shieldAmount = Math.Max(1, (int)Math.Round(attacker.Attack * skill.PowerMultiplier * attacker.HealAndShieldMultiplier, MidpointRounding.AwayFromZero));
+            bool isArthurBastion =
+                attacker.Team == TeamSide.Player &&
+                attacker.Role == UnitRole.Guardian &&
+                skill.SkillId == "p_g_s2";
+
+            float baseStat = isArthurBastion ? attacker.Defense : attacker.Attack;
+            int shieldAmount = Math.Max(1, (int)Math.Round(baseStat * skill.PowerMultiplier * attacker.HealAndShieldMultiplier, MidpointRounding.AwayFromZero));
 
             // Arthur G3: Bastion Shield tăng +18% lượng giáp tạo ra mỗi cấp (tối đa +90% ở Lv.5)
-            if (attacker.Team == TeamSide.Player &&
-                attacker.Role == UnitRole.Guardian &&
-                skill.SkillId == "p_g_s2" &&
-                state != null)
+            if (isArthurBastion && state != null)
             {
                 int g3 = state.GetMetaSkillLevel(MetaSkillId.G3_UndyingBastion);
                 if (g3 > 0)
@@ -1024,10 +1033,16 @@ namespace CrownlessWarband.Core.Battle
             });
         }
 
-        private static void ResolveMark(BattleState state, UnitState attacker, SkillInstance skill, UnitState target, string aiDebugSummary)
+        private static void ResolveMark(BattleState state, UnitState attacker, SkillInstance skill, UnitState target, string aiDebugSummary, bool wasIntercepted)
         {
             if (target == null || !target.IsAlive) return;
 
+            if (skill.PowerMultiplier > 0f)
+            {
+                ResolveDamage(state, attacker, skill, target, aiDebugSummary, wasIntercepted);
+            }
+
+            if (!target.IsAlive) return;
             target.IsMarked = true;
 
             state.EnqueueEvent(new CombatEvent
