@@ -120,12 +120,8 @@ InitTestScene*.unity*
 /review_patch.txt
 *.bak
 
-# 2. Bỏ qua cache/history cục bộ của Antigravity Agent nhưng GIỮ LẠI rules & workflows
-/.agents/*
-!/.agents/rules/
-!/.agents/rules/**
-!/.agents/workflows/
-!/.agents/workflows/**
+# 2. Bỏ qua toàn bộ thư mục .agents của AI Agent
+/.agents/
 !/README.md
 
 # 3. Bỏ qua dữ liệu xuất ra khi chạy giả lập AI (Headless Simulation) & Save/Load test
