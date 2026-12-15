@@ -59,7 +59,7 @@ Dự án áp dụng **Humble Object Pattern** tách biệt thành 3 assembly tro
 ## Cách chơi & Chạy game
 
 ### Chơi trực tiếp bằng tệp `.exe` (Khuyến nghị)
-1. Tải và giải nén thư mục bản build Windows 64-bit của **The Crownless Warband**.
+1. Tải và giải nén thư mục bản build Windows 64-bit của **The Crownless Warband** **trên mục release của repo này**.
 2. Chạy trực tiếp tệp **`The_Crownless_Warband.exe`** để vào game ngay (không cần cài đặt Unity hay bất kỳ thư viện ngoài nào).
 
 ### Mở & Build từ mã nguồn (Tùy chọn)
