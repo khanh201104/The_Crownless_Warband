@@ -62,11 +62,16 @@ namespace CrownlessWarband.Presentation.UI
 
         private void Awake()
         {
+#if !UNITY_EDITOR
+            Destroy(gameObject);
+            return;
+#else
             EnsureReferences();
             BuildModalCanvas();
             BuildGodModeBadgeCanvas();
             _canvas.gameObject.SetActive(false);
             _godModeBadgeCanvas.gameObject.SetActive(false);
+#endif
         }
 
         private void OnDestroy()
@@ -85,6 +90,7 @@ namespace CrownlessWarband.Presentation.UI
 
         private void Update()
         {
+#if UNITY_EDITOR
             EnsureReferences();
 
             if (Input.GetKey(KeyCode.RightShift) && Input.GetKeyDown(KeyCode.C))
@@ -112,16 +118,22 @@ namespace CrownlessWarband.Presentation.UI
             {
                 RefreshDynamicTexts();
             }
+#endif
         }
 
         public void Toggle()
         {
+#if UNITY_EDITOR
             if (_isOpen) Close();
             else Open();
+#endif
         }
 
         public void Open()
         {
+#if !UNITY_EDITOR
+            return;
+#else
             EnsureReferences();
             _isOpen = true;
             if (sandboxController != null)
@@ -135,6 +147,7 @@ namespace CrownlessWarband.Presentation.UI
             }
             SwitchTab(_activeTab);
             RefreshDynamicTexts();
+#endif
         }
 
         public void Close()

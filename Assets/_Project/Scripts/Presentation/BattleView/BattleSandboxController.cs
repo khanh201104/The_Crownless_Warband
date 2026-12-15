@@ -211,12 +211,14 @@ namespace CrownlessWarband.Presentation.BattleView
                 heroDetailModal = heroDetailObj.AddComponent<HeroDetailModalView>();
             }
 
+#if UNITY_EDITOR
             CheatTableModalView cheatModal = FindFirstObjectByType<CheatTableModalView>();
             if (cheatModal == null)
             {
                 GameObject cheatModalObj = new GameObject("CheatTableModalUI");
                 cheatModal = cheatModalObj.AddComponent<CheatTableModalView>();
             }
+#endif
 
             if (contentDatabase == null)
             {
