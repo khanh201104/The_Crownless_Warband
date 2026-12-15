@@ -42,11 +42,25 @@ namespace CrownlessWarband.Core.AI
 
             if (aliveAllies.Count == 0 || aliveEnemies.Count == 0) return;
 
-            // 1. Phân tích chỉ số phe ta (Allies)
+            // 1. Phân tích chỉ số phe ta (Allies - được phép biết bộ kỹ năng của chính phe mình)
             float totalAllyHpPct = 0f;
             bool hasAliveGuardian = false;
             bool allyBacklineInDanger = false;
-            bool teamHasBacklineDiver = false;
+            bool allyHasExposedBackline = false;
+            bool teamHasRangedReach = false;
+
+            // Đồng thời kiểm tra đối thủ có Boss Phase 2-3 công khai để phe Player thủ chủ động hơn
+            bool bossInPhase2Or3 = false;
+            for (int i = 0; i < aliveEnemies.Count; i++)
+            {
+                if (aliveEnemies[i].BossPhase >= 2)
+                {
+                    bossInPhase2Or3 = true;
+                    break;
+                }
+            }
+
+            float dangerHpThreshold = (team == TeamSide.Player && bossInPhase2Or3) ? 0.55f : 0.45f;
 
             for (int i = 0; i < aliveAllies.Count; i++)
             {
@@ -58,18 +72,24 @@ namespace CrownlessWarband.Core.AI
                     hasAliveGuardian = true;
                 }
 
-                bool isBacklineAlly = ally.Position.Row == RowType.Back || ally.Role == UnitRole.Ranger || ally.Role == UnitRole.Medic;
-                if (isBacklineAlly && ally.HPPercentage < 0.45f)
+                bool isPriorityBacklineAlly = ally.Position.Row == RowType.Back ||
+                                              ally.Role == UnitRole.Ranger ||
+                                              ally.Role == UnitRole.Medic ||
+                                              ally.Role == UnitRole.Mage;
+                if (isPriorityBacklineAlly && !state.IsBlockedByFrontAlly(ally))
+                {
+                    allyHasExposedBackline = true;
+                }
+                if (isPriorityBacklineAlly && ally.HPPercentage < dangerHpThreshold)
                 {
                     allyBacklineInDanger = true;
                 }
 
                 for (int s = 0; s < ally.Skills.Count; s++)
                 {
-                    // Chỉ tính là chủ lực nhảy hàng sau (Diver) nếu có kỹ năng chuyên biệt đánh hàng sau (như Backline Ambush của Assassin)
-                    if (ally.Skills[s].Slot != SkillSlotType.BasicAttack && ally.Skills[s].CanTargetBackline && ally.BaseThreat >= 40f)
+                    if (ally.Skills[s] != null && ally.Skills[s].IsRangedSkill && ally.BaseThreat >= 35f)
                     {
-                        teamHasBacklineDiver = true;
+                        teamHasRangedReach = true;
                         break;
                     }
                 }
@@ -77,10 +97,12 @@ namespace CrownlessWarband.Core.AI
 
             float avgAllyHpPct = totalAllyHpPct / aliveAllies.Count;
 
-            // 2. Phân tích chỉ số phe địch (Enemies)
-            bool enemyHasBacklineDiver = false;
+            // 2. Phân tích phe đối diện CHỈ qua thông tin công khai (Role / Vị trí 3x3 / Hành vi đã lộ - Fair Perception)
+            bool enemyHasBacklineThreat = false;
             bool anyEnemyLowHp = false;
             bool enemyHasAliveBackline = false;
+            bool enemyHasExposedBackline = false;
+            bool enemyHasMeleeAttacker = false;
 
             for (int i = 0; i < aliveEnemies.Count; i++)
             {
@@ -91,30 +113,38 @@ namespace CrownlessWarband.Core.AI
                     anyEnemyLowHp = true;
                 }
 
-                if (enemy.Position.Row == RowType.Back || enemy.Role == UnitRole.Ranger || enemy.Role == UnitRole.Medic)
+                bool isEnemyBackliner = enemy.Position.Row == RowType.Back ||
+                                        enemy.Role == UnitRole.Ranger ||
+                                        enemy.Role == UnitRole.Medic ||
+                                        enemy.Role == UnitRole.Mage;
+                if (isEnemyBackliner)
                 {
                     enemyHasAliveBackline = true;
+                    if (!state.IsBlockedByFrontAlly(enemy))
+                    {
+                        enemyHasExposedBackline = true;
+                    }
                 }
 
-                for (int s = 0; s < enemy.Skills.Count; s++)
+                if (enemy.Role == UnitRole.Guardian || enemy.Role == UnitRole.Vanguard)
                 {
-                    if (enemy.Skills[s].Slot != SkillSlotType.BasicAttack && enemy.Skills[s].CanTargetBackline && enemy.BaseThreat >= 40f)
-                    {
-                        enemyHasBacklineDiver = true;
-                        break;
-                    }
+                    enemyHasMeleeAttacker = true;
+                }
+
+                if (enemy.Role == UnitRole.Ranger ||
+                    enemy.Role == UnitRole.Mage ||
+                    enemy.EffectiveCritChance >= 20 ||
+                    state.HasObservedBacklineAttacker(enemy.InstanceId))
+                {
+                    enemyHasBacklineThreat = true;
                 }
             }
 
-            bool enemyHasAliveVip = false;
-            for (int i = 0; i < aliveEnemies.Count; i++)
+            if (allyHasExposedBackline && enemyHasMeleeAttacker)
             {
-                var enemy = aliveEnemies[i];
-                if (enemy.IsPriorityObjective || (!string.IsNullOrEmpty(state.PriorityObjectiveUnitId) && enemy.InstanceId == state.PriorityObjectiveUnitId))
-                {
-                    enemyHasAliveVip = true;
-                    break;
-                }
+                // Khi tuyến sau đứng ở làn trống không có người che và địch còn unit cận chiến, tuyến sau bị uy hiếp
+                allyBacklineInDanger = true;
+                enemyHasBacklineThreat = true;
             }
 
             // 3. Logic thích nghi chiến thuật (Mid-Battle AI Adaptation - GDD Mục 23 & 53)
@@ -125,7 +155,7 @@ namespace CrownlessWarband.Core.AI
             if (lastChangeTurn == state.CurrentTurn)
             {
                 bool keyUnitDied = (oldStrategy == SquadStrategyType.ProtectBackline && !hasAliveGuardian) ||
-                                   (oldStrategy == SquadStrategyType.BacklineDive && !teamHasBacklineDiver);
+                                   (oldStrategy == SquadStrategyType.BacklineDive && !teamHasRangedReach && !enemyHasExposedBackline);
                 if (!keyUnitDied)
                 {
                     return;
@@ -134,39 +164,8 @@ namespace CrownlessWarband.Core.AI
 
             SquadStrategyType newStrategy = oldStrategy;
 
-            // Điều phối chiến thuật theo loại Nhiệm vụ (Mission Objectives - GDD Section 37) cho phe Player
-            if (team == TeamSide.Player && state.Mission == MissionType.Survival)
-            {
-                if (avgAllyHpPct < 0.55f)
-                {
-                    newStrategy = SquadStrategyType.Defensive;
-                }
-                else if (hasAliveGuardian && (allyBacklineInDanger || enemyHasBacklineDiver || avgAllyHpPct < 0.75f))
-                {
-                    newStrategy = SquadStrategyType.ProtectBackline;
-                }
-                else
-                {
-                    newStrategy = SquadStrategyType.Balanced;
-                }
-            }
-            else if (team == TeamSide.Player && state.Mission == MissionType.Elimination && enemyHasAliveVip)
-            {
-                if (avgAllyHpPct < 0.40f)
-                {
-                    newStrategy = SquadStrategyType.Defensive;
-                }
-                else if (hasAliveGuardian && allyBacklineInDanger)
-                {
-                    newStrategy = SquadStrategyType.ProtectBackline;
-                }
-                else
-                {
-                    newStrategy = SquadStrategyType.FocusFire;
-                }
-            }
-            // Ưu tiên 1 (Assault / Enemy): Đội hình nguy kịch (< 40% HP trung bình) -> Chuyển sang phòng thủ
-            else if (avgAllyHpPct < 0.40f)
+            // Ưu tiên 1: Đội hình nguy kịch (< 40% HP trung bình) -> Chuyển sang phòng thủ
+            if (avgAllyHpPct < 0.40f)
             {
                 newStrategy = SquadStrategyType.Defensive;
             }
@@ -178,27 +177,30 @@ namespace CrownlessWarband.Core.AI
             // Ưu tiên 3: Logic chiến lược riêng theo từng phe
             else if (team == TeamSide.Enemy)
             {
-                // Phe Địch: Nếu có quân nhảy hàng sau và người chơi còn hàng sau -> BacklineDive
-                if (teamHasBacklineDiver && enemyHasAliveBackline)
+                // Phe địch chọn BacklineDive khi có unit tầm xa vươn tới 3x3 hoặc phát hiện tuyến sau đối phương đang hở làn
+                if ((teamHasRangedReach || enemyHasExposedBackline) && enemyHasAliveBackline)
                 {
                     newStrategy = SquadStrategyType.BacklineDive;
                 }
+                else if (oldStrategy == SquadStrategyType.AntiHeal && state.ActiveModifier == WorldModifierType.NoHealing)
+                {
+                    newStrategy = SquadStrategyType.FocusFire;
+                }
                 else
                 {
-                    // Khi diver đã tử trận hoặc người chơi không còn hàng sau -> chuyển sang DirectAssault
+                    // Khi không còn tầm xa hoặc tuyến sau đối phương đã được che kín -> chuyển sang DirectAssault
                     newStrategy = SquadStrategyType.DirectAssault;
                 }
             }
             else // TeamSide.Player
             {
-                // Phe Người chơi: Nếu hàng sau bị đe dọa (HP < 45% hoặc địch có sát thủ) và còn Tank Guardian -> Bảo vệ hàng sau
-                if (hasAliveGuardian && (allyBacklineInDanger || enemyHasBacklineDiver))
+                float protectAvgThreshold = bossInPhase2Or3 ? 0.55f : 0.45f;
+                if (hasAliveGuardian && (allyBacklineInDanger || enemyHasBacklineThreat || avgAllyHpPct < protectAvgThreshold))
                 {
                     newStrategy = SquadStrategyType.ProtectBackline;
                 }
                 else
                 {
-                    // Nếu điều kiện nguy cấp qua đi, quay lại cân bằng
                     if (oldStrategy == SquadStrategyType.ProtectBackline || oldStrategy == SquadStrategyType.Defensive)
                     {
                         newStrategy = SquadStrategyType.Balanced;
@@ -206,23 +208,9 @@ namespace CrownlessWarband.Core.AI
                 }
             }
 
-            // 4. Nếu chiến lược thay đổi, cập nhật BattleState và phát CombatEvent
+            // 4. Nếu chiến lược thay đổi, cập nhật BattleState và phát CombatEvent (đã gỡ bỏ TacticalCore)
             if (newStrategy != oldStrategy)
             {
-                string relicNote = "";
-                if (team == TeamSide.Player && state.HasRelic(RelicType.TacticalCore))
-                {
-                    for (int i = 0; i < state.Units.Count; i++)
-                    {
-                        var u = state.Units[i];
-                        if (u != null && u.Team == TeamSide.Player && u.IsAlive)
-                        {
-                            u.CurrentEnergy = Math.Min(u.MaxEnergy, u.CurrentEnergy + 10);
-                        }
-                    }
-                    relicNote = " [Tactical Core] All player units gained +10 Energy!";
-                }
-
                 if (team == TeamSide.Player)
                 {
                     state.PlayerSquadStrategy = newStrategy;
@@ -238,13 +226,14 @@ namespace CrownlessWarband.Core.AI
                 {
                     EventType = CombatEventType.SquadStrategyChanged,
                     TurnNumber = state.CurrentTurn,
-                    Description = $"{team} Squad AI adapted strategy: {oldStrategy} -> {newStrategy}.{relicNote}"
+                    Description = $"{team} Squad AI adapted strategy: {oldStrategy} -> {newStrategy}."
                 });
             }
         }
 
         /// <summary>
         /// Tính điểm cộng chỉ đạo của Squad AI (SquadDirectiveBonus) cho một mục tiêu candidateTarget (GDD Mục 22).
+        /// Đồng thời xử lý nhận thức làn 3x3 cho cả đơn vị cận chiến và đánh xa.
         /// </summary>
         public static float GetSquadTargetBonus(BattleState state, UnitState actor, UnitState candidateTarget)
         {
@@ -256,21 +245,22 @@ namespace CrownlessWarband.Core.AI
             switch (strategy)
             {
                 case SquadStrategyType.BacklineDive:
-                    if (candidateTarget.Position.Row == RowType.Back)
+                    if (candidateTarget.Position.Row == RowType.Back ||
+                        candidateTarget.Role == UnitRole.Medic ||
+                        candidateTarget.Role == UnitRole.Ranger ||
+                        candidateTarget.Role == UnitRole.Mage)
                     {
                         bonus += 35f;
+                    }
+                    else if (actor.IsMeleeUnit && state.CountProtectedTeammatesBehind(candidateTarget, out bool guardsPri) > 0)
+                    {
+                        // Unit cận chiến phá chốt che chắn trước mặt để mở đường vào hàng sau
+                        bonus += guardsPri ? 22f : 18f;
                     }
                     break;
 
                 case SquadStrategyType.FocusFire:
-                    bool isVipTarget = state.Mission == MissionType.Elimination &&
-                                       (candidateTarget.IsPriorityObjective ||
-                                        (!string.IsNullOrEmpty(state.PriorityObjectiveUnitId) && candidateTarget.InstanceId == state.PriorityObjectiveUnitId));
-                    if (isVipTarget)
-                    {
-                        bonus += 35f;
-                    }
-                    else if (candidateTarget.IsMarked || candidateTarget.HPPercentage < 0.4f)
+                    if (candidateTarget.IsMarked || candidateTarget.HPPercentage < 0.4f)
                     {
                         bonus += 30f;
                     }
@@ -288,26 +278,52 @@ namespace CrownlessWarband.Core.AI
                     {
                         bonus += 20f;
                     }
+                    else if (candidateTarget.Position.Row == RowType.Mid && !state.IsBlockedByFrontAlly(candidateTarget))
+                    {
+                        // Công nhận đơn vị hàng Mid đứng đầu làn không bị che chắn (tuyến tiền phương mở)
+                        bonus += 15f;
+                    }
                     break;
 
                 case SquadStrategyType.ProtectBackline:
-                    bool hasBacklineSkill = false;
-                    for (int i = 0; i < candidateTarget.Skills.Count; i++)
-                    {
-                        if (candidateTarget.Skills[i].CanTargetBackline)
-                        {
-                            hasBacklineSkill = true;
-                            break;
-                        }
-                    }
-                    if (hasBacklineSkill)
+                    // Fair Perception: ưu tiên đánh kẻ địch đánh xa / đã lộ tầm xa
+                    if (candidateTarget.Role == UnitRole.Ranger ||
+                        candidateTarget.Role == UnitRole.Mage ||
+                        state.HasObservedBacklineAttacker(candidateTarget.InstanceId))
                     {
                         bonus += 25f;
+                    }
+                    else if ((candidateTarget.Role == UnitRole.Guardian || candidateTarget.Role == UnitRole.Vanguard) &&
+                             HasExposedBacklineAlly(state, actor.Team))
+                    {
+                        // Nếu phe mình có tuyến sau đứng làn trống, ưu tiên khống chế/hạ đơn vị cận chiến địch
+                        bonus += 15f;
                     }
                     break;
             }
 
             return bonus;
+        }
+
+        private static bool HasExposedBacklineAlly(BattleState state, TeamSide team)
+        {
+            if (state == null || state.Units == null) return false;
+            for (int i = 0; i < state.Units.Count; i++)
+            {
+                var u = state.Units[i];
+                if (u != null && u.IsAlive && u.Team == team)
+                {
+                    bool isBack = u.Position.Row == RowType.Back ||
+                                  u.Role == UnitRole.Medic ||
+                                  u.Role == UnitRole.Ranger ||
+                                  u.Role == UnitRole.Mage;
+                    if (isBack && !state.IsBlockedByFrontAlly(u))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
     }
 }

@@ -52,15 +52,14 @@ namespace CrownlessWarband.Core.Battle
     }
 
     /// <summary>
-    /// Biến số Môi trường chiến trường (World Modifiers - GDD Section 33).
+    /// Biến số Môi trường chiến trường (Chỉ kích hoạt ở màn Boss - Boss-Only Modifiers).
     /// </summary>
     public enum WorldModifierType
     {
         None = 0,
-        AcidRain,       // Cuối mỗi turn, toàn bộ unit mất 5% MaxHP
-        BloodMoon,      // Cả 2 phe gây thêm +25% sát thương
-        Overcharge,     // Đầu mỗi turn, toàn bộ unit nhận thêm +15 Energy
-        NoHealing       // Hiệu quả hồi máu (Heal) bị giảm 70%
+        AcidRain = 1,   // Cuối mỗi turn, toàn bộ unit chịu 4% MaxHP (Shield chặn trước, giữ min 1 HP)
+        BloodMoon = 2,  // Cả 2 phe gây thêm +20% sát thương
+        NoHealing = 3   // Hiệu quả hồi máu (Heal & Regenerator) của cả 2 phe bị giảm 50%
     }
 
     /// <summary>
@@ -75,13 +74,11 @@ namespace CrownlessWarband.Core.Battle
     }
 
     /// <summary>
-    /// Loại Nhiệm vụ Chiến đấu (Mission Objectives - GDD Section 37).
+    /// Điều kiện thắng trận duy nhất: Tiêu diệt toàn bộ kẻ địch.
     /// </summary>
     public enum MissionType
     {
-        Assault = 0,        // Tiêu diệt toàn bộ kẻ địch
-        Survival = 1,       // Sống sót qua N lượt (SurvivalTargetTurns)
-        Elimination = 2     // Hạ gục mục tiêu chỉ huy VIP (IsPriorityObjective)
+        Assault = 0     // Tiêu diệt toàn bộ kẻ địch
     }
 
     /// <summary>

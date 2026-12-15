@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CrownlessWarband.Core.AI;
 using CrownlessWarband.Core.Events;
+using CrownlessWarband.Core.Roguelite;
 
 namespace CrownlessWarband.Core.Battle
 {
@@ -36,9 +37,10 @@ namespace CrownlessWarband.Core.Battle
                 Description = $"Phase changed to {TurnPhase.Planning}."
             });
 
-            // Giảm hồi chiêu Cooldown ở đầu lượt (từ Turn 2 trở đi) trước khi đánh giá chiến lược
+            // Giảm hồi chiêu Cooldown và tick debuff ở đầu lượt (từ Turn 2 trở đi) trước khi đánh giá chiến lược
             if (state.CurrentTurn > 1)
             {
+                state.TickArcaneDefBreaks();
                 for (int i = 0; i < state.Units.Count; i++)
                 {
                     var u = state.Units[i];
@@ -54,26 +56,25 @@ namespace CrownlessWarband.Core.Battle
                 }
             }
 
-            // World Modifier: Overcharge (+15 Energy cho toàn bộ unit mỗi turn)
-            if (state.ActiveModifier == WorldModifierType.Overcharge)
+            // Endless Boss Mutation #2 (Huyết Nộ): Warden nhận +10 Energy đầu mỗi lượt (từ Turn 2+)
+            if (state.EndlessBossMutation == 2 && state.CurrentTurn > 1)
             {
                 for (int i = 0; i < state.Units.Count; i++)
                 {
                     var u = state.Units[i];
-                    if (u != null && u.IsAlive)
+                    if (u != null && u.IsAlive && u.BossPhase > 0)
                     {
-                        u.CurrentEnergy = Math.Min(u.MaxEnergy, u.CurrentEnergy + 15);
+                        u.CurrentEnergy = Math.Min(u.MaxEnergy, u.CurrentEnergy + 10);
+                        state.EnqueueEvent(new CombatEvent
+                        {
+                            EventType = CombatEventType.StatusApplied,
+                            TurnNumber = state.CurrentTurn,
+                            TargetUnitId = u.InstanceId,
+                            SkillName = "Mutation: Huyết Nộ",
+                            Value = 10,
+                            Description = $"[Endless Boss Mutation #2] {u.Name} gains +10 Energy!"
+                        });
                     }
-                }
-
-                if (state.CurrentTurn > 1)
-                {
-                    state.EnqueueEvent(new CombatEvent
-                    {
-                        EventType = CombatEventType.StatusApplied,
-                        TurnNumber = state.CurrentTurn,
-                        Description = "[World Modifier: Overcharge] All units gained +15 Energy."
-                    });
                 }
             }
 
@@ -193,7 +194,47 @@ namespace CrownlessWarband.Core.Battle
                 Description = $"Phase changed to {TurnPhase.AutoCombat}."
             });
 
+            // Iron Bulwark (Bạc): Khi bắt đầu vào trận chiến (sau khi xếp xong đội hình), toàn bộ đồng minh đứng ở Hàng Trước nhận Giáp 15% Max HP
+            if (state.CurrentTurn == 1 && !state.IronBulwarkApplied && state.HasRelic(RelicType.IronBulwark))
+            {
+                state.IronBulwarkApplied = true;
+                for (int i = 0; i < state.Units.Count; i++)
+                {
+                    UnitState ally = state.Units[i];
+                    if (ally == null || !ally.IsAlive || ally.Team != TeamSide.Player) continue;
+                    if (ally.Position.Row != RowType.Front) continue;
+
+                    int startShield = Math.Max(1, (int)Math.Round(ally.MaxHP * 0.15, MidpointRounding.AwayFromZero));
+                    ally.Shield += startShield;
+                    state.TrackShieldPeak(ally.InstanceId, ally.Shield);
+                    state.RecordRelicImpact(RelicType.IronBulwark, shield: startShield, triggers: 1);
+                    state.EnqueueEvent(new CombatEvent
+                    {
+                        EventType = CombatEventType.ShieldApplied,
+                        TurnNumber = state.CurrentTurn,
+                        SourceUnitId = "RELIC_IRON_BULWARK",
+                        TargetUnitId = ally.InstanceId,
+                        SkillName = "Iron Bulwark",
+                        Value = startShield,
+                        Description = $"[Iron Bulwark] {ally.Name} gains {startShield} starting Shield (Frontline)."
+                    });
+                }
+            }
+
             List<UnitState> turnQueue = state.GetTurnOrderQueue();
+            // Warband Ascendancy (Kim Cương): Lượt 1 toàn đội +4 SPD khi sắp xếp thứ tự hành động
+            if (state.CurrentTurn == 1 && state.HasRelic(RelicType.WarbandAscendancy))
+            {
+                turnQueue.Sort((a, b) =>
+                {
+                    int spdA = a.Speed + (a.Team == TeamSide.Player ? 4 : 0);
+                    int spdB = b.Speed + (b.Team == TeamSide.Player ? 4 : 0);
+                    int cmp = spdB.CompareTo(spdA);
+                    if (cmp != 0) return cmp;
+                    return string.CompareOrdinal(a.InstanceId, b.InstanceId);
+                });
+                state.RecordRelicImpact(RelicType.WarbandAscendancy, triggers: 1);
+            }
 
             for (int i = 0; i < turnQueue.Count; i++)
             {
@@ -266,7 +307,7 @@ namespace CrownlessWarband.Core.Battle
                 Description = $"Phase changed to {TurnPhase.Resolution}."
             });
 
-            // 1. World Modifier: Acid Rain (gây sát thương 5% MaxHP lên mọi unit)
+            // 1. Boss Debuff: Acid Rain (cuối mỗi turn gây 4% MaxHP, Shield chặn trước, giữ min 1 HP)
             if (state.ActiveModifier == WorldModifierType.AcidRain)
             {
                 for (int i = 0; i < state.Units.Count; i++)
@@ -274,8 +315,18 @@ namespace CrownlessWarband.Core.Battle
                     var u = state.Units[i];
                     if (u != null && u.IsAlive)
                     {
-                        int dmg = Math.Max(1, (int)(u.MaxHP * 0.05f));
-                        u.CurrentHP = Math.Max(1, u.CurrentHP - dmg); // Giữ tối thiểu 1 HP
+                        if (state.IsCheatGodModeEnabled && u.Team == TeamSide.Player) continue;
+                        int dmg = Math.Max(1, (int)Math.Round(u.MaxHP * 0.04, MidpointRounding.AwayFromZero));
+                        if (u.Shield > 0)
+                        {
+                            int absorbed = Math.Min(u.Shield, dmg);
+                            u.Shield -= absorbed;
+                            dmg -= absorbed;
+                        }
+                        if (dmg > 0)
+                        {
+                            u.CurrentHP = Math.Max(1, u.CurrentHP - dmg);
+                        }
                     }
                 }
 
@@ -283,17 +334,21 @@ namespace CrownlessWarband.Core.Battle
                 {
                     EventType = CombatEventType.DamageDealt,
                     TurnNumber = state.CurrentTurn,
-                    Description = "[World Modifier: Acid Rain] Acid rain deals 5% MaxHP damage to all units!"
+                    Description = "[Boss Debuff: Acid Rain] Acid rain deals 4% MaxHP damage to all units (absorbed by Shield first)!"
                 });
             }
 
-            // 2. Enemy Affix: Regenerator (hồi 8% MaxHP cuối mỗi turn)
+            // 2. Enemy Affix: Regenerator (hồi 8% MaxHP cuối mỗi turn; giảm 50% nếu gặp NoHealing)
             for (int i = 0; i < state.Units.Count; i++)
             {
                 var u = state.Units[i];
                 if (u != null && u.IsAlive && u.Affix == EnemyAffixType.Regenerator && u.CurrentHP < u.MaxHP)
                 {
-                    int regenAmount = Math.Max(1, (int)(u.MaxHP * 0.08f));
+                    int regenAmount = Math.Max(1, (int)Math.Round(u.MaxHP * 0.08, MidpointRounding.AwayFromZero));
+                    if (state.ActiveModifier == WorldModifierType.NoHealing)
+                    {
+                        regenAmount = Math.Max(1, (int)Math.Round(regenAmount * 0.50, MidpointRounding.AwayFromZero));
+                    }
                     u.CurrentHP = Math.Min(u.MaxHP, u.CurrentHP + regenAmount);
                     state.EnqueueEvent(new CombatEvent
                     {
@@ -307,6 +362,82 @@ namespace CrownlessWarband.Core.Battle
                 }
             }
 
+            // 2.5 Endless Boss Mutation #3 (Tái Tạo Bóng Tối): hồi 6% MaxHP cuối mỗi lượt ở Phase 2-3 (NoHealing giảm 50%)
+            if (state.EndlessBossMutation == 3)
+            {
+                for (int i = 0; i < state.Units.Count; i++)
+                {
+                    var u = state.Units[i];
+                    if (u != null && u.IsAlive && u.BossPhase >= 2 && u.CurrentHP < u.MaxHP)
+                    {
+                        int mutRegen = Math.Max(1, (int)Math.Round(u.MaxHP * 0.06, MidpointRounding.AwayFromZero));
+                        if (state.ActiveModifier == WorldModifierType.NoHealing)
+                        {
+                            mutRegen = Math.Max(1, (int)Math.Round(mutRegen * 0.50, MidpointRounding.AwayFromZero));
+                        }
+                        int oldHp = u.CurrentHP;
+                        u.CurrentHP = Math.Min(u.MaxHP, u.CurrentHP + mutRegen);
+                        int actualMutRegen = u.CurrentHP - oldHp;
+                        if (actualMutRegen > 0)
+                        {
+                            state.EnqueueEvent(new CombatEvent
+                            {
+                                EventType = CombatEventType.HealApplied,
+                                TurnNumber = state.CurrentTurn,
+                                SourceUnitId = u.InstanceId,
+                                TargetUnitId = u.InstanceId,
+                                SkillName = "Mutation: Tái Tạo",
+                                Value = actualMutRegen,
+                                Description = $"[Endless Boss Mutation #3] {u.Name} regenerates {actualMutRegen} HP!"
+                            });
+                        }
+                    }
+                }
+            }
+
+            // 2.6 Battlefield Rhythm (Bạc): Cuối mỗi lượt (từ Lượt 2), đồng đội thấp %HP nhất hồi 6% Max HP & +5 EN
+            if (state.CurrentTurn >= 2 && state.HasRelic(RelicType.BattlefieldRhythm))
+            {
+                UnitState lowestAlly = null;
+                float minPct = float.MaxValue;
+                for (int i = 0; i < state.Units.Count; i++)
+                {
+                    var u = state.Units[i];
+                    if (u != null && u.Team == TeamSide.Player && u.IsAlive && u.HPPercentage < minPct)
+                    {
+                        minPct = u.HPPercentage;
+                        lowestAlly = u;
+                    }
+                }
+                if (lowestAlly != null)
+                {
+                    int rhythmHeal = Math.Max(1, (int)Math.Round(lowestAlly.MaxHP * 0.06, MidpointRounding.AwayFromZero));
+                    if (state.ActiveModifier == WorldModifierType.NoHealing)
+                    {
+                        rhythmHeal = Math.Max(1, (int)Math.Round(rhythmHeal * 0.50, MidpointRounding.AwayFromZero));
+                    }
+                    int oldHp = lowestAlly.CurrentHP;
+                    lowestAlly.CurrentHP = Math.Min(lowestAlly.MaxHP, lowestAlly.CurrentHP + rhythmHeal);
+                    int actualHeal = lowestAlly.CurrentHP - oldHp;
+                    lowestAlly.CurrentEnergy = Math.Min(lowestAlly.MaxEnergy, lowestAlly.CurrentEnergy + 5);
+                    state.RecordRelicImpact(RelicType.BattlefieldRhythm, heal: actualHeal, energy: 5, triggers: 1);
+
+                    if (actualHeal > 0)
+                    {
+                        state.EnqueueEvent(new CombatEvent
+                        {
+                            EventType = CombatEventType.HealApplied,
+                            TurnNumber = state.CurrentTurn,
+                            SourceUnitId = lowestAlly.InstanceId,
+                            TargetUnitId = lowestAlly.InstanceId,
+                            SkillName = "Battlefield Rhythm",
+                            Value = actualHeal,
+                            Description = $"[Battlefield Rhythm] {lowestAlly.Name} recovers {actualHeal} HP & +5 EN!"
+                        });
+                    }
+                }
+            }
+
             // 3. Cơ chế Sudden Death / Attrition sau lượt 15 để chống giằng co vô tận (Anti-Stall)
             if (state.CurrentTurn >= 15)
             {
@@ -316,6 +447,7 @@ namespace CrownlessWarband.Core.Battle
                     var u = state.Units[i];
                     if (u != null && u.IsAlive)
                     {
+                        if (state.IsCheatGodModeEnabled && u.Team == TeamSide.Player) continue;
                         u.CurrentHP = Math.Max(0, u.CurrentHP - fatigue);
                         if (u.CurrentHP == 0)
                         {
@@ -351,14 +483,6 @@ namespace CrownlessWarband.Core.Battle
                 if (!winner.HasValue)
                 {
                     endMsg = "Battle ended in a Draw!";
-                }
-                else if (winner.Value == TeamSide.Player && state.Mission == MissionType.Survival)
-                {
-                    endMsg = "Battle ended! Winner: Player (Survived required turns!).";
-                }
-                else if (winner.Value == TeamSide.Player && state.Mission == MissionType.Elimination)
-                {
-                    endMsg = "Battle ended! Winner: Player (Priority VIP target eliminated!).";
                 }
                 else
                 {
@@ -422,35 +546,6 @@ namespace CrownlessWarband.Core.Battle
             {
                 winner = TeamSide.Player;
                 return true;
-            }
-
-            // Nhiệm vụ Elimination: Nếu mục tiêu VIP của phe địch tử trận -> Player thắng ngay lập tức
-            if (state.Mission == MissionType.Elimination)
-            {
-                for (int i = 0; i < state.Units.Count; i++)
-                {
-                    var u = state.Units[i];
-                    if (u != null && u.Team == TeamSide.Enemy &&
-                        (u.IsPriorityObjective || (!string.IsNullOrEmpty(state.PriorityObjectiveUnitId) && u.InstanceId == state.PriorityObjectiveUnitId)))
-                    {
-                        if (!u.IsAlive)
-                        {
-                            winner = TeamSide.Player;
-                            return true;
-                        }
-                    }
-                }
-            }
-
-            // Nhiệm vụ Survival: Sống sót hết lượt SurvivalTargetTurns -> Player thắng
-            if (state.Mission == MissionType.Survival && state.SurvivalTargetTurns > 0)
-            {
-                if (state.CurrentTurn > state.SurvivalTargetTurns ||
-                    (state.CurrentPhase == TurnPhase.Resolution && state.CurrentTurn >= state.SurvivalTargetTurns))
-                {
-                    winner = TeamSide.Player;
-                    return true;
-                }
             }
 
             // Giới hạn tối đa 25 lượt: Phân định kết quả theo số lượng sống và % HP để tránh giằng co

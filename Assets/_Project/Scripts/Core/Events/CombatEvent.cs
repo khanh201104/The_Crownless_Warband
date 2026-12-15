@@ -27,6 +27,7 @@ namespace CrownlessWarband.Core.Events
         public string TargetUnitId;
         public string SkillName;
         public int Value;
+        public bool IsCritical;
         public string Description;
         public string AIDebugSummary;
 

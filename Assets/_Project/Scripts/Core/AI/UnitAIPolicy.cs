@@ -1,8 +1,21 @@
 using System;
+using System.Collections.Generic;
 using CrownlessWarband.Core.Battle;
 
 namespace CrownlessWarband.Core.AI
 {
+    /// <summary>
+    /// 4 bản lưu Chiến thuật tổng thể gợi ý cho toàn đội 5 nhân vật.
+    /// Khi người chơi chọn 1 bản lưu, hệ thống tự áp bộ cấu hình cá nhân tương ứng cho cả 5 tướng.
+    /// </summary>
+    public enum TeamTacticPreset
+    {
+        Default = 0, // Mặc Định
+        Attack = 1,  // Tấn Công
+        Defense = 2, // Phòng Thủ
+        Support = 3  // Hỗ Trợ
+    }
+
     public enum UnitBehaviorPreset
     {
         Balanced,
@@ -102,7 +115,9 @@ namespace CrownlessWarband.Core.AI
                 return true;
             }
 
-            if (skill.ControlMode != SkillControlMode.SemiAuto && SpecialSkillCondition == SkillConditionType.Always)
+            // AUTO: AI toàn quyền quyết định theo Utility AI, không bị ràng buộc điều kiện phụ.
+            // Chỉ SEMI mới kiểm tra SpecialSkillCondition do người chơi cấu hình trong AI Policy.
+            if (skill.ControlMode == SkillControlMode.Auto)
             {
                 return true;
             }
@@ -128,6 +143,200 @@ namespace CrownlessWarband.Core.AI
                 default:
                     return true;
             }
+        }
+
+        /// <summary>
+        /// Tạo bộ cấu hình chiến thuật cá nhân cho từng vai trò tương ứng với 1 trong 4 bản lưu Chiến thuật tổng thể.
+        /// </summary>
+        public static UnitAIPolicy CreateRolePolicyForTeamPreset(TeamTacticPreset preset, UnitRole role)
+        {
+            switch (preset)
+            {
+                case TeamTacticPreset.Attack:
+                    switch (role)
+                    {
+                        case UnitRole.Guardian:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Aggressive,
+                                PrimaryTargetRule = TargetPriorityRule.FrontlineFirst,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Vanguard:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Aggressive,
+                                PrimaryTargetRule = TargetPriorityRule.LowestHP,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Mage:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Aggressive,
+                                PrimaryTargetRule = TargetPriorityRule.HighestThreat,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Ranger:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Aggressive,
+                                PrimaryTargetRule = TargetPriorityRule.MarkedFirst,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Medic:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Aggressive,
+                                PrimaryTargetRule = TargetPriorityRule.LowestHP,
+                                SpecialSkillCondition = SkillConditionType.AllyHpBelow50
+                            };
+                    }
+                    break;
+
+                case TeamTacticPreset.Defense:
+                    switch (role)
+                    {
+                        case UnitRole.Guardian:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Defensive,
+                                PrimaryTargetRule = TargetPriorityRule.HighestThreat,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Vanguard:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Tactical,
+                                PrimaryTargetRule = TargetPriorityRule.HighestThreat,
+                                SpecialSkillCondition = SkillConditionType.TargetNotStunned
+                            };
+                        case UnitRole.Mage:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Tactical,
+                                PrimaryTargetRule = TargetPriorityRule.HighestThreat,
+                                SpecialSkillCondition = SkillConditionType.TargetNotStunned
+                            };
+                        case UnitRole.Ranger:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Balanced,
+                                PrimaryTargetRule = TargetPriorityRule.HighestThreat,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Medic:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Support,
+                                PrimaryTargetRule = TargetPriorityRule.LowestHP,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                    }
+                    break;
+
+                case TeamTacticPreset.Support:
+                    switch (role)
+                    {
+                        case UnitRole.Guardian:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Support,
+                                PrimaryTargetRule = TargetPriorityRule.FrontlineFirst,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Vanguard:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Tactical,
+                                PrimaryTargetRule = TargetPriorityRule.SupportFirst,
+                                SpecialSkillCondition = SkillConditionType.TargetNotStunned
+                            };
+                        case UnitRole.Mage:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Tactical,
+                                PrimaryTargetRule = TargetPriorityRule.SupportFirst,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                        case UnitRole.Ranger:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Tactical,
+                                PrimaryTargetRule = TargetPriorityRule.SupportFirst,
+                                SpecialSkillCondition = SkillConditionType.TargetNotMarked
+                            };
+                        case UnitRole.Medic:
+                            return new UnitAIPolicy
+                            {
+                                BehaviorPreset = UnitBehaviorPreset.Support,
+                                PrimaryTargetRule = TargetPriorityRule.SupportFirst,
+                                SpecialSkillCondition = SkillConditionType.Always
+                            };
+                    }
+                    break;
+            }
+
+            // TeamTacticPreset.Default (Mặc Định)
+            return new UnitAIPolicy
+            {
+                BehaviorPreset = UnitBehaviorPreset.Balanced,
+                PrimaryTargetRule = TargetPriorityRule.DefaultUtility,
+                SpecialSkillCondition = SkillConditionType.Always
+            };
+        }
+
+        /// <summary>
+        /// Áp dụng đồng bộ 1 bản lưu Chiến thuật tổng thể cho toàn bộ các tướng phe Player trong danh sách.
+        /// </summary>
+        public static void ApplyTeamPreset(List<UnitState> units, TeamTacticPreset preset)
+        {
+            if (units == null) return;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState u = units[i];
+                if (u == null || u.Team != TeamSide.Player) continue;
+                u.AIPolicy = CreateRolePolicyForTeamPreset(preset, u.Role);
+            }
+        }
+
+        /// <summary>
+        /// Kiểm tra đội hình hiện tại có khớp hoàn toàn với 1 trong 4 bản lưu Chiến thuật tổng thể không.
+        /// Trả về 0..3 tương ứng TeamTacticPreset, hoặc -1 nếu người chơi đã tùy chỉnh lẻ.
+        /// </summary>
+        public static int DetectMatchingTeamPreset(List<UnitState> units)
+        {
+            if (units == null || units.Count == 0) return (int)TeamTacticPreset.Default;
+
+            for (int p = 0; p < 4; p++)
+            {
+                TeamTacticPreset candidate = (TeamTacticPreset)p;
+                bool allMatch = true;
+                bool anyPlayer = false;
+
+                for (int i = 0; i < units.Count; i++)
+                {
+                    UnitState u = units[i];
+                    if (u == null || u.Team != TeamSide.Player) continue;
+                    anyPlayer = true;
+
+                    UnitAIPolicy expected = CreateRolePolicyForTeamPreset(candidate, u.Role);
+                    UnitAIPolicy actual = u.AIPolicy ?? new UnitAIPolicy();
+                    if (actual.BehaviorPreset != expected.BehaviorPreset ||
+                        actual.PrimaryTargetRule != expected.PrimaryTargetRule ||
+                        actual.SpecialSkillCondition != expected.SpecialSkillCondition)
+                    {
+                        allMatch = false;
+                        break;
+                    }
+                }
+
+                if (anyPlayer && allMatch)
+                {
+                    return p;
+                }
+            }
+
+            return -1;
         }
     }
 }

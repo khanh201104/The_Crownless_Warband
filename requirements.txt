@@ -1,0 +1,33 @@
+# ==============================================================================
+# The Crownless Warband — System & Build Requirements
+# ==============================================================================
+# Dự án được xây dựng bằng Unity Engine (C#) và phát hành dưới dạng tệp thực thi
+# Windows Standalone 64-bit (.exe).
+#
+# 1. CÁCH CHƠI (DÀNH CHO NGƯỜI DÙNG CUỐI — KHÔNG CẦN CÀI ĐẶT THƯ VIỆN)
+#    - Chỉ cần tải bản build Windows và chạy trực tiếp tệp `The_Crownless_Warband.exe`.
+#    - Hệ điều hành: Windows 10 / Windows 11 (64-bit)
+#    - Đồ họa: Card đồ họa hỗ trợ DirectX 11 trở lên
+#    - RAM: Tối thiểu 4 GB (khuyến nghị 8 GB)
+#    - Độ phân giải khuyến nghị: 1920x1080 (tự động co giãn theo màn hình)
+#    - Lưu trữ tiến trình (Save JSON): Tự động lưu tại %USERPROFILE%\AppData\LocalLow\...
+#
+# 2. MÔI TRƯỜNG PHÁT TRIỂN & BUILD TỪ MÃ NGUỒN (TÙY CHỌN)
+#    - Unity Editor: 6000.3.21f1 (Unity 6)
+#    - Scripting Backend: Mono / .NET Standard 2.1 (C# 9.0)
+#    - Build Target: Windows Standalone (x86_64)
+#    - IDE khuyến nghị: Visual Studio 2022 / JetBrains Rider / VS Code
+#
+# 3. CÁC GÓI UNITY CHÍNH (Tự động khôi phục bởi Unity Package Manager qua Packages/manifest.json)
+com.unity.render-pipelines.universal==17.3.0
+com.unity.ugui==2.0.0
+com.unity.inputsystem==1.20.0
+com.unity.nuget.newtonsoft-json==3.2.2
+com.unity.2d.tilemap==1.0.0
+com.unity.2d.tilemap.extras==6.0.2
+com.unity.2d.sprite==1.0.0
+com.unity.2d.animation==13.0.5
+com.unity.2d.spriteshape==13.0.0
+com.unity.2d.aseprite==3.0.2
+com.unity.2d.psdimporter==12.0.2
+com.unity.test-framework==1.6.0

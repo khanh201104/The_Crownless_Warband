@@ -22,6 +22,27 @@ namespace CrownlessWarband.Data
         public float PowerMultiplier = 1.0f;
         public bool CanTargetBackline = false;
 
+        /// <summary>
+        /// Phân loại tự động: Hỗ trợ / Tầm xa / Cận chiến đồng bộ với SkillInstance.
+        /// </summary>
+        public SkillCategory Category
+        {
+            get
+            {
+                bool isSupport =
+                    TargetType == SkillTargetType.Self ||
+                    TargetType == SkillTargetType.SingleAlly ||
+                    TargetType == SkillTargetType.LowestHpAlly ||
+                    EffectType == SkillEffectType.Heal ||
+                    EffectType == SkillEffectType.Shield ||
+                    EffectType == SkillEffectType.ProtectAlly;
+                if (isSupport) return SkillCategory.Support;
+                return (CanTargetBackline || TargetType == SkillTargetType.AllEnemies)
+                    ? SkillCategory.Ranged
+                    : SkillCategory.Melee;
+            }
+        }
+
         public SkillInstance ToSkillInstance()
         {
             return new SkillInstance(

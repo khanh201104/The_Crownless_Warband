@@ -56,7 +56,21 @@ Dự án áp dụng **Humble Object Pattern** tách biệt thành 3 assembly tro
 
 ---
 
+## Cách chơi & Chạy game
+
+### Chơi trực tiếp bằng tệp `.exe` (Khuyến nghị)
+1. Tải và giải nén thư mục bản build Windows 64-bit của **The Crownless Warband**.
+2. Chạy trực tiếp tệp **`The_Crownless_Warband.exe`** để vào game ngay (không cần cài đặt Unity hay bất kỳ thư viện ngoài nào).
+
+### Mở & Build từ mã nguồn (Tùy chọn)
+1. Cài đặt **Unity Hub** và **Unity Editor `6000.3.21f1`** (xem chi tiết các gói phụ thuộc tại [requirements.txt](requirements.txt)).
+2. Clone repository và mở thư mục dự án trong Unity Hub.
+3. Mở scene `Assets/Scenes/SampleScene.unity`, nhấn **Play** để chạy thử hoặc chọn `File → Build Profiles → Windows (x86_64)` để xuất tệp `.exe`.
+
+---
+
 ## Phím tắt nhanh
 - `Space`: Bắt đầu / Tạm dừng / Tiếp tục diễn hoạt lượt đấu.
 - `F3`: Bật / Tắt bảng phân tích AI giải thích được (*Explainable AI Debug*).
+- `F8`: Mở cửa sổ Kiểm toán Chất lượng & Cân bằng tự động (*Headless QA Audit*).
 - `Esc`: Đóng modal đang mở.

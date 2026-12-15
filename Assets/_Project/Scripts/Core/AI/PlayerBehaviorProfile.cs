@@ -34,25 +34,7 @@ namespace CrownlessWarband.Core.AI
             TotalBattlesRecorded++;
             TotalTurnsRecorded += Math.Max(1, battle.CurrentTurn);
 
-            if (battle.Units != null)
-            {
-                for (int i = 0; i < battle.Units.Count; i++)
-                {
-                    var u = battle.Units[i];
-                    if (u == null || u.Team != TeamSide.Player || u.AIPolicy == null) continue;
-
-                    if (u.AIPolicy.BehaviorPreset == UnitBehaviorPreset.Aggressive)
-                    {
-                        AggressivePolicySelections++;
-                    }
-                    else if (u.AIPolicy.BehaviorPreset == UnitBehaviorPreset.Defensive ||
-                             u.AIPolicy.BehaviorPreset == UnitBehaviorPreset.Support)
-                    {
-                        DefensivePolicySelections++;
-                    }
-                }
-            }
-
+            // Fair Perception: KHÔNG đọc u.AIPolicy ẩn của Player; chỉ thống kê từ hành vi đã thực sự bộc lộ trong CombatLog
             if (battle.CombatLog != null)
             {
                 for (int i = 0; i < battle.CombatLog.Count; i++)
@@ -68,15 +50,18 @@ namespace CrownlessWarband.Core.AI
                     if (log.IndexOf("Quick Shot", StringComparison.OrdinalIgnoreCase) >= 0 ||
                         log.IndexOf("Hunter's Mark", StringComparison.OrdinalIgnoreCase) >= 0 ||
                         log.IndexOf("Snipe Execute", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        log.IndexOf("Arcane Bolt", StringComparison.OrdinalIgnoreCase) >= 0)
+                        log.IndexOf("Arcane Bolt", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        log.IndexOf("Disable Frost", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         RangedSkillEvents++;
                         TotalPlayerSkillEvents++;
+                        AggressivePolicySelections++;
                     }
                     else if (log.IndexOf("Meteor Storm", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         AoESkillEvents++;
                         TotalPlayerSkillEvents++;
+                        AggressivePolicySelections++;
                     }
                     else if (log.IndexOf("Emergency Heal", StringComparison.OrdinalIgnoreCase) >= 0 ||
                              log.IndexOf("Protect Ally", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -84,10 +69,12 @@ namespace CrownlessWarband.Core.AI
                     {
                         HealAndSupportEvents++;
                         TotalPlayerSkillEvents++;
+                        DefensivePolicySelections++;
                     }
                     else if (log.IndexOf("Shield Strike", StringComparison.OrdinalIgnoreCase) >= 0 ||
                              log.IndexOf("Heavy Slash", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                             log.IndexOf("Stunning Blow", StringComparison.OrdinalIgnoreCase) >= 0)
+                             log.IndexOf("Stunning Blow", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             log.IndexOf("Light Bolt", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         TotalPlayerSkillEvents++;
                     }

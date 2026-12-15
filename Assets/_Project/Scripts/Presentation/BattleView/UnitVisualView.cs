@@ -13,15 +13,20 @@ namespace CrownlessWarband.Presentation.BattleView
     /// </summary>
     public class UnitVisualView : MonoBehaviour
     {
-        private const float BarWidth = 0.96f;
-        private const float HpBarHeight = 0.095f;
-        private const float ShieldBarHeight = 0.065f;
-        private const float EnergyBarHeight = 0.060f;
+        private const float BarWidth = 0.72f;
+        private const float HpBarHeight = 0.072f;
+        private const float ShieldBarHeight = 0.044f;
+        private const float EnergyBarHeight = 0.040f;
+        private const int MaxWorldStatusBadges = 4;
 
         public string UnitInstanceId { get; private set; }
         public bool IsVisibleOnBattlefield { get; set; } = true;
         public bool SuppressOverheadGui { get; set; }
-        public event Action<string> OnUnitClicked;
+        public bool ShowCompactNameOnly { get; set; }
+        public bool IsBeingDragged { get; private set; }
+        public event Action<string, Vector3> OnUnitPointerDown;
+        public event Action<string, Vector3> OnUnitPointerDrag;
+        public event Action<string, Vector3> OnUnitPointerUp;
 
         private SpriteRenderer _shadowRenderer;
         private SpriteRenderer _selectionRingRenderer;
@@ -50,6 +55,7 @@ namespace CrownlessWarband.Presentation.BattleView
         private bool _isAlive = true;
         private bool _isSelected;
         private bool _isActingUnit;
+        private Vector3 _dragWorldPos;
 
         private Vector3 _baseWorldPos;
         private Vector3 _baseBodyScale;
@@ -89,7 +95,6 @@ namespace CrownlessWarband.Presentation.BattleView
         private bool _displayStun;
         private bool _displayMark;
         private bool _displayProt;
-        private bool _displayVip;
         private int _displayBossPhase;
         private float _deathFadeTimer;
         private const float DeathFadeDuration = 0.35f;
@@ -103,18 +108,36 @@ namespace CrownlessWarband.Presentation.BattleView
 
         // Cache dữ liệu hiển thị Overhead TMP để tránh cấp phát chuỗi mỗi frame
         private TextMeshPro _overheadTmp;
+        private SpriteRenderer _overheadBgRenderer;
         private string _cachedLabelText = string.Empty;
+
+        public int DisplayHp => _displayHp;
+        public int DisplayMaxHp => _displayMaxHp;
+        public int DisplayShield => _displayShield;
+        public int DisplayEnergy => _displayEnergy;
+        public int DisplayMaxEnergy => _displayMaxEnergy;
+        public int DisplayBossPhase => _displayBossPhase;
+        public bool DisplayIsAlive => _isAlive;
+        public bool DisplayIsStunned => _displayStun;
+        public bool DisplayIsMarked => _displayMark;
+        public bool DisplayIsProtecting => _displayProt;
         private int _lastHp = -1;
         private int _lastMaxHp = -1;
         private int _lastShield = -1;
         private bool _lastStun;
         private bool _lastMark;
         private bool _lastProt;
-        private bool _lastVip;
         private int _lastBossPhase = -1;
         private EnemyAffixType _lastAffix = EnemyAffixType.None;
         private string _lastName;
         private bool _lastIsBoss;
+        private bool _lastSelectedLabelState;
+        private bool _lastCompactNameOnlyState;
+
+        private readonly SpriteRenderer[] _badgeBgRenderers = new SpriteRenderer[MaxWorldStatusBadges];
+        private readonly SpriteRenderer[] _badgeIconRenderers = new SpriteRenderer[MaxWorldStatusBadges];
+        private readonly string[] _badgeKeysBuffer = new string[MaxWorldStatusBadges];
+        private Sprite _badgeBgSprite;
 
         private static readonly StringBuilder _labelSb = new StringBuilder(160);
 
@@ -145,11 +168,30 @@ namespace CrownlessWarband.Presentation.BattleView
                 _hpFillRenderer = CreateChildRenderer("HpBarFill", 6);
 
                 _shieldBgRenderer = CreateChildRenderer("ShieldBarBg", 4);
-                _shieldFillRenderer = CreateChildRenderer("ShieldBarFill", 6);
+                _shieldFillRenderer = CreateChildRenderer("ShieldBarFill", 7); // Chèn trực tiếp lên trên thanh HP (order 6)
 
                 _energyBgRenderer = CreateChildRenderer("EnergyBarBg", 4);
                 _energyFillRenderer = CreateChildRenderer("EnergyBarFill", 6);
+                _overheadBgRenderer = CreateChildRenderer("OverheadLabelBg", 19);
+                _overheadBgRenderer.sprite = ProceduralUnitArtFactory.GetRoundedBarSprite() ?? defaultSquareSprite;
+                _overheadBgRenderer.color = new Color(0.06f, 0.05f, 0.04f, 0.80f);
+                _overheadBgRenderer.enabled = false;
                 _overheadTmp = CreateOverheadLabel();
+
+                _badgeBgSprite = ProceduralUnitArtFactory.GetRoundedBarSprite();
+                for (int b = 0; b < MaxWorldStatusBadges; b++)
+                {
+                    SpriteRenderer bgSr = CreateChildRenderer($"StatusBadgeBg_{b}", 22);
+                    bgSr.sprite = _badgeBgSprite != null ? _badgeBgSprite : defaultSquareSprite;
+                    bgSr.color = new Color(0.05f, 0.08f, 0.14f, 0.90f);
+                    bgSr.transform.localScale = new Vector3(0.22f, 0.22f, 1f);
+                    bgSr.enabled = false;
+                    _badgeBgRenderers[b] = bgSr;
+
+                    SpriteRenderer icSr = CreateChildRenderer($"StatusBadgeIcon_{b}", 23);
+                    icSr.enabled = false;
+                    _badgeIconRenderers[b] = icSr;
+                }
 
                 _isInitialized = true;
             }
@@ -212,11 +254,11 @@ namespace CrownlessWarband.Presentation.BattleView
             }
             _bodyRenderer.transform.localScale = _baseBodyScale;
 
-            // Sắp xếp vị trí 3 thanh chỉ số phía trên thân nhân vật
+            // Sắp xếp thanh HP (kèm lớp khiên trắng chèn trực tiếp lên thanh HP) và thanh Energy phía trên thân nhân vật
             float topBodyEdge = _hasAnimatedSprite ? _animSet.TopBarLocalY : (0.52f * bossMultiplier);
-            _energyBarY = topBodyEdge + 0.045f;
-            _shieldBarY = _energyBarY + 0.055f;
-            _hpBarY = _shieldBarY + 0.075f;
+            _energyBarY = topBodyEdge + 0.020f;
+            _hpBarY = _energyBarY + 0.068f;
+            _shieldBarY = _hpBarY;
 
             SetupBarSprites(ProceduralUnitArtFactory.GetRoundedBarSprite(), unit.Team);
             UpdateOverheadLabelTransform();
@@ -224,6 +266,7 @@ namespace CrownlessWarband.Presentation.BattleView
             _hasInitialPosition = false;
             _isSelected = false;
             _isActingUnit = false;
+            IsBeingDragged = false;
             _lungeTimer = 0f;
             _interceptTimer = 0f;
             _shakeTimer = 0f;
@@ -246,7 +289,6 @@ namespace CrownlessWarband.Presentation.BattleView
             _displayStun = unit.IsStunned;
             _displayMark = unit.IsMarked;
             _displayProt = !string.IsNullOrEmpty(unit.ProtectingAllyId);
-            _displayVip = unit.IsPriorityObjective;
             _displayBossPhase = unit.BossPhase;
             _isAlive = _displayHp > 0;
             _deathFadeTimer = 0f;
@@ -367,6 +409,20 @@ namespace CrownlessWarband.Presentation.BattleView
             RefreshDisplayedBarsAndLabel();
         }
 
+        public void SetDragVisualState(bool dragging, Vector3 dragWorldPos)
+        {
+            IsBeingDragged = dragging;
+            if (dragging)
+            {
+                _dragWorldPos = dragWorldPos;
+                _dragWorldPos.z = 0f;
+            }
+            if (_isInitialized)
+            {
+                ApplyProceduralVisuals();
+            }
+        }
+
         public void SyncFromState(UnitState unit, Vector3 targetWorldPos, bool isSelected, bool isPlaybackActive = false)
         {
             if (unit == null || !_isInitialized) return;
@@ -420,16 +476,20 @@ namespace CrownlessWarband.Presentation.BattleView
                 }
 
                 float topBodyEdge = _hasAnimatedSprite && _animSet != null ? _animSet.TopBarLocalY : (0.52f * bossMultiplier);
-                _energyBarY = topBodyEdge + 0.045f;
-                _shieldBarY = _energyBarY + 0.055f;
-                _hpBarY = _shieldBarY + 0.075f;
+                _energyBarY = topBodyEdge + 0.020f;
+                _hpBarY = _energyBarY + 0.068f;
+                _shieldBarY = _hpBarY;
                 _energyBgRenderer.transform.localPosition = new Vector3(0f, _energyBarY, 0f);
-                _shieldBgRenderer.transform.localPosition = new Vector3(0f, _shieldBarY, 0f);
+                _shieldBgRenderer.transform.localPosition = new Vector3(0f, _hpBarY, 0f);
                 _hpBgRenderer.transform.localPosition = new Vector3(0f, _hpBarY, 0f);
                 UpdateOverheadLabelTransform();
             }
 
-            if (!_hasInitialPosition || Vector3.Distance(_baseWorldPos, targetWorldPos) > 4.0f)
+            if (IsBeingDragged)
+            {
+                _baseWorldPos = _dragWorldPos;
+            }
+            else if (!_hasInitialPosition || Vector3.Distance(_baseWorldPos, targetWorldPos) > 4.0f)
             {
                 _baseWorldPos = targetWorldPos;
                 transform.position = targetWorldPos;
@@ -469,7 +529,7 @@ namespace CrownlessWarband.Presentation.BattleView
                 UpdateBarFill(_hpTrailRenderer, _hpBarY, HpBarHeight, _trailHpRatio);
             }
             UpdateBarFill(_hpFillRenderer, _hpBarY, HpBarHeight, hpRatio);
-            UpdateBarFill(_shieldFillRenderer, _shieldBarY, ShieldBarHeight, shieldRatio);
+            UpdateShieldOverlayBar(_shieldFillRenderer, _hpBarY, HpBarHeight, hpRatio, shieldRatio);
             UpdateBarFill(_energyFillRenderer, _energyBarY, EnergyBarHeight, energyRatio);
 
             if (_lastSyncedUnit != null)
@@ -605,6 +665,11 @@ namespace CrownlessWarband.Presentation.BattleView
                 {
                     _overheadTmp.gameObject.SetActive(false);
                 }
+                if (_overheadBgRenderer != null)
+                {
+                    _overheadBgRenderer.enabled = false;
+                }
+                RefreshWorldStatusBadgesVisibility(false);
                 if (_collider != null) _collider.enabled = false;
                 return;
             }
@@ -612,7 +677,7 @@ namespace CrownlessWarband.Presentation.BattleView
             if (_shadowRenderer != null) _shadowRenderer.enabled = true;
             _bodyRenderer.enabled = true;
             _hpBgRenderer.enabled = true;
-            _shieldBgRenderer.enabled = true;
+            _shieldBgRenderer.enabled = false; // Shield vẽ trắng trực tiếp đè lên thanh HP
             _energyBgRenderer.enabled = true;
             if (_collider != null) _collider.enabled = _isAlive;
 
@@ -655,6 +720,28 @@ namespace CrownlessWarband.Presentation.BattleView
                 float phase = Time.time * 58f;
                 offset.x += Mathf.Sin(phase) * _shakeMagnitude * damping;
                 offset.y += Mathf.Cos(phase * 0.85f) * (_shakeMagnitude * 0.65f) * damping;
+            }
+
+            if (IsBeingDragged)
+            {
+                transform.position = _dragWorldPos + new Vector3(0f, 0.24f, -0.05f);
+                _bodyRenderer.transform.localScale = _baseBodyScale * 1.08f;
+                _bodyRenderer.color = new Color(1f, 1f, 1f, 0.96f);
+                if (_shadowRenderer != null) _shadowRenderer.color = new Color(0f, 0f, 0f, 0.35f);
+                _selectionRingRenderer.enabled = true;
+                _selectionRingRenderer.color = new Color(1.0f, 0.86f, 0.22f, 0.96f);
+                _selectionRingRenderer.transform.localScale = _baseRingScale * 1.10f;
+                bool showDraggedOverhead = IsVisibleOnBattlefield && !SuppressOverheadGui && !string.IsNullOrEmpty(_cachedLabelText);
+                if (_overheadTmp != null && _overheadTmp.gameObject.activeSelf != showDraggedOverhead)
+                {
+                    _overheadTmp.gameObject.SetActive(showDraggedOverhead);
+                }
+                if (_overheadBgRenderer != null)
+                {
+                    _overheadBgRenderer.enabled = showDraggedOverhead;
+                }
+                RefreshWorldStatusBadgesVisibility(showDraggedOverhead);
+                return;
             }
 
             if (_hasInitialPosition)
@@ -720,12 +807,30 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 _overheadTmp.gameObject.SetActive(showOverhead);
             }
+            if (_overheadBgRenderer != null)
+            {
+                _overheadBgRenderer.enabled = showOverhead;
+            }
+
+            RefreshWorldStatusBadgesVisibility(showOverhead);
         }
 
         private void OnMouseDown()
         {
             if (!IsVisibleOnBattlefield || string.IsNullOrEmpty(UnitInstanceId)) return;
-            OnUnitClicked?.Invoke(UnitInstanceId);
+            OnUnitPointerDown?.Invoke(UnitInstanceId, Input.mousePosition);
+        }
+
+        private void OnMouseDrag()
+        {
+            if (!IsVisibleOnBattlefield || string.IsNullOrEmpty(UnitInstanceId)) return;
+            OnUnitPointerDrag?.Invoke(UnitInstanceId, Input.mousePosition);
+        }
+
+        private void OnMouseUp()
+        {
+            if (!IsVisibleOnBattlefield || string.IsNullOrEmpty(UnitInstanceId)) return;
+            OnUnitPointerUp?.Invoke(UnitInstanceId, Input.mousePosition);
         }
 
         private TextMeshPro CreateOverheadLabel()
@@ -760,8 +865,27 @@ namespace CrownlessWarband.Presentation.BattleView
         private void UpdateOverheadLabelTransform()
         {
             if (_overheadTmp == null) return;
-            _overheadTmp.fontSize = _isBoss ? 2.05f : 1.65f;
-            _overheadTmp.transform.localPosition = new Vector3(0f, _hpBarY + HpBarHeight * 0.5f + 0.06f, -0.02f);
+            _overheadTmp.fontSize = _isBoss ? 1.56f : 1.18f;
+            float labelY = _hpBarY + HpBarHeight * 0.5f + 0.065f;
+            _overheadTmp.transform.localPosition = new Vector3(0f, labelY, -0.02f);
+            UpdateOverheadBackdropSize(labelY);
+        }
+
+        private void UpdateOverheadBackdropSize(float labelY)
+        {
+            if (_overheadBgRenderer == null || _overheadTmp == null) return;
+            if (string.IsNullOrEmpty(_cachedLabelText))
+            {
+                _overheadBgRenderer.enabled = false;
+                return;
+            }
+            Vector2 pref = _overheadTmp.GetPreferredValues(_cachedLabelText);
+            float padX = _isBoss ? 0.24f : 0.18f;
+            float padY = _isBoss ? 0.08f : 0.06f;
+            float bgW = Mathf.Clamp(pref.x + padX, 0.55f, 3.20f);
+            float bgH = Mathf.Clamp(pref.y + padY, 0.19f, 0.36f);
+            _overheadBgRenderer.transform.localPosition = new Vector3(0f, labelY + pref.y * 0.5f, -0.015f);
+            _overheadBgRenderer.transform.localScale = new Vector3(bgW, bgH, 1f);
         }
 
         private void UpdateSpriteAnimation(float dt)
@@ -855,14 +979,12 @@ namespace CrownlessWarband.Presentation.BattleView
                 ? new Color(0.22f, 0.88f, 0.38f, 1f)
                 : new Color(0.92f, 0.25f, 0.25f, 1f);
 
-            // Shield Bar
+            // Shield Overlay (màu trắng chèn trực tiếp lên thanh HP theo tỉ lệ Shield / MaxHP)
             _shieldBgRenderer.sprite = squareSprite;
-            _shieldBgRenderer.color = new Color(0.08f, 0.10f, 0.14f, 0.85f);
-            _shieldBgRenderer.transform.localPosition = new Vector3(0f, _shieldBarY, 0f);
-            _shieldBgRenderer.transform.localScale = new Vector3(BarWidth + 0.04f, ShieldBarHeight + 0.02f, 1f);
+            _shieldBgRenderer.enabled = false;
 
             _shieldFillRenderer.sprite = squareSprite;
-            _shieldFillRenderer.color = new Color(0.30f, 0.85f, 1.00f, 1f);
+            _shieldFillRenderer.color = new Color(0.97f, 0.99f, 1.00f, 0.96f);
 
             // Energy Bar
             _energyBgRenderer.sprite = squareSprite;
@@ -885,19 +1007,47 @@ namespace CrownlessWarband.Presentation.BattleView
             fillRenderer.enabled = clampedRatio > 0.001f;
         }
 
+        /// <summary>
+        /// Vẽ lớp Shield màu trắng chèn trực tiếp lên thanh HP theo đúng tỉ lệ Shield / MaxHP.
+        /// Nếu (HP + Shield <= MaxHP) thì nối tiếp ngay sau phần máu; nếu vượt MaxHP thì ghim về mép phải thanh máu để luôn thấy rõ.
+        /// </summary>
+        private static void UpdateShieldOverlayBar(SpriteRenderer shieldRenderer, float yPos, float height, float hpRatio, float shieldRatio)
+        {
+            if (shieldRenderer == null) return;
+            float clampedShield = Mathf.Clamp01(shieldRatio);
+            if (clampedShield <= 0.001f)
+            {
+                shieldRenderer.enabled = false;
+                return;
+            }
+
+            float clampedHp = Mathf.Clamp01(hpRatio);
+            float startRatio = (clampedHp + clampedShield <= 1f)
+                ? clampedHp
+                : Mathf.Max(0f, 1f - clampedShield);
+            float shieldWidth = BarWidth * clampedShield;
+            float leftEdgeX = -BarWidth * 0.5f + (BarWidth * startRatio);
+
+            shieldRenderer.transform.localScale = new Vector3(shieldWidth, height, 1f);
+            shieldRenderer.transform.localPosition = new Vector3(leftEdgeX + shieldWidth * 0.5f, yPos, 0f);
+            shieldRenderer.enabled = true;
+        }
+
         private void UpdateCachedLabel(UnitState unit)
         {
+            bool effectiveSelected = _isSelected || IsBeingDragged;
             if (_lastHp == _displayHp &&
                 _lastMaxHp == _displayMaxHp &&
                 _lastShield == _displayShield &&
                 _lastStun == _displayStun &&
                 _lastMark == _displayMark &&
                 _lastProt == _displayProt &&
-                _lastVip == _displayVip &&
                 _lastBossPhase == _displayBossPhase &&
                 _lastAffix == unit.Affix &&
                 _lastName == unit.Name &&
-                _lastIsBoss == _isBoss)
+                _lastIsBoss == _isBoss &&
+                _lastSelectedLabelState == effectiveSelected &&
+                _lastCompactNameOnlyState == ShowCompactNameOnly)
             {
                 return;
             }
@@ -908,66 +1058,143 @@ namespace CrownlessWarband.Presentation.BattleView
             _lastStun = _displayStun;
             _lastMark = _displayMark;
             _lastProt = _displayProt;
-            _lastVip = _displayVip;
             _lastBossPhase = _displayBossPhase;
             _lastAffix = unit.Affix;
             _lastName = unit.Name;
             _lastIsBoss = _isBoss;
+            _lastSelectedLabelState = effectiveSelected;
+            _lastCompactNameOnlyState = ShowCompactNameOnly;
 
+            UpdateOverheadLabelTransform();
             _labelSb.Length = 0;
 
             if (_isBoss)
             {
-                // Boss: 1 dòng súc tích (Top-Center Boss Bar đã hiển thị Phase/HP chi tiết)
                 if (!_isAlive)
                 {
-                    _labelSb.Append("<color=#9AA4B2>★ ").Append(unit.Name).Append(" (DEAD)</color>");
+                    _labelSb.Append("<color=#9AA4B2>[BOSS] ").Append(unit.Name).Append(" (KO)</color>");
                 }
                 else
                 {
-                    _labelSb.Append("<color=#FFD27A><b>★ ").Append(unit.Name)
+                    _labelSb.Append("<color=#FFD27A><b>[BOSS] ").Append(unit.Name)
                             .Append(" (").Append(_displayHp).Append('/').Append(_displayMaxHp).Append(")</b></color>");
+                }
+            }
+            else if (unit.Team == TeamSide.Player)
+            {
+                if (!_isAlive)
+                {
+                    _labelSb.Append("<color=#9AA4B2>").Append(unit.Name).Append(" (KO)</color>");
+                }
+                else if (ShowCompactNameOnly)
+                {
+                    // Trong màn FormationPrep chỉ hiện tên gọn (không lặp HP)
+                    _labelSb.Append("<color=#E6FCFF><b>").Append(unit.Name).Append("</b></color>");
+                }
+                else
+                {
+                    // Trong trận chiến: hiển thị bảng Tên + Máu hiện tại và badge hiệu ứng đồng bộ với Enemy
+                    _labelSb.Append("<color=#E6FCFF><b>").Append(unit.Name)
+                            .Append(" <color=#7BFF9B>").Append(_displayHp).Append('/').Append(_displayMaxHp).Append("</color></b></color>");
                 }
             }
             else
             {
-                // Đơn vị thường: Dòng 1 Tên + Máu (gọn 1 dòng), Dòng 2 chỉ hiện huy hiệu khi có trạng thái/Affix
-                string colorHex = !_isAlive
-                    ? "#9AA4B2"
-                    : (unit.Team == TeamSide.Player ? "#E6FCFF" : "#FFE0B8");
-
+                // Rút gọn prefix [Armored]/[Berserker]/[Regenerator] trên sân (đã có icon Affix phía trên) để tránh đè chữ
+                string compactEnemyName = StripAffixPrefix(unit.Name);
+                string colorHex = !_isAlive ? "#9AA4B2" : "#FFE4BF";
                 _labelSb.Append("<color=").Append(colorHex).Append(">");
                 if (_isAlive) _labelSb.Append("<b>");
-                _labelSb.Append(unit.Name);
+                _labelSb.Append(compactEnemyName);
                 if (!_isAlive)
                 {
-                    _labelSb.Append(" (DEAD)");
+                    _labelSb.Append(" (KO)");
                 }
                 else
                 {
-                    _labelSb.Append(" (").Append(_displayHp).Append('/').Append(_displayMaxHp).Append(')');
+                    _labelSb.Append(" <color=#FFD144>").Append(_displayHp).Append('/').Append(_displayMaxHp).Append("</color>");
                 }
                 if (_isAlive) _labelSb.Append("</b>");
                 _labelSb.Append("</color>");
-
-                bool hasAnyBadge = _displayVip || _displayStun || _displayMark || _displayProt || unit.Affix != EnemyAffixType.None;
-                if (hasAnyBadge)
-                {
-                    _labelSb.Append("\n<size=78%>");
-                    if (_displayVip) _labelSb.Append("<color=#FFD700>[VIP]</color> ");
-                    if (_displayStun) _labelSb.Append("<color=yellow>[STUN]</color> ");
-                    if (_displayMark) _labelSb.Append("<color=#FF6B6B>[MARK]</color> ");
-                    if (_displayProt) _labelSb.Append("<color=#6BFF8B>[PROT]</color> ");
-                    if (unit.Affix != EnemyAffixType.None) _labelSb.Append("<color=#F080FF>[").Append(unit.Affix).Append("]</color>");
-                    _labelSb.Append("</size>");
-                }
             }
 
             _cachedLabelText = _labelSb.ToString().TrimEnd();
             if (_overheadTmp != null)
             {
                 _overheadTmp.text = _cachedLabelText;
+                UpdateOverheadBackdropSize(_hpBarY + HpBarHeight * 0.5f + 0.065f);
             }
+        }
+
+        private void RefreshWorldStatusBadgesVisibility(bool showOverheadText)
+        {
+            if (!_isInitialized) return;
+
+            bool canShow = IsVisibleOnBattlefield && !SuppressOverheadGui && _isAlive && _lastSyncedUnit != null;
+            int badgeCount = 0;
+
+            if (canShow)
+            {
+                if (_displayStun && badgeCount < MaxWorldStatusBadges) _badgeKeysBuffer[badgeCount++] = "Stun";
+                if (_displayMark && badgeCount < MaxWorldStatusBadges) _badgeKeysBuffer[badgeCount++] = "Mark";
+                if (_displayProt && badgeCount < MaxWorldStatusBadges) _badgeKeysBuffer[badgeCount++] = "Protect";
+                if (_displayShield > 0 && badgeCount < MaxWorldStatusBadges) _badgeKeysBuffer[badgeCount++] = "Shield";
+                if (_lastSyncedUnit.Affix != EnemyAffixType.None && badgeCount < MaxWorldStatusBadges) _badgeKeysBuffer[badgeCount++] = "Affix";
+            }
+
+            float badgeY = showOverheadText
+                ? (_hpBarY + HpBarHeight * 0.5f + 0.30f)
+                : (_hpBarY + HpBarHeight * 0.5f + 0.14f);
+            const float spacing = 0.25f;
+            float startX = -0.5f * (badgeCount - 1) * spacing;
+
+            for (int i = 0; i < MaxWorldStatusBadges; i++)
+            {
+                SpriteRenderer bg = _badgeBgRenderers[i];
+                SpriteRenderer ic = _badgeIconRenderers[i];
+                if (bg == null || ic == null) continue;
+
+                if (i >= badgeCount)
+                {
+                    bg.enabled = false;
+                    ic.enabled = false;
+                    continue;
+                }
+
+                Sprite sp = UiIconCatalog.GetStatusIcon(_badgeKeysBuffer[i]);
+                if (sp == null)
+                {
+                    bg.enabled = false;
+                    ic.enabled = false;
+                    continue;
+                }
+
+                float bx = startX + i * spacing;
+                bg.enabled = true;
+                bg.transform.localPosition = new Vector3(bx, badgeY, -0.02f);
+
+                ic.enabled = true;
+                ic.sprite = sp;
+                ic.transform.localPosition = new Vector3(bx, badgeY, -0.03f);
+                float maxDim = Mathf.Max(sp.bounds.size.x, sp.bounds.size.y);
+                float s = maxDim > 0.001f ? (0.17f / maxDim) : 1f;
+                ic.transform.localScale = new Vector3(s, s, 1f);
+            }
+        }
+
+        private static string StripAffixPrefix(string rawName)
+        {
+            if (string.IsNullOrEmpty(rawName)) return string.Empty;
+            string trimmed = rawName.Trim();
+            if (trimmed.StartsWith("[", StringComparison.Ordinal))
+            {
+                int closeIdx = trimmed.IndexOf(']');
+                if (closeIdx > 0 && closeIdx + 1 < trimmed.Length)
+                {
+                    return trimmed.Substring(closeIdx + 1).Trim();
+                }
+            }
+            return trimmed;
         }
 
         private static string GetRoleShortTag(UnitRole role)

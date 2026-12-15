@@ -59,8 +59,14 @@ namespace CrownlessWarband.Presentation.BattleView
                 case UnitAnimState.Attack: return 0.10f;  // 10 fps (6 ticks @ 60Hz)
                 case UnitAnimState.Hit:    return 0.10f;  // 10 fps (6 ticks @ 60Hz)
                 case UnitAnimState.Death:  return 0.133f; // 7.5 fps (8 ticks @ 60Hz)
-                default:                   return 0.183f; // ~5.5 fps (11 ticks @ 60Hz)
+                default:                   return (IdleFrames != null && IdleFrames.Length >= 8) ? 0.105f : 0.183f;
             }
+        }
+
+        public static void ClearCache()
+        {
+            _cache.Clear();
+            _portraitCache.Clear();
         }
 
         public static bool TryGet(TeamSide team, UnitRole role, out UnitSpriteAnimationSet animSet)
@@ -287,11 +293,12 @@ namespace CrownlessWarband.Presentation.BattleView
             tex.filterMode = FilterMode.Bilinear;
             tex.wrapMode = TextureWrapMode.Clamp;
 
-            int frameWidth = tex.width / FramesPerStrip;
+            int frameCount = (tex.width >= tex.height * 6.2f && tex.width % 8 == 0) ? 8 : FramesPerStrip;
+            int frameWidth = tex.width / frameCount;
             int frameHeight = tex.height;
 
-            Sprite[] frames = new Sprite[FramesPerStrip];
-            for (int i = 0; i < FramesPerStrip; i++)
+            Sprite[] frames = new Sprite[frameCount];
+            for (int i = 0; i < frameCount; i++)
             {
                 Rect rect = new Rect(i * frameWidth, 0f, frameWidth, frameHeight);
                 Sprite sp = Sprite.Create(tex, rect, pivot, PixelsPerUnit);
