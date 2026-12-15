@@ -262,7 +262,7 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 bool isCombatBgm = ScreenMode == SandboxScreenMode.ActiveBattle &&
                                    CurrentState != null &&
-                                   !TurnManager.IsBattleOver(CurrentState);
+                                   !IsFinalGameOverModalOpen;
                 _audioManager.SetBgmMode(isCombatBgm);
             }
 

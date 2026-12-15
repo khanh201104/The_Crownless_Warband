@@ -146,25 +146,46 @@ namespace CrownlessWarband.Presentation.BattleView
         {
             if (_bgmSource == null || _targetBgmClip == null) return;
 
+            if (_targetBgmClip.loadState == AudioDataLoadState.Unloaded)
+            {
+                _targetBgmClip.LoadAudioData();
+            }
+
             if (_bgmSource.clip != _targetBgmClip)
             {
                 if (_bgmSource.isPlaying && _bgmFadeFactor > 0.02f)
                 {
                     _bgmFadeFactor = Mathf.MoveTowards(_bgmFadeFactor, 0f, Time.unscaledDeltaTime * BgmFadeSpeed);
                 }
-                else
+                else if (_targetBgmClip.loadState == AudioDataLoadState.Loaded)
                 {
+                    _bgmSource.Stop();
                     _bgmSource.clip = _targetBgmClip;
+                    _bgmSource.time = 0f;
                     _bgmSource.loop = true;
                     _bgmSource.Play();
                     _bgmFadeFactor = 0f;
                 }
                 ApplyBgmSettings();
             }
-            else if (_bgmFadeFactor < 1f)
+            else
             {
-                _bgmFadeFactor = Mathf.MoveTowards(_bgmFadeFactor, 1f, Time.unscaledDeltaTime * BgmFadeSpeed);
-                ApplyBgmSettings();
+                if (!_bgmSource.loop)
+                {
+                    _bgmSource.loop = true;
+                }
+
+                if (!_bgmSource.isPlaying && _targetBgmClip.loadState == AudioDataLoadState.Loaded)
+                {
+                    _bgmSource.time = 0f;
+                    _bgmSource.Play();
+                }
+
+                if (_bgmFadeFactor < 1f)
+                {
+                    _bgmFadeFactor = Mathf.MoveTowards(_bgmFadeFactor, 1f, Time.unscaledDeltaTime * BgmFadeSpeed);
+                    ApplyBgmSettings();
+                }
             }
         }
 
@@ -190,11 +211,19 @@ namespace CrownlessWarband.Presentation.BattleView
             _targetBgmClip = desired;
             if (_bgmSource != null && _bgmSource.clip == null)
             {
-                _bgmSource.clip = desired;
-                _bgmSource.loop = true;
-                _bgmFadeFactor = 1f;
-                ApplyBgmSettings();
-                _bgmSource.Play();
+                if (desired.loadState == AudioDataLoadState.Unloaded)
+                {
+                    desired.LoadAudioData();
+                }
+                if (desired.loadState == AudioDataLoadState.Loaded)
+                {
+                    _bgmSource.clip = desired;
+                    _bgmSource.time = 0f;
+                    _bgmSource.loop = true;
+                    _bgmFadeFactor = 1f;
+                    ApplyBgmSettings();
+                    _bgmSource.Play();
+                }
             }
         }
 
@@ -417,6 +446,10 @@ namespace CrownlessWarband.Presentation.BattleView
             _loadedFromResource.Clear();
             _bgmMainClip = Resources.Load<AudioClip>(BgmMainResourcePath);
             _bgmCombatClip = Resources.Load<AudioClip>(BgmCombatResourcePath);
+            if (_bgmMainClip != null && _bgmMainClip.loadState == AudioDataLoadState.Unloaded)
+                _bgmMainClip.LoadAudioData();
+            if (_bgmCombatClip != null && _bgmCombatClip.loadState == AudioDataLoadState.Unloaded)
+                _bgmCombatClip.LoadAudioData();
 
             SfxId[] all = (SfxId[])Enum.GetValues(typeof(SfxId));
             for (int i = 0; i < all.Length; i++)
