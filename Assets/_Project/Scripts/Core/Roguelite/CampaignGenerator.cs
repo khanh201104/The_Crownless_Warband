@@ -1640,16 +1640,18 @@ namespace CrownlessWarband.Core.Roguelite
             if (floorIndex <= 4)
             {
                 int f = Math.Max(0, floorIndex);
-                floorHpOnly = 1.00 + (f * 0.19);
-                floorAtkOnly = 1.00 + (f * 0.11);
-                floorDef = f;
+                // Tăng chỉ số cơ bản quái ở bản đồ đầu tiên thêm +10%
+                floorHpOnly = (1.00 + (f * 0.19)) * 1.10;
+                floorAtkOnly = (1.00 + (f * 0.11)) * 1.10;
+                floorDef = f + 1;
             }
             else
             {
                 int d = floorIndex - 4;
-                floorHpOnly = 2.38 + (0.120 * d) + (0.0025 * d * d);
-                floorAtkOnly = 1.84 + (0.028 * d) + (0.0007 * d * d);
-                floorDef = Math.Min(16, 7 + (d / 2));
+                // Tăng scale sức mạnh quái ở Endless Mode thêm +10%
+                floorHpOnly = (2.38 + (0.120 * d) + (0.0025 * d * d)) * 1.10;
+                floorAtkOnly = (1.84 + (0.028 * d) + (0.0007 * d * d)) * 1.10;
+                floorDef = Math.Min(18, 8 + (d / 2));
             }
 
             // Layer 2: Floor Progression Scale (bảo toàn đúng đường cong độ khó sau khi loại bỏ chỉ số Tha Hóa)

@@ -259,6 +259,22 @@ namespace CrownlessWarband.Presentation.BattleView
         {
             if (!IsBatchableImpactEvent(nextEvt)) return false;
             if (nextEvt.TurnNumber != firstEvt.TurnNumber) return false;
+
+            bool sameSource = string.Equals(nextEvt.SourceUnitId, firstEvt.SourceUnitId, StringComparison.Ordinal);
+
+            // Hiệu ứng tạo khiên từ Di vật (vd: Radiant Sanctuary khi hồi máu tràn trên nhiều đơn vị)
+            // được gộp phát đồng thời cùng đợt hồi máu / tạo khiên của cùng người thi triển trong lượt.
+            bool isRelicShieldBridge =
+                sameSource &&
+                (firstEvt.EventType == CombatEventType.HealApplied || firstEvt.EventType == CombatEventType.ShieldApplied) &&
+                (nextEvt.EventType == CombatEventType.HealApplied || nextEvt.EventType == CombatEventType.ShieldApplied) &&
+                (string.Equals(firstEvt.SkillName, "Radiant Sanctuary", StringComparison.Ordinal) ||
+                 string.Equals(nextEvt.SkillName, "Radiant Sanctuary", StringComparison.Ordinal));
+            if (isRelicShieldBridge)
+            {
+                return true;
+            }
+
             if (!string.Equals(nextEvt.SkillName, firstEvt.SkillName, StringComparison.Ordinal)) return false;
 
             // Hiệu ứng tạo khiên nhiều mục tiêu (từ Di vật hoặc kỹ năng toàn đội) luôn diễn hoạt đồng thời trên tất cả mục tiêu
@@ -267,7 +283,7 @@ namespace CrownlessWarband.Presentation.BattleView
                 return true;
             }
 
-            return string.Equals(nextEvt.SourceUnitId, firstEvt.SourceUnitId, StringComparison.Ordinal);
+            return sameSource;
         }
 
         public void SkipAllPendingEvents()
