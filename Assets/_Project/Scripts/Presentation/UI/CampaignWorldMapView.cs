@@ -35,6 +35,11 @@ namespace CrownlessWarband.Presentation.UI
         private const int GridHeight = GridMaxY - GridMinY + 1;
 
         private const string TileResourcesRoot = "UI/CampaignMap/Tiles/";
+        private static readonly string[] SectorAtlasNames = { "AutumnFrontier", "RuneCrossing", "RunePeninsula", "IronCitadel" };
+        private static readonly Tile[][] SectorTiles = new Tile[SectorAtlasNames.Length][];
+        private static readonly Tile[,] SectorProps = new Tile[3, 3];
+        private static readonly Sprite[] NodeBases = new Sprite[3];
+        private static int DetailRow(int preset) => preset == 1 ? 0 : preset == 4 ? 2 : 1;
         private const string TrailheadNodeKey = "__TRAILHEAD__";
 
         private enum TerrainCellKind
@@ -143,6 +148,9 @@ namespace CrownlessWarband.Presentation.UI
         {
             _cachedKalvinWalkFrames = null;
             _tilesInitialized = false;
+            Array.Clear(SectorTiles, 0, SectorTiles.Length);
+            Array.Clear(SectorProps, 0, SectorProps.Length);
+            Array.Clear(NodeBases, 0, NodeBases.Length);
             _roadFringeTileCache.Clear();
             _shorelineTileCache.Clear();
             _bridgeTileCache.Clear();
@@ -158,6 +166,7 @@ namespace CrownlessWarband.Presentation.UI
 
         // World-Space Unity 2D Tilemap Hierarchy
         private GameObject _tilemapGridRoot;
+        private CampaignAmbient _ambient;
         private Grid _worldGrid;
         private Tilemap _groundTilemap;
         private Tilemap _roadTilemap;
@@ -330,6 +339,8 @@ namespace CrownlessWarband.Presentation.UI
 
         private void OnDestroy()
         {
+            _ambient?.Dispose();
+            _ambient = null;
             UnbindButton(_surrenderButton);
             UnbindButton(_surrenderCancelButton);
             UnbindButton(_surrenderConfirmButton);
@@ -706,24 +717,19 @@ namespace CrownlessWarband.Presentation.UI
             {
                 surrenderBgImg.pixelsPerUnitMultiplier = 2.0f;
             }
-            TextMeshProUGUI surrenderLabel = _surrenderButton.GetComponentInChildren<TextMeshProUGUI>();
-            if (surrenderLabel != null)
-            {
-                surrenderLabel.enableAutoSizing = true;
-                surrenderLabel.fontSizeMin = 12f;
-                surrenderLabel.fontSizeMax = 16.5f;
-                surrenderLabel.rectTransform.offsetMin = new Vector2(18f, 2f);
-                surrenderLabel.rectTransform.offsetMax = new Vector2(-18f, -2f);
-            }
+            AttachHeaderIcon(_surrenderButton, "Surrender");
             _surrenderButton.onClick.AddListener(OnClickSurrenderRun);
 
             _policyButton = CreateHeaderButton("PolicyBtn", btnsRt, "Chiến thuật", 124f, new Color(0.24f, 0.66f, 0.78f, 1f), UguiThemeFactory.AllyCyan);
+            AttachHeaderIcon(_policyButton, "Policy");
             _policyButton.onClick.AddListener(OnClickOpenPolicy);
 
             UnityEngine.UI.Button rosterInfoBtn = CreateHeaderButton("RosterInfoBtn", btnsRt, "Đội Hình", 114f, new Color(0.24f, 0.50f, 0.68f, 1f), UguiThemeFactory.CardSelectedGold);
+            AttachHeaderIcon(rosterInfoBtn, "Roster");
             rosterInfoBtn.onClick.AddListener(OnClickOpenRosterDetail);
 
             _saveButton = CreateHeaderButton("SaveBtn", btnsRt, "Lưu Run", 118f, new Color(0.24f, 0.62f, 0.42f, 1f), UguiThemeFactory.HpGreen);
+            AttachHeaderIcon(_saveButton, "Journal");
             _saveButton.onClick.AddListener(OnClickSaveJson);
 
             _unlockEndlessButton = UguiThemeFactory.CreateThemedButton(
@@ -738,6 +744,7 @@ namespace CrownlessWarband.Presentation.UI
             _unlockEndlessButton.gameObject.SetActive(false);
 
             _settingsButton = CreateHeaderButton("SettingsBtn", btnsRt, "Cài Đặt", 126f, new Color(0.32f, 0.42f, 0.56f, 1f), new Color(0.55f, 0.65f, 0.82f, 0.85f));
+            AttachHeaderIcon(_settingsButton, "Settings");
             _settingsButton.onClick.AddListener(OnClickOpenSettings);
         }
 
@@ -1332,10 +1339,11 @@ namespace CrownlessWarband.Presentation.UI
 
             ApplyBiomeStructureTemplate(template, presetIndex, presetSeed, endFloor, sectorIndex, startFloor);
             ApplyWaterShoreTransitions();
-            PlaceDecorProps(template, presetIndex, sectorBiome, presetSeed, trailheadCell);
-
-            // 4. Push data to Unity 2D Tilemaps
-            PaintTilemaps(sectorBiome);
+            if (!TryPaintSectorAtlas(presetIndex))
+            {
+                PlaceDecorProps(template, presetIndex, sectorBiome, presetSeed, trailheadCell);
+                PaintTilemaps(sectorBiome);
+            }
 
             // 5. Spawn UI node markers positioned cleanly over their respective tile centers
             ComputeReachableNodeIds(run, currentNode);
@@ -1364,7 +1372,8 @@ namespace CrownlessWarband.Presentation.UI
                 markerRt.anchoredPosition = CellToCanvasPosition(markerCell);
 
                 MapNodeMarkerView marker = markerObj.AddComponent<MapNodeMarkerView>();
-                marker.Bind(node, isCurrent, isAvailableHighlight, canSelect, isUnreachableOrCompleted);
+                marker.Bind(node, isCurrent, isAvailableHighlight, canSelect, isUnreachableOrCompleted,
+                    presetIndex, NodeBases[DetailRow(presetIndex)]);
                 marker.SetTravelingLock(_isTraveling);
                 marker.OnNodeClicked += HandleMarkerClicked;
                 marker.OnNodeHoverChanged += HandleMarkerHoverChanged;
@@ -1383,7 +1392,7 @@ namespace CrownlessWarband.Presentation.UI
             {
                 bool standAtTrailhead = currentNode == null ||
                                         currentNode.FloorIndex < startFloor ||
-                                        (sectorIndex == 0 && currentNode.FloorIndex == 0 && !currentNode.IsCompleted);
+                                        (currentNode.FloorIndex == startFloor && !currentNode.IsCompleted);
 
                 if (standAtTrailhead)
                 {
@@ -1843,14 +1852,13 @@ namespace CrownlessWarband.Presentation.UI
             int startFloor,
             CampaignNode entryNode)
         {
-            bool entryTraveled = entryNode.IsCompleted || entryNode.NodeId == run.CurrentNodeId ||
+            bool entryTraveled = entryNode.IsCompleted ||
                                  (currentNode != null && currentNode.FloorIndex > startFloor);
             bool entryAvailable = !entryNode.IsCompleted &&
-                                  (sectorIndex == 0
-                                      ? (entryNode.FloorIndex == 0)
-                                      : (currentNode != null && currentNode.IsCompleted &&
-                                         currentNode.NextNodeIds != null &&
-                                         currentNode.NextNodeIds.Contains(entryNode.NodeId)));
+                                  (sectorIndex == 0 || entryNode.NodeId == run.CurrentNodeId ||
+                                   (currentNode != null && currentNode.IsCompleted &&
+                                    currentNode.NextNodeIds != null &&
+                                    currentNode.NextNodeIds.Contains(entryNode.NodeId)));
 
             return entryAvailable
                 ? RoadVisualState.Available
@@ -2663,10 +2671,236 @@ namespace CrownlessWarband.Presentation.UI
 
         private void ClearTilemaps()
         {
+            _ambient?.Clear();
             if (_groundTilemap != null) _groundTilemap.ClearAllTiles();
             if (_roadTilemap != null) _roadTilemap.ClearAllTiles();
             if (_fringeTilemap != null) _fringeTilemap.ClearAllTiles();
             if (_decorTilemap != null) _decorTilemap.ClearAllTiles();
+        }
+
+        // Each row of SectorDetails holds a tree, a landmark, a small prop and a node base.
+        private static void LoadSectorDetails(int row)
+        {
+            if (NodeBases[row] != null) return;
+            var sheet = Resources.Load<Texture2D>(TileResourcesRoot + "SectorDetails");
+            if (sheet == null || sheet.width != 1448 || sheet.height != 1086) return;
+            int top = row == 0 ? 0 : row == 1 ? 360 : 710;
+            int bottom = row == 0 ? 350 : row == 1 ? 702 : 1086;
+            for (int col = 0; col < 3; col++)
+            {
+                var rect = new Rect(col * 362, sheet.height - bottom, 362, bottom - top);
+                float width = col == 0 ? 1.55f : col == 1 ? 1.28f : 1.04f;
+                var tile = ScriptableObject.CreateInstance<Tile>();
+                tile.colliderType = Tile.ColliderType.None;
+                tile.sprite = Sprite.Create(sheet, rect, new Vector2(0.5f, 0.32f),
+                    rect.width / (width * TileCellWorldSize), 0, SpriteMeshType.FullRect);
+                SectorProps[row, col] = tile;
+            }
+            int baseTop = row == 0 ? 104 : row == 1 ? 463 : 828;
+            NodeBases[row] = Sprite.Create(sheet, new Rect(1086, sheet.height - baseTop - 194, 362, 194),
+                new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        }
+
+        private void PaintSectorDetails(int preset)
+        {
+            int row = DetailRow(preset);
+            LoadSectorDetails(row);
+            if (NodeBases[row] == null) return;
+            if (_ambient == null)
+            {
+                var shader = Resources.Load<Shader>(TileResourcesRoot + "CampaignAmbient");
+                var flame = Resources.Load<Texture2D>(TileResourcesRoot + "CampaignFlame");
+                if (shader != null && shader.isSupported && flame != null)
+                    _ambient = new CampaignAmbient(_tilemapGridRoot.transform, TileCellWorldSize,
+                        shader, NodeBases[row].texture, flame);
+            }
+
+            // Keep landmarks on whole cells, offset smaller details to break up the grid.
+            void Place(int x, int y, Tile tile, float scale = 1f, float dx = 0f, float dy = 0f)
+            {
+                var pos = new Vector3Int(x, y, 0);
+                if (tile == null || _decorTilemap.HasTile(pos) || _roadTilemap.HasTile(pos) ||
+                    IsTerrainAt(x - GridMinX, y - GridMinY, TerrainCellKind.Road)) return;
+
+                if (_ambient != null)
+                {
+                    float px = (x - GridMinX + 0.5f + dx) * 32f;
+                    float py = (GridMaxY - y + 0.5f - dy) * 32f;
+                    if (tile == SectorProps[row, 0])
+                    {
+                        _ambient.AddTree(tile.sprite, px, py, scale);
+                        return;
+                    }
+                    if (tile == _tilePropBrazier)
+                        _ambient.Fire(px, py - 8f * scale, 0.45f * scale);
+                }
+                _decorTilemap.SetTile(pos, tile);
+                _decorTilemap.SetTileFlags(pos, TileFlags.None);
+                _decorTilemap.SetTransformMatrix(pos, Matrix4x4.TRS(
+                    new Vector3(dx, dy, 0f) * TileCellWorldSize, Quaternion.identity,
+                    new Vector3(scale, scale, 1f)));
+            }
+
+            Tile tree = SectorProps[row, 0];
+            Tile landmark = SectorProps[row, 1];
+            Tile detail = SectorProps[row, 2];
+            Place(-8, 2, tree);
+            Place(-9, 2, _tilePropRock, 0.85f, 0.24f, -0.22f);
+            Place(-7, 1, _tilePropBushSign, 0.9f, -0.2f, 0.15f);
+            Place(-10, -1, _tilePropStump, 0.86f, -0.22f, -0.12f);
+            Place(preset == 2 ? -8 : -9, -2, detail);
+            switch (preset)
+            {
+                case 1:
+                    // Orchard, ruined gateway and a small grove below the keep.
+                    Place(-10, 3, tree, 0.78f, 0.26f);
+                    Place(-8, -3, _tilePropStoneWell);
+                    Place(-10, -3, tree, 1.12f, 0.12f, -0.2f);
+                    Place(-9, -4, _tilePropRock);
+                    Place(-4, 0, landmark);
+                    Place(-5, 0, tree, 0.76f, 0f, 0.34f);
+                    Place(-3, -1, _tilePropRock, 0.83f, -0.32f, 0.35f);
+                    Place(0, 0, _tilePropBrokenCrown, 0.86f, 0.15f);
+                    Place(4, 0, tree);
+                    Place(5, 0, tree, 0.66f, 0.04f, -0.29f);
+                    Place(3, -1, _tilePropStump, 1f, 0.28f, 0.35f);
+                    Place(8, -3, tree);
+                    Place(7, -3, _tilePropRock, 1f, 0.27f, -0.24f);
+                    Place(7, 3, _tilePropWarBanner);
+                    Place(1, 4, tree, 0.85f);
+                    Place(0, 4, _tilePropRock, 0.78f, 0.28f, -0.22f);
+                    Place(-1, -4, _tilePropRuinWall, 0.92f, 0.28f);
+                    Place(1, -4, tree, 0.75f, 0.17f);
+                    break;
+                case 2:
+                    // Twin riverbanks, leaving both bridge approaches clear.
+                    Place(-9, 3, tree, 0.65f, 0.18f, -0.23f);
+                    Place(-7, -3, _tilePropRock, 0.95f, -0.32f, 0.27f);
+                    Place(-4, 0, landmark);
+                    Place(-5, 0, detail, 0.77f, 0.24f, -0.19f);
+                    Place(-3, 0, _tilePropRuinWall, 0.78f, -0.1f, 0.15f);
+                    Place(-2, 1, _tilePropReeds);
+                    Place(-2, -1, _tilePropReeds, 0.81f, 0.1f);
+                    Place(1, 1, _tilePropReeds, 0.92f);
+                    Place(1, -1, _tilePropRock, 0.95f, 0.05f, 0.24f);
+                    Place(2, 0, detail);
+                    Place(3, 0, landmark, 0.82f, -0.12f, 0.23f);
+                    Place(6, 0, tree);
+                    Place(5, 0, _tilePropRock, 0.9f, 0.25f, -0.27f);
+                    Place(-3, -4, tree, 0.84f, 0.4f, 0.08f);
+                    Place(4, -4, detail, 0.92f, -0.24f, 0.26f);
+                    break;
+                case 3:
+                    // Collapsed colonnade around the central encounter.
+                    Place(-8, -3, _tilePropRock, 1f, -0.28f, 0.35f);
+                    Place(-8, -2, tree, 0.73f, -0.12f);
+                    Place(-5, 0, detail);
+                    Place(-4, 0, _tilePropRuinWall, 0.85f, 0.06f, 0.13f);
+                    Place(-3, 0, _tilePropRock, 0.9f, -0.23f, -0.12f);
+                    Place(0, 2, landmark);
+                    Place(-1, 2, landmark, 0.67f, 0.08f, 0.28f);
+                    Place(1, 2, detail, 0.75f, -0.25f, -0.08f);
+                    Place(4, 0, tree);
+                    Place(3, 0, detail, 0.65f, 0.22f, -0.22f);
+                    Place(0, -3, detail);
+                    Place(-1, -3, _tilePropRuinWall, 0.85f, 0.1f, 0.15f);
+                    Place(1, -3, _tilePropRock, 0.9f, -0.25f);
+                    Place(7, 2, tree, 0.88f, -0.04f, 0.28f);
+                    Place(7, -2, landmark, 0.86f);
+                    break;
+                case 4:
+                    // Outpost and smithy with paired braziers at the moat.
+                    Place(-10, 2, _tilePropWarBanner);
+                    Place(-8, -2, _tilePropBarrelCrate, 0.85f, -0.18f);
+                    Place(-7, -3, _tilePropRock);
+                    Place(-4, 0, landmark);
+                    Place(-5, 0, _tilePropRuinWall, 0.93f, 0.03f, -0.18f);
+                    Place(-6, 1, _tilePropBrazier, 0.88f, 0.15f, -0.44f);
+                    Place(-2, 0, tree, 0.92f, 0.3f, 0.32f);
+                    Place(1, 0, _tilePropBarrelCrate, 0.94f, 0.2f, -0.34f);
+                    Place(2, 0, detail);
+                    Place(3, 0, _tilePropSupplyCart, 0.86f, 0f, 0.42f);
+                    Place(4, 0, _tilePropBrazier, 0.9f, -0.17f, -0.28f);
+                    Place(-3, -4, tree, 0.86f, 0.08f, -0.1f);
+                    Place(6, 1, _tilePropBrazier);
+                    Place(6, -1, _tilePropBrazier);
+                    Place(6, 3, landmark, 0.79f);
+                    Place(6, -3, _tilePropWarBanner);
+                    break;
+            }
+        }
+
+        // The atlas has a 26x14 landscape above a strip of 16 connected paving tiles.
+        // Sprite rects and grid coordinates both start at the lower left.
+        private bool TryPaintSectorAtlas(int presetIndex)
+        {
+            const int size = 64;
+            const int roadStart = GridWidth * GridHeight;
+            if (_groundTilemap == null || _roadTilemap == null) return false;
+            int index = presetIndex - 1;
+            if (index < 0 || index >= SectorTiles.Length) return false;
+            Tile[] sectorTiles = SectorTiles[index];
+            if (sectorTiles == null)
+            {
+                Texture2D atlas = Resources.Load<Texture2D>(TileResourcesRoot + SectorAtlasNames[index]);
+                if (atlas == null || atlas.width != GridWidth * size || atlas.height != (GridHeight + 1) * size)
+                    return false;
+
+                atlas.filterMode = FilterMode.Point;
+                var tiles = new Tile[roadStart + 16];
+                for (int i = 0; i < tiles.Length; i++)
+                {
+                    int row = i < roadStart ? 1 + i / GridWidth : 0;
+                    var rect = new Rect(i % GridWidth * size, row * size, size, size);
+                    Tile tile = ScriptableObject.CreateInstance<Tile>();
+                    tile.sprite = Sprite.Create(atlas, rect, new Vector2(0.5f, 0.5f),
+                        size / TileCellWorldSize, 0, SpriteMeshType.FullRect);
+                    tile.flags = TileFlags.None;
+                    tile.colliderType = Tile.ColliderType.None;
+                    tiles[i] = tile;
+                }
+                SectorTiles[index] = sectorTiles = tiles;
+            }
+
+            ClearTilemaps();
+            for (int y = 0; y < GridHeight; y++)
+            {
+                for (int x = 0; x < GridWidth; x++)
+                {
+                    var pos = new Vector3Int(GridMinX + x, GridMinY + y, 0);
+                    _groundTilemap.SetTile(pos, sectorTiles[y * GridWidth + x]);
+                    _groundTilemap.SetColor(pos, Color.white);
+                    if (_terrainGrid[x, y] != TerrainCellKind.Road) continue;
+                    // The exit continues under the gatehouse. Keep its travel cells intact.
+                    if (pos.x > 9 && pos.y == 0) continue;
+
+                    Color tint = ResolveRoadTint(_roadStateGrid[x, y]);
+                    if (presetIndex == 2 || presetIndex == 3)
+                        tint = new Color(tint.g, tint.r, tint.r, 1f);
+                    // Bridge decks are part of the landscape on the river and moat maps.
+                    if (_underRoadTerrainGrid[x, y] == TerrainCellKind.Water)
+                    {
+                        _groundTilemap.SetColor(pos, tint);
+                        continue;
+                    }
+                    int mask = 0;
+                    if (IsTerrainAt(x - 1, y, TerrainCellKind.Road)) mask |= 1;
+                    if (pos.x != 9 && IsTerrainAt(x + 1, y, TerrainCellKind.Road)) mask |= 2;
+                    if (IsTerrainAt(x, y + 1, TerrainCellKind.Road)) mask |= 4;
+                    if (IsTerrainAt(x, y - 1, TerrainCellKind.Road)) mask |= 8;
+                    _roadTilemap.SetTile(pos, sectorTiles[roadStart + mask]);
+                    _roadTilemap.SetColor(pos, tint);
+                }
+            }
+            if (_decorTilemap != null)
+            {
+                _decorTilemap.SetTile(new Vector3Int(-11, 1, 0), _tilePropWarBanner);
+                _decorTilemap.SetTile(new Vector3Int(-10, 1, 0), _tilePropCampfire);
+                _decorTilemap.SetTile(new Vector3Int(-11, -1, 0), _tilePropBarrelCrate);
+                PaintSectorDetails(presetIndex);
+                _ambient?.Build(presetIndex);
+            }
+            return true;
         }
 
         private void PaintTilemaps(BiomeType sectorBiome)
@@ -4524,6 +4758,16 @@ namespace CrownlessWarband.Presentation.UI
             {
                 sandboxController.AudioManager.PlayUiClick();
             }
+        }
+
+        private static void AttachHeaderIcon(UnityEngine.UI.Button button, string key)
+        {
+            UguiThemeFactory.AttachButtonIcon(button, UiIconCatalog.GetHudButtonIcon(key), 24f, 12f, 12f);
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (label == null) return;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 12f;
+            label.fontSizeMax = label.fontSize;
         }
 
         private static UnityEngine.UI.Button CreateHeaderButton(

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CrownlessWarband.Core.AI;
 using CrownlessWarband.Core.Battle;
+using CrownlessWarband.Core.Roguelite;
 using CrownlessWarband.Presentation.UI;
 using TMPro;
 using UnityEngine;
@@ -36,6 +37,8 @@ namespace CrownlessWarband.Presentation.BattleView
         [SerializeField] private BattleSandboxController sandboxController;
         [SerializeField] private CombatEventPresenter eventPresenter = null;
         [SerializeField] private BattleArenaBackdropView arenaBackdrop;
+        private BattleState _lastPrepPreview;
+        private int _prepPreset;
 
         [Header("Optional Custom Sprites")]
         [SerializeField] private List<RoleSpriteEntry> roleSprites = new List<RoleSpriteEntry>();
@@ -132,7 +135,28 @@ namespace CrownlessWarband.Presentation.BattleView
             BiomeType currentBiome = shouldShow
                 ? activeState.ActiveBiome
                 : BiomeType.RuinedCity;
-            arenaBackdrop?.SetBiomeAndVisible(currentBiome, shouldShow);
+            int preset = 0;
+            if (isFormationPrepMode)
+            {
+                // The preview has no floor. Resolve the upcoming sector only on entry.
+                if (_lastPrepPreview != activeState)
+                {
+                    _lastPrepPreview = activeState;
+                    _prepPreset = CampaignGenerator.ResolveMapPresetForRun(sandboxController.CurrentRun, out _);
+                }
+                preset = _prepPreset;
+            }
+            else
+            {
+                _lastPrepPreview = null;
+            }
+            if (shouldShow && !isFormationPrepMode && sandboxController.CurrentRun != null)
+            {
+                int floor = activeState.FloorIndex;
+                int sector = floor < 5 ? 0 : 1 + (floor - 5) / CampaignGenerator.EndlessFloorsPerMap;
+                preset = CampaignGenerator.GetMapPresetIndex(sector);
+            }
+            arenaBackdrop?.SetBiomeAndVisible(currentBiome, shouldShow, preset);
             arenaBackdrop?.SetModifier(shouldShow ? activeState.ActiveModifier : WorldModifierType.None);
 
             if (!shouldShow)
@@ -540,11 +564,6 @@ namespace CrownlessWarband.Presentation.BattleView
 
         private void SetGridVisible(bool visible)
         {
-            BiomeType currentBiome = (sandboxController != null && sandboxController.CurrentState != null)
-                ? sandboxController.CurrentState.ActiveBiome
-                : BiomeType.RuinedCity;
-            arenaBackdrop?.SetBiomeAndVisible(currentBiome, visible);
-
             if (_isGridVisible == visible) return;
             _isGridVisible = visible;
 

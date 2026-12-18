@@ -664,7 +664,7 @@ namespace CrownlessWarband.Presentation.UI
             if (_godModeButton != null && _godModeButtonLabel != null)
             {
                 bool on = sandboxController.CheatGodMode;
-                _godModeButtonLabel.text = on ? "BẤT TỬ (GOD MODE): ĐANG BẬT ✓" : "BẤT TỬ (GOD MODE): ĐANG TẮT";
+                _godModeButtonLabel.text = on ? "BẤT TỬ (GOD MODE): ĐANG BẬT" : "BẤT TỬ (GOD MODE): ĐANG TẮT";
                 SetButtonColor(_godModeButton, on ? BtnGreenActionColor : BtnNeutralColor);
             }
 

@@ -2273,13 +2273,11 @@ namespace CrownlessWarband.Presentation.UI
                 int rerollCost = RelicTierCatalog.GetShopRerollGoldCost(rerollCount);
                 bool canReroll = !boughtMain && gold >= rerollCost;
                 _shopRerollButton.interactable = canReroll;
-                _shopRerollButtonLabel.color = canReroll
-                    ? new Color(0.05f, 0.10f, 0.09f, 1f)
-                    : new Color(0.92f, 0.94f, 0.96f, 1f);
+                _shopRerollButtonLabel.color = UguiThemeFactory.TextPrimary;
                 _shopRerollButtonLabel.text = boughtMain
                     ? "<color=#D6DCE4>ĐÃ MUA</color>\n<color=#AEB8C4>KỆ 1 (1/1)</color>"
                     : (gold >= rerollCost
-                        ? $"<color=#071310><b>ĐỔI HÀNG</b></color>\n<color=#1D1306><b>{rerollCost} VÀNG</b></color>"
+                        ? $"<b>ĐỔI HÀNG</b>\n<color=#FFDF87><b>{rerollCost} VÀNG</b></color>"
                         : $"<color=#FFFFFF><b>ĐỔI HÀNG</b></color>\n<color=#FF9988><b>Thiếu {rerollCost}V</b></color>");
                 UnityEngine.UI.Image rImg = _shopRerollButton.GetComponent<UnityEngine.UI.Image>();
                 if (rImg != null)

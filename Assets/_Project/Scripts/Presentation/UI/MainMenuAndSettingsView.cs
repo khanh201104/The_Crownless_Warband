@@ -4,7 +4,6 @@ using CrownlessWarband.Core.Save;
 using CrownlessWarband.Presentation.BattleView;
 using TMPro;
 using UnityEngine;
-using UnityEngine.TextCore.LowLevel;
 
 namespace CrownlessWarband.Presentation.UI
 {
@@ -41,7 +40,6 @@ namespace CrownlessWarband.Presentation.UI
         private static Sprite _cachedIconSettingsSprite;
         private static Sprite _cachedIconQuitSprite;
         private static Sprite _cachedHorizontalGradientSprite;
-        private static TMP_FontAsset _cachedPixelTitleFont;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticCaches()
@@ -54,7 +52,6 @@ namespace CrownlessWarband.Presentation.UI
             _cachedIconSettingsSprite = null;
             _cachedIconQuitSprite = null;
             _cachedHorizontalGradientSprite = null;
-            _cachedPixelTitleFont = null;
         }
 
         private struct AmbientEmber
@@ -1587,70 +1584,6 @@ namespace CrownlessWarband.Presentation.UI
 
                 _embers[i] = e;
             }
-        }
-
-        private static TMP_FontAsset GetPixelTitleFontAsset()
-        {
-            if (_cachedPixelTitleFont != null)
-            {
-                return _cachedPixelTitleFont;
-            }
-
-            Font pixelFont = Resources.Load<Font>("Fonts/Silkscreen-Bold");
-            if (pixelFont != null)
-            {
-                _cachedPixelTitleFont = TMP_FontAsset.CreateFontAsset(
-                    pixelFont,
-                    90,
-                    9,
-                    GlyphRenderMode.SDFAA,
-                    1024,
-                    1024,
-                    AtlasPopulationMode.Dynamic,
-                    true);
-                if (_cachedPixelTitleFont != null)
-                {
-                    _cachedPixelTitleFont.name = $"{pixelFont.name} SDF";
-                    Material mat = _cachedPixelTitleFont.material;
-                    if (mat != null)
-                    {
-                        ShaderUtilities.GetShaderPropertyIDs();
-                        mat.EnableKeyword(ShaderUtilities.Keyword_Outline);
-                        if (mat.HasProperty(ShaderUtilities.ID_OutlineColor))
-                        {
-                            mat.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(6, 10, 18, 240));
-                        }
-                        if (mat.HasProperty(ShaderUtilities.ID_OutlineWidth))
-                        {
-                            mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.16f);
-                        }
-                        mat.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-                        if (mat.HasProperty(ShaderUtilities.ID_UnderlayColor))
-                        {
-                            mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color32(0, 0, 0, 190));
-                        }
-                        if (mat.HasProperty(ShaderUtilities.ID_UnderlayOffsetX))
-                        {
-                            mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.45f);
-                        }
-                        if (mat.HasProperty(ShaderUtilities.ID_UnderlayOffsetY))
-                        {
-                            mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.65f);
-                        }
-                        if (mat.HasProperty(ShaderUtilities.ID_UnderlayDilate))
-                        {
-                            mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.14f);
-                        }
-                        if (mat.HasProperty(ShaderUtilities.ID_UnderlaySoftness))
-                        {
-                            mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.30f);
-                        }
-                    }
-                    return _cachedPixelTitleFont;
-                }
-            }
-
-            return UguiThemeFactory.GetTmpFontAsset();
         }
 
         private static Sprite GetHorizontalFadeGradientSprite()

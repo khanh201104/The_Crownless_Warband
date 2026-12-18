@@ -355,7 +355,8 @@ namespace CrownlessWarband.Presentation.UI
                 26f,
                 Color.white,
                 TextAnchor.MiddleCenter,
-                FontStyle.Bold);
+                FontStyle.Bold,
+                autoFit: false);
             label.raycastTarget = false;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CrownlessWarband.Core.Battle;
+using CrownlessWarband.Presentation.UI;
 using UnityEngine;
 
 namespace CrownlessWarband.Presentation.BattleView
@@ -30,6 +31,9 @@ namespace CrownlessWarband.Presentation.BattleView
         private bool _hasInitializedVisibility;
         private bool _lastVisible;
         private BiomeType _lastBiome;
+        private readonly Sprite[] _arenas = new Sprite[4];
+        private int _lastPreset = -1;
+        private CampaignAmbient _ambient;
         private float _lastCameraOrthoSize = -1f;
         private float _lastCameraAspect = -1f;
 
@@ -63,6 +67,9 @@ namespace CrownlessWarband.Presentation.BattleView
 
         private void OnDestroy()
         {
+            _ambient?.Dispose();
+            foreach (var sprite in _arenas)
+                if (sprite != null) Destroy(sprite);
             if (_backdropContainer != null)
             {
                 Destroy(_backdropContainer);
@@ -83,11 +90,12 @@ namespace CrownlessWarband.Presentation.BattleView
             }
         }
 
-        public void SetBiomeAndVisible(BiomeType biome, bool visible)
+        public void SetBiomeAndVisible(BiomeType biome, bool visible, int preset = 0)
         {
             EnsureBuilt();
 
-            if (_hasInitializedVisibility && _lastVisible == visible && (!visible || _lastBiome == biome))
+            if (_hasInitializedVisibility && _lastVisible == visible &&
+                (!visible || (_lastBiome == biome && _lastPreset == preset)))
             {
                 return;
             }
@@ -110,18 +118,35 @@ namespace CrownlessWarband.Presentation.BattleView
 
             if (visible)
             {
-                if (_lastBiome != biome || _backdropRenderer.sprite == null)
+                if (_lastPreset != preset || _backdropRenderer.sprite == null || _lastBiome != biome)
                 {
-                    _lastBiome = biome;
-                    _backdropRenderer.sprite = GetOrCreateBiomeSprite(biome);
+                    _lastPreset = preset;
+                    Sprite arena = GetArena(preset);
+                    _backdropRenderer.sprite = arena != null ? arena : GetOrCreateBiomeSprite(biome);
+                    _ambient?.Clear();
+                    if (arena != null)
+                    {
+                        _ambient ??= CampaignAmbient.CreateArenaLayer(_backdropRenderer.transform, arena.bounds.size);
+                        _ambient?.BuildArena(preset);
+                    }
                 }
-                else
-                {
-                    _lastBiome = biome;
-                }
-
+                _lastBiome = biome;
                 FitBackdropToCamera(Camera.main);
             }
+        }
+
+        private Sprite GetArena(int preset)
+        {
+            if (preset < 1 || preset > _arenas.Length) return null;
+            // Both runic sectors share the same backdrop, but retain their own ambient effects.
+            if (preset == 3) preset = 2;
+            int index = preset - 1;
+            if (_arenas[index] != null) return _arenas[index];
+            var tex = Resources.Load<Texture2D>($"UI/BattleArena/Arena{preset}");
+            if (tex == null) return null;
+            _arenas[index] = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height),
+                new Vector2(0.5f, 0.5f), tex.height / DefaultOrthoWorldHeight, 0, SpriteMeshType.FullRect);
+            return _arenas[index];
         }
 
         private void EnsureBuilt()
@@ -136,7 +161,6 @@ namespace CrownlessWarband.Presentation.BattleView
             bgObj.transform.localPosition = new Vector3(0f, 0f, 1f);
             _backdropRenderer = bgObj.AddComponent<SpriteRenderer>();
             _backdropRenderer.sortingOrder = -20;
-            _backdropRenderer.sprite = GetOrCreateBiomeSprite(BiomeType.RuinedCity);
 
             BuildAcidRainWeather();
             FitBackdropToCamera(Camera.main);

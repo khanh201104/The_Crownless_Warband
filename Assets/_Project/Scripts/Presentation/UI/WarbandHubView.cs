@@ -381,9 +381,8 @@ namespace CrownlessWarband.Presentation.UI
                 _startNewStageLabel.enableAutoSizing = true;
                 _startNewStageLabel.fontSizeMin = 16.5f;
                 _startNewStageLabel.fontSizeMax = 21f;
-                _startNewStageLabel.rectTransform.offsetMin = new Vector2(42f, 4f);
-                _startNewStageLabel.rectTransform.offsetMax = new Vector2(-42f, -4f);
             }
+            UguiThemeFactory.AttachButtonIcon(_startNewStageBtn, Resources.Load<Sprite>("UI/MainMenu/Icon_NewRun"));
             SetTopAnchored(_startNewStageBtn.GetComponent<RectTransform>(), 162f, 74f, padX);
             _startNewStageBtn.onClick.AddListener(OnClickStartNewStage);
 
@@ -391,45 +390,34 @@ namespace CrownlessWarband.Presentation.UI
             _continueStageBtn = UguiThemeFactory.CreateThemedButton("ContinueStageBtn", lcRt, "TIẾP TỤC MÀN CHƠI", walnutBtn, Color.white, 21f);
             _continueStageLabel = _continueStageBtn.GetComponentInChildren<TextMeshProUGUI>();
             _continueStageLabel.enableAutoSizing = true;
-            _continueStageLabel.fontSizeMin = 16.5f;
+            _continueStageLabel.fontSizeMin = 15f;
             _continueStageLabel.fontSizeMax = 21f;
-            _continueStageLabel.rectTransform.offsetMin = new Vector2(42f, 4f);
-            _continueStageLabel.rectTransform.offsetMax = new Vector2(-42f, -4f);
+            UguiThemeFactory.AttachButtonIcon(_continueStageBtn, Resources.Load<Sprite>("UI/MainMenu/Icon_Continue"));
             SetTopAnchored(_continueStageBtn.GetComponent<RectTransform>(), 248f, 74f, padX);
             _continueStageBtn.onClick.AddListener(OnClickContinueStage);
 
             // 3. SẮP XẾP ĐỘI HÌNH
             _formationPrepBtn = UguiThemeFactory.CreateThemedButton("FormationPrepBtn", lcRt, "ĐỘI HÌNH & CHIẾN THUẬT", walnutBtn, Color.white, 21f);
-            AttachButtonIcon(_formationPrepBtn, UiIconCatalog.GetFormationIcon(), 38f);
+            UguiThemeFactory.AttachButtonIcon(_formationPrepBtn, UiIconCatalog.GetHudButtonIcon("Warband"));
             SetTopAnchored(_formationPrepBtn.GetComponent<RectTransform>(), 334f, 74f, padX);
             _formationPrepBtn.onClick.AddListener(OnClickOpenFormationPrep);
 
             // 4. CÂY KỸ NĂNG CHIẾN ĐOÀN
             _skillTreeBtn = UguiThemeFactory.CreateThemedButton("SkillTreeBtn", lcRt, "CÂY KỸ NĂNG", walnutBtn, Color.white, 21f);
             _skillTreeLabel = _skillTreeBtn.GetComponentInChildren<TextMeshProUGUI>();
-            AttachButtonIcon(_skillTreeBtn, UiIconCatalog.GetSkillIcon(MetaSkillId.R0_WarbandOath), 36f);
+            UguiThemeFactory.AttachButtonIcon(_skillTreeBtn, UiIconCatalog.GetHudButtonIcon("TalentTree"));
             SetTopAnchored(_skillTreeBtn.GetComponent<RectTransform>(), 420f, 74f, padX);
             _skillTreeBtn.onClick.AddListener(OnClickOpenSkillTree);
 
             // 5. LƯU TIẾN TRÌNH
             _saveSlotBtn = UguiThemeFactory.CreateThemedButton("SaveProgressBtn", lcRt, "LƯU GAME", walnutBtn, Color.white, 21f);
-            TextMeshProUGUI saveLbl = _saveSlotBtn.GetComponentInChildren<TextMeshProUGUI>();
-            if (saveLbl != null)
-            {
-                saveLbl.rectTransform.offsetMin = new Vector2(42f, 4f);
-                saveLbl.rectTransform.offsetMax = new Vector2(-42f, -4f);
-            }
+            UguiThemeFactory.AttachButtonIcon(_saveSlotBtn, UiIconCatalog.GetHudButtonIcon("Journal"));
             SetTopAnchored(_saveSlotBtn.GetComponent<RectTransform>(), 506f, 74f, padX);
             _saveSlotBtn.onClick.AddListener(OnClickOpenSaveModal);
 
             // 6. MENU CHÍNH
             _backMenuBtn = UguiThemeFactory.CreateThemedButton("BackMainMenuBtn", lcRt, "MENU CHÍNH", mutedBtn, Color.white, 21f);
-            TextMeshProUGUI backLbl = _backMenuBtn.GetComponentInChildren<TextMeshProUGUI>();
-            if (backLbl != null)
-            {
-                backLbl.rectTransform.offsetMin = new Vector2(42f, 4f);
-                backLbl.rectTransform.offsetMax = new Vector2(-42f, -4f);
-            }
+            UguiThemeFactory.AttachButtonIcon(_backMenuBtn, UiIconCatalog.GetHudButtonIcon("Castle"));
             SetTopAnchored(_backMenuBtn.GetComponent<RectTransform>(), 592f, 74f, padX);
             _backMenuBtn.onClick.AddListener(OnClickBackToMainMenu);
 
@@ -777,30 +765,6 @@ namespace CrownlessWarband.Presentation.UI
         {
             PlayClickSfx();
             sandboxController?.ReturnToMainMenu();
-        }
-
-        private static void AttachButtonIcon(UnityEngine.UI.Button btn, Sprite iconSprite, float size)
-        {
-            if (btn == null || iconSprite == null) return;
-            RectTransform iconRt = UguiThemeFactory.CreateRect("ButtonIcon", btn.transform);
-            UnityEngine.UI.Image img = iconRt.gameObject.AddComponent<UnityEngine.UI.Image>();
-            img.sprite = iconSprite;
-            img.preserveAspect = true;
-            img.raycastTarget = false;
-            iconRt.anchorMin = new Vector2(0f, 0.5f);
-            iconRt.anchorMax = new Vector2(0f, 0.5f);
-            iconRt.pivot = new Vector2(0f, 0.5f);
-            iconRt.sizeDelta = new Vector2(size, size);
-            iconRt.anchoredPosition = new Vector2(46f, 0f);
-
-            TextMeshProUGUI lbl = btn.GetComponentInChildren<TextMeshProUGUI>();
-            if (lbl != null)
-            {
-                lbl.alignment = TextAlignmentOptions.Center;
-                RectTransform lRt = lbl.rectTransform;
-                lRt.offsetMin = new Vector2(88f, 4f);
-                lRt.offsetMax = new Vector2(-88f, -4f);
-            }
         }
 
         private void PlayClickSfx()

@@ -587,6 +587,7 @@ namespace CrownlessWarband.Presentation.UI
                     TextAnchor.MiddleLeft,
                     FontStyle.Bold);
                 slot.NameText.enableAutoSizing = true;
+                slot.NameText.textWrappingMode = TextWrappingModes.NoWrap;
                 slot.NameText.fontSizeMin = 15f;
                 slot.NameText.fontSizeMax = 18.5f;
                 slot.NameText.overflowMode = TextOverflowModes.Ellipsis;
@@ -856,6 +857,7 @@ namespace CrownlessWarband.Presentation.UI
                     UguiThemeFactory.TextMuted,
                     TextAnchor.MiddleLeft,
                     FontStyle.Bold);
+                row.LabelText.textWrappingMode = TextWrappingModes.NoWrap;
                 row.LabelText.enableAutoSizing = true;
                 row.LabelText.fontSizeMin = 13.5f;
                 row.LabelText.fontSizeMax = 19.5f;

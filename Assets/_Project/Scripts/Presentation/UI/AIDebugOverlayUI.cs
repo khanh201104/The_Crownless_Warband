@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -275,6 +275,9 @@ namespace CrownlessWarband.Presentation.UI
             };
             SetAllBackgrounds(_pillBtnStyle, _btnBgTex);
 
+            _headerStyle.font = _subHeaderStyle.font = UguiThemeFactory.GetTitleFont();
+            _bodyStyle.font = _mutedStyle.font = UguiThemeFactory.GetDefaultFont();
+            _pillBtnStyle.font = UguiThemeFactory.GetButtonFont();
             _stylesInitialized = true;
         }
 
@@ -605,7 +608,7 @@ namespace CrownlessWarband.Presentation.UI
                 ? $" <color=#D8C8AE>(HP lúc chọn: {log.FinalTargetHpAtDecision})</color>"
                 : string.Empty;
             GUILayout.Label(
-                $"★ Thi triển: <color=#7EE09B><b>{log.FinalChosenSkillName}</b></color>  →  Mục tiêu: <color=#7CE0F4><b>{log.FinalChosenTargetName}</b></color>{targetHpNote}",
+                $"• Thi triển: <color=#7EE09B><b>{log.FinalChosenSkillName}</b></color>  →  Mục tiêu: <color=#7CE0F4><b>{log.FinalChosenTargetName}</b></color>{targetHpNote}",
                 _bodyStyle);
             GUILayout.EndVertical();
 
@@ -626,7 +629,7 @@ namespace CrownlessWarband.Presentation.UI
                     bool isFinalTarget = string.Equals(tb.TargetName, log.FinalChosenTargetName, StringComparison.Ordinal);
                     GUILayout.BeginVertical(isFinalTarget ? _chosenCardStyle : _cardStyle);
 
-                    string mark = isFinalTarget ? "<color=#F2CE68>★ </color>" : $"{i + 1}. ";
+                    string mark = isFinalTarget ? "<color=#F2CE68>• </color>" : $"{i + 1}. ";
                     string tagsVi = BattleUiDescriptions.FormatReasonTagsVi(tb.ReasonTags);
                     string tagSuffix = string.IsNullOrEmpty(tagsVi) ? string.Empty : $"  <color=#7CE0F4>[{tagsVi}]</color>";
                     GUILayout.Label($"{mark}<b>{tb.TargetName}</b> — Tổng điểm: <color=#F2CE68><b>{tb.TotalScore:F1}</b></color>{tagSuffix}", _bodyStyle);
@@ -658,7 +661,7 @@ namespace CrownlessWarband.Presentation.UI
                                     string.Equals(act.ChosenTargetName, log.FinalChosenTargetName, StringComparison.Ordinal);
 
                     GUILayout.BeginVertical(isChosen ? _chosenCardStyle : _cardStyle);
-                    string prefix = isChosen ? "<color=#7EE09B>★ [ĐÃ CHỌN] </color>" : $"  {i + 1}. ";
+                    string prefix = isChosen ? "<color=#7EE09B>• [ĐÃ CHỌN] </color>" : $"  {i + 1}. ";
                     string tagsVi = BattleUiDescriptions.FormatReasonTagsVi(act.ReasonTags);
                     string tagSuffix = string.IsNullOrEmpty(tagsVi) ? string.Empty : $"  <color=#7CE0F4>[{tagsVi}]</color>";
                     GUILayout.Label(

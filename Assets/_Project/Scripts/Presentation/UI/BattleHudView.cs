@@ -106,6 +106,7 @@ namespace CrownlessWarband.Presentation.UI
             public GameObject ModePillRoot;
             public UnityEngine.UI.Button ModePillButton;
             public TextMeshProUGUI ModePillText;
+            public UnityEngine.UI.Image ModePillIcon;
             public GameObject ManualReadyRing;
             public UnityEngine.UI.Image ManualReadyRingImage;
             public GameObject IconGlowRing;
@@ -205,6 +206,7 @@ namespace CrownlessWarband.Presentation.UI
         private readonly SkillOrbSlot[] _skillOrbs = new SkillOrbSlot[MaxSkillOrbs];
         private UnityEngine.UI.Button _runTurnButton;
         private TextMeshProUGUI _runTurnButtonText;
+        private UnityEngine.UI.Image _runTurnIcon;
         private UnityEngine.UI.Image _runTurnOutline;
 
         // Enemy Mini-Inspector & Floating Battle Tooltip
@@ -1529,6 +1531,7 @@ namespace CrownlessWarband.Presentation.UI
                 orbSlot.ModePillRoot = pillBtn.gameObject;
                 orbSlot.ModePillButton = pillBtn;
                 orbSlot.ModePillText = pillBtn.GetComponentInChildren<TextMeshProUGUI>();
+                orbSlot.ModePillIcon = AttachIconToTopButton(pillBtn, UiIconCatalog.GetHudButtonIcon("Auto"), 18f, false);
                 pillBtn.onClick.AddListener(() => OnClickSkillModePill(capturedIndex));
 
                 UiHoverTrigger pillTrig = pillBtn.gameObject.AddComponent<UiHoverTrigger>();
@@ -1657,6 +1660,7 @@ namespace CrownlessWarband.Presentation.UI
                 18f);
             _runTurnOutline = UguiThemeFactory.CreateOutlineFrame("Outline", _runTurnButton.transform, new Color(1f, 1f, 1f, 0f));
             _runTurnButtonText = _runTurnButton.GetComponentInChildren<TextMeshProUGUI>();
+            _runTurnIcon = AttachIconToTopButton(_runTurnButton, UiIconCatalog.GetHudButtonIcon("Play"), 24f, false, 20f);
             if (_runTurnButtonText != null)
             {
                 _runTurnButtonText.enableAutoSizing = true;
@@ -3215,6 +3219,13 @@ namespace CrownlessWarband.Presentation.UI
                 if (showPill && orbSlot.CachedMode != sk.ControlMode)
                 {
                     orbSlot.CachedMode = sk.ControlMode;
+                    if (orbSlot.ModePillIcon != null)
+                    {
+                        string iconKey = sk.ControlMode == SkillControlMode.SemiAuto ? "Semi"
+                            : sk.ControlMode == SkillControlMode.Manual ? "Manual" : "Auto";
+                        orbSlot.ModePillIcon.sprite = UiIconCatalog.GetHudButtonIcon(iconKey);
+                        orbSlot.ModePillIcon.enabled = orbSlot.ModePillIcon.sprite != null;
+                    }
                     switch (sk.ControlMode)
                     {
                         case SkillControlMode.SemiAuto:
@@ -3326,6 +3337,11 @@ namespace CrownlessWarband.Presentation.UI
             {
                 _cachedActionBtnPaused = isPaused;
                 _cachedActionBtnInitialPrep = isInitialPrep;
+                if (_runTurnIcon != null)
+                {
+                    _runTurnIcon.sprite = UiIconCatalog.GetHudButtonIcon(isInitialPrep || isPaused ? "Play" : "Pause");
+                    _runTurnIcon.enabled = _runTurnIcon.sprite != null;
+                }
                 _runTurnButtonText.text = isInitialPrep
                     ? "BẮT ĐẦU\n[SPACE]"
                     : (isPaused ? "TIẾP TỤC\n[SPACE]" : "TẠM DỪNG\n[SPACE]");
@@ -3424,11 +3440,11 @@ namespace CrownlessWarband.Presentation.UI
 
                 if (_victoryShardsText != null)
                 {
-                    _victoryShardsText.text = $"<b>+{battleShards}</b>";
+                    _victoryShardsText.text = $"+{battleShards}";
                 }
                 if (_victoryGoldText != null)
                 {
-                    _victoryGoldText.text = $"<b>+{battleGold}</b>";
+                    _victoryGoldText.text = $"+{battleGold}";
                 }
                 if (_victoryHealText != null)
                 {
@@ -4130,9 +4146,9 @@ namespace CrownlessWarband.Presentation.UI
             }
         }
 
-        private static void AttachIconToTopButton(UnityEngine.UI.Button btn, Sprite iconSprite, float size, bool centerOnly)
+        private static UnityEngine.UI.Image AttachIconToTopButton(UnityEngine.UI.Button btn, Sprite iconSprite, float size, bool centerOnly, float leftInset = 8f)
         {
-            if (btn == null || iconSprite == null) return;
+            if (btn == null || iconSprite == null) return null;
             RectTransform icRt = UguiThemeFactory.CreateRect("BtnIcon", btn.transform);
             UnityEngine.UI.Image icImg = icRt.gameObject.AddComponent<UnityEngine.UI.Image>();
             icImg.sprite = iconSprite;
@@ -4146,23 +4162,24 @@ namespace CrownlessWarband.Presentation.UI
                 icRt.pivot = new Vector2(0.5f, 0.5f);
                 icRt.sizeDelta = new Vector2(size, size);
                 icRt.anchoredPosition = Vector2.zero;
-                return;
+                return icImg;
             }
 
             icRt.anchorMin = new Vector2(0f, 0.5f);
             icRt.anchorMax = new Vector2(0f, 0.5f);
             icRt.pivot = new Vector2(0f, 0.5f);
             icRt.sizeDelta = new Vector2(size, size);
-            icRt.anchoredPosition = new Vector2(8f, 0f);
+            icRt.anchoredPosition = new Vector2(leftInset, 0f);
 
             TextMeshProUGUI lbl = btn.GetComponentInChildren<TextMeshProUGUI>();
             if (lbl != null)
             {
                 lbl.alignment = TextAlignmentOptions.Center;
                 RectTransform lRt = lbl.rectTransform;
-                lRt.offsetMin = new Vector2(30f, 2f);
+                lRt.offsetMin = new Vector2(leftInset + 22f, 2f);
                 lRt.offsetMax = new Vector2(-6f, -2f);
             }
+            return icImg;
         }
 
         private void ShowOrbHint(string message)

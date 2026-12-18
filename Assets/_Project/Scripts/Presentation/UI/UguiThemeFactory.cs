@@ -89,7 +89,8 @@ namespace CrownlessWarband.Presentation.UI
 
         private static Font _cachedFont;
         private static TMP_FontAsset _cachedTmpFont;
-        private static TMP_FontAsset _cachedTmpFallbackFont;
+        private static TMP_FontAsset _buttonFont;
+        private static TMP_FontAsset _titleFont;
         private static Sprite _roundedPanelSprite;
         private static Sprite _roundedOutlineSprite;
         private static Sprite _circleSprite;
@@ -97,6 +98,7 @@ namespace CrownlessWarband.Presentation.UI
         private static Sprite _headerBarSprite;
         private static Sprite _footerBarSprite;
         private static Sprite _neutralButtonSprite;
+        private static Sprite _compactButtonSprite;
         private static Sprite _goldButtonSprite;
         private static Sprite _characterCardSprite;
         private static Sprite _skillOrbSprite;
@@ -115,7 +117,8 @@ namespace CrownlessWarband.Presentation.UI
         {
             _cachedFont = null;
             _cachedTmpFont = null;
-            _cachedTmpFallbackFont = null;
+            _buttonFont = null;
+            _titleFont = null;
             _roundedPanelSprite = null;
             _roundedOutlineSprite = null;
             _circleSprite = null;
@@ -123,6 +126,7 @@ namespace CrownlessWarband.Presentation.UI
             _headerBarSprite = null;
             _footerBarSprite = null;
             _neutralButtonSprite = null;
+            _compactButtonSprite = null;
             _goldButtonSprite = null;
             _characterCardSprite = null;
             _skillOrbSprite = null;
@@ -139,104 +143,55 @@ namespace CrownlessWarband.Presentation.UI
 
         public static Font GetDefaultFont()
         {
-            if (_cachedFont != null)
-            {
-                return _cachedFont;
-            }
-
-            _cachedFont = Resources.Load<Font>("Fonts/Tektur-Bold");
             if (_cachedFont == null)
-            {
-                _cachedFont = Resources.Load<Font>("Fonts/Tektur-SemiBold");
-            }
-            if (_cachedFont == null)
-            {
-                _cachedFont = Resources.Load<Font>("Fonts/PaytoneOne-Regular");
-            }
-            if (_cachedFont == null)
-            {
-                _cachedFont = Resources.Load<Font>("Fonts/LilitaOne-Regular");
-            }
-            if (_cachedFont == null)
-            {
-                _cachedFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            if (_cachedFont == null)
-            {
-                _cachedFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
+                _cachedFont = Resources.Load<Font>("Fonts/BeVietnamPro-600") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             return _cachedFont;
+        }
+
+        public static Font GetTitleFont() => Resources.Load<Font>("Fonts/Alegreya-800") ?? GetDefaultFont();
+        public static Font GetButtonFont() => Resources.Load<Font>("Fonts/BeVietnamPro-700") ?? GetDefaultFont();
+
+        private static TMP_FontAsset CreateUiFont(Font source, TMP_FontAsset fallback)
+        {
+            if (source == null) return fallback;
+            var asset = TMP_FontAsset.CreateFontAsset(source, 90, 9, GlyphRenderMode.SDFAA,
+                1024, 1024, AtlasPopulationMode.Dynamic, true);
+            if (asset == null) return fallback;
+
+            asset.name = source.name + " SDF";
+            ConfigureTmpMaterial(asset.material);
+            if (fallback != null && fallback != asset)
+            {
+                asset.fallbackFontAssetTable ??= new List<TMP_FontAsset>();
+                asset.fallbackFontAssetTable.Add(fallback);
+            }
+            return asset;
         }
 
         public static TMP_FontAsset GetTmpFontAsset()
         {
-            if (_cachedTmpFont != null)
-            {
-                return _cachedTmpFont;
-            }
-
-            Font primaryFont = Resources.Load<Font>("Fonts/Tektur-Bold");
-            if (primaryFont == null)
-            {
-                primaryFont = Resources.Load<Font>("Fonts/LilitaOne-Regular");
-            }
-            Font fallbackFont = Resources.Load<Font>("Fonts/Tektur-SemiBold");
-            if (fallbackFont == null)
-            {
-                fallbackFont = Resources.Load<Font>("Fonts/PaytoneOne-Regular");
-            }
-
-            if (fallbackFont != null)
-            {
-                _cachedTmpFallbackFont = TMP_FontAsset.CreateFontAsset(
-                    fallbackFont,
-                    90,
-                    9,
-                    GlyphRenderMode.SDFAA,
-                    1024,
-                    1024,
-                    AtlasPopulationMode.Dynamic,
-                    true);
-                if (_cachedTmpFallbackFont != null)
-                {
-                    _cachedTmpFallbackFont.name = $"{fallbackFont.name} SDF Fallback";
-                    ConfigureTmpMaterial(_cachedTmpFallbackFont.material);
-                }
-            }
-
-            if (primaryFont != null)
-            {
-                _cachedTmpFont = TMP_FontAsset.CreateFontAsset(
-                    primaryFont,
-                    90,
-                    9,
-                    GlyphRenderMode.SDFAA,
-                    1024,
-                    1024,
-                    AtlasPopulationMode.Dynamic,
-                    true);
-                if (_cachedTmpFont != null)
-                {
-                    _cachedTmpFont.name = $"{primaryFont.name} SDF";
-                    ConfigureTmpMaterial(_cachedTmpFont.material);
-                    if (_cachedTmpFallbackFont != null)
-                    {
-                        if (_cachedTmpFont.fallbackFontAssetTable == null)
-                        {
-                            _cachedTmpFont.fallbackFontAssetTable = new List<TMP_FontAsset>(2);
-                        }
-                        _cachedTmpFont.fallbackFontAssetTable.Add(_cachedTmpFallbackFont);
-                    }
-                }
-            }
-
             if (_cachedTmpFont == null)
-            {
-                _cachedTmpFont = _cachedTmpFallbackFont != null ? _cachedTmpFallbackFont : TMP_Settings.defaultFontAsset;
-            }
-
+                _cachedTmpFont = CreateUiFont(GetDefaultFont(), TMP_Settings.defaultFontAsset);
             return _cachedTmpFont;
+        }
+
+        private static TMP_FontAsset GetLabelFont(string name, FontStyle style, bool button)
+        {
+            if (!button && (name.EndsWith("Title", StringComparison.Ordinal) ||
+                name.EndsWith("Header", StringComparison.Ordinal) ||
+                name is "TurnBannerText" or "BannerLabel" or "HeaderSummaryText"))
+            {
+                if (_titleFont == null)
+                    _titleFont = CreateUiFont(GetTitleFont(), GetTmpFontAsset());
+                return _titleFont;
+            }
+            if (button || style == FontStyle.Bold || style == FontStyle.BoldAndItalic)
+            {
+                if (_buttonFont == null)
+                    _buttonFont = CreateUiFont(GetButtonFont(), GetTmpFontAsset());
+                return _buttonFont;
+            }
+            return GetTmpFontAsset();
         }
 
         private static void ConfigureTmpMaterial(Material mat)
@@ -445,42 +400,47 @@ namespace CrownlessWarband.Presentation.UI
 
         public static Sprite GetHeaderBarSprite()
         {
-            return LoadOrCreateThemeSprite(ref _headerBarSprite, "UI/Theme/UI_Header_Bar", new Vector4(54f, 12f, 54f, 12f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _headerBarSprite, "UI/Theme/UI_Header_Bar", new Vector4(38f, 16f, 38f, 16f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetFooterBarSprite()
         {
-            return LoadOrCreateThemeSprite(ref _footerBarSprite, "UI/Theme/UI_Footer_Bar", new Vector4(20f, 20f, 20f, 20f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _footerBarSprite, "UI/Theme/UI_Footer_Bar", new Vector4(20f, 16f, 20f, 16f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetNeutralButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _neutralButtonSprite, "UI/Theme/UI_Button_Neutral", new Vector4(16f, 14f, 16f, 14f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _neutralButtonSprite, "UI/Theme/UI_Button_RoyalNeutral", new Vector4(29f, 19f, 29f, 19f), GetCompactButtonSprite);
+        }
+
+        private static Sprite GetCompactButtonSprite()
+        {
+            return LoadOrCreateThemeSprite(ref _compactButtonSprite, "UI/Theme/UI_Button_Neutral", new Vector4(16f, 14f, 16f, 14f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetGoldButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _goldButtonSprite, "UI/Theme/UI_Button_Gold", new Vector4(30f, 14f, 30f, 14f), GetRoundedPanelSprite);
+            return LoadOrCreateThemeSprite(ref _goldButtonSprite, "UI/Theme/UI_Button_Gold", new Vector4(28f, 19f, 28f, 19f), GetRoundedPanelSprite);
         }
 
         public static Sprite GetRivetedWalnutButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _rivetedWalnutButtonSprite, "UI/Theme/UI_Button_Riveted_Walnut", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+            return LoadOrCreateThemeSprite(ref _rivetedWalnutButtonSprite, "UI/Theme/UI_Button_Riveted_Walnut", new Vector4(28f, 19f, 28f, 19f), GetNeutralButtonSprite);
         }
 
         public static Sprite GetRivetedDangerButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _rivetedDangerButtonSprite, "UI/Theme/UI_Button_Riveted_Danger", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+            return LoadOrCreateThemeSprite(ref _rivetedDangerButtonSprite, "UI/Theme/UI_Button_Riveted_Danger", new Vector4(28f, 19f, 28f, 19f), GetNeutralButtonSprite);
         }
 
         public static Sprite GetRivetedMutedButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _rivetedMutedButtonSprite, "UI/Theme/UI_Button_Riveted_Muted", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+            return LoadOrCreateThemeSprite(ref _rivetedMutedButtonSprite, "UI/Theme/UI_Button_Riveted_Muted", new Vector4(28f, 19f, 28f, 19f), GetNeutralButtonSprite);
         }
 
         public static Sprite GetRivetedTealButtonSprite()
         {
-            return LoadOrCreateThemeSprite(ref _rivetedTealButtonSprite, "UI/Theme/UI_Button_Riveted_Teal", new Vector4(30f, 14f, 30f, 14f), GetNeutralButtonSprite);
+            return LoadOrCreateThemeSprite(ref _rivetedTealButtonSprite, "UI/Theme/UI_Button_Riveted_Teal", new Vector4(28f, 19f, 28f, 19f), GetNeutralButtonSprite);
         }
 
         public static bool IsPreColoredButtonSprite(Sprite sprite)
@@ -556,6 +516,31 @@ namespace CrownlessWarband.Presentation.UI
                 border);
             cacheField.name = $"{tex.name}_ThemeSprite";
             return cacheField;
+        }
+
+        public static void AttachButtonIcon(UnityEngine.UI.Button btn, Sprite iconSprite, float size = 38f, float inset = 46f, float rightPadding = 42f)
+        {
+            if (btn == null || iconSprite == null) return;
+            RectTransform iconRt = CreateRect("ButtonIcon", btn.transform);
+            UnityEngine.UI.Image img = iconRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            img.sprite = iconSprite;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            iconRt.anchorMin = new Vector2(0f, 0.5f);
+            iconRt.anchorMax = new Vector2(0f, 0.5f);
+            iconRt.pivot = new Vector2(0f, 0.5f);
+            iconRt.sizeDelta = new Vector2(size, size);
+            iconRt.anchoredPosition = new Vector2(inset, 0f);
+
+            TextMeshProUGUI lbl = btn.GetComponentInChildren<TextMeshProUGUI>();
+            if (lbl != null)
+            {
+                lbl.alignment = TextAlignmentOptions.Center;
+                lbl.textWrappingMode = TextWrappingModes.NoWrap;
+                RectTransform lRt = lbl.rectTransform;
+                lRt.offsetMin = new Vector2(inset + size + 4f, 2f);
+                lRt.offsetMax = new Vector2(-rightPadding, -2f);
+            }
         }
 
         public static RectTransform CreateRect(string name, Transform parent)
@@ -638,11 +623,13 @@ namespace CrownlessWarband.Presentation.UI
             float fontSize,
             Color color,
             TextAnchor alignment = TextAnchor.MiddleLeft,
-            FontStyle fontStyle = FontStyle.Normal)
+            FontStyle fontStyle = FontStyle.Normal,
+            bool buttonLabel = false,
+            bool autoFit = true)
         {
             RectTransform rt = CreateRect(name, parent);
             TextMeshProUGUI tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            TMP_FontAsset fontAsset = GetTmpFontAsset();
+            TMP_FontAsset fontAsset = GetLabelFont(name, fontStyle, buttonLabel);
             if (fontAsset != null)
             {
                 tmp.font = fontAsset;
@@ -658,7 +645,14 @@ namespace CrownlessWarband.Presentation.UI
             tmp.fontStyle = (fontStyle == FontStyle.Italic || fontStyle == FontStyle.BoldAndItalic)
                 ? FontStyles.Italic
                 : FontStyles.Normal;
-            tmp.textWrappingMode = TextWrappingModes.Normal;
+            // Keep manual line breaks. Single-line actions shrink before wrapping.
+            tmp.textWrappingMode = buttonLabel ? TextWrappingModes.NoWrap : TextWrappingModes.Normal;
+            if (autoFit)
+            {
+                tmp.fontSizeMax = fontSize;
+                tmp.fontSizeMin = Mathf.Min(fontSize, Mathf.Max(11f, fontSize * 0.74f));
+                tmp.enableAutoSizing = true;
+            }
             tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.extraPadding = true;
             tmp.raycastTarget = false;
@@ -673,7 +667,12 @@ namespace CrownlessWarband.Presentation.UI
             float fontSize = 20f,
             bool isCircle = false)
         {
-            Sprite btnSprite = isCircle ? GetSkillOrbSprite() : GetNeutralButtonSprite();
+            // Retain the plain frame for small selectors, item controls and portrait tabs.
+            bool compact = name == "ModePill" || name == "PrevOptionButton" || name == "NextOptionButton"
+                || name == "PrevHeroBtn" || name == "NextHeroBtn" || name == "CloseBtn"
+                || name.StartsWith("Shard_", StringComparison.Ordinal) || name.StartsWith("Relic_", StringComparison.Ordinal)
+                || name.StartsWith("PolicyTab_", StringComparison.Ordinal) || name.StartsWith("PrepTab_", StringComparison.Ordinal);
+            Sprite btnSprite = isCircle ? GetSkillOrbSprite() : compact ? GetCompactButtonSprite() : GetNeutralButtonSprite();
             return CreateThemedButton(name, parent, label, btnSprite, bgColor, fontSize, isCircle);
         }
 
@@ -731,12 +730,26 @@ namespace CrownlessWarband.Presentation.UI
                 fontSize,
                 TextPrimary,
                 TextAnchor.MiddleCenter,
-                FontStyle.Normal);
+                FontStyle.Normal,
+                buttonLabel: true);
             RectTransform labelRt = labelText.rectTransform;
             labelRt.anchorMin = Vector2.zero;
             labelRt.anchorMax = Vector2.one;
             labelRt.offsetMin = new Vector2(10f, 4f);
             labelRt.offsetMax = new Vector2(-10f, -4f);
+
+            if (isPreColoredSprite && !isCircle)
+            {
+                // Hub and shop actions can swap between gold and dark sprites after creation.
+                void SyncInk()
+                {
+                    if (labelText == null) return;
+                    labelText.color = bgImage.sprite == _goldButtonSprite
+                        ? new Color32(55, 25, 7, 255) : TextPrimary;
+                }
+                SyncInk();
+                bgImage.RegisterDirtyVerticesCallback(SyncInk);
+            }
 
             return button;
         }
@@ -775,7 +788,8 @@ namespace CrownlessWarband.Presentation.UI
                 fontSize,
                 TextMuted,
                 TextAnchor.MiddleLeft,
-                FontStyle.Italic);
+                FontStyle.Italic,
+                autoFit: false);
             placeholder.raycastTarget = false;
             placeholder.textWrappingMode = TextWrappingModes.NoWrap;
             placeholder.overflowMode = TextOverflowModes.Truncate;
@@ -792,7 +806,8 @@ namespace CrownlessWarband.Presentation.UI
                 fontSize,
                 TextPrimary,
                 TextAnchor.MiddleLeft,
-                FontStyle.Normal);
+                FontStyle.Normal,
+                autoFit: false);
             inputText.richText = false;
             inputText.raycastTarget = false;
             inputText.textWrappingMode = TextWrappingModes.NoWrap;

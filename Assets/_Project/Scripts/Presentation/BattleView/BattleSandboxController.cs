@@ -750,6 +750,9 @@ namespace CrownlessWarband.Presentation.BattleView
             };
             SetDebugStyleBg(_turnPillStyle, _dbgPillTex);
 
+            _headerStyle.font = _subHeaderStyle.font = UguiThemeFactory.GetTitleFont();
+            _boxStyle.font = _cardSectionStyle.font = _unitCardStyle.font = _logStyle.font = UguiThemeFactory.GetDefaultFont();
+            _nodeStyle.font = _rewardCardStyle.font = _btnStyle.font = _turnPillStyle.font = UguiThemeFactory.GetButtonFont();
             _stylesInitialized = true;
         }
 
