@@ -42,6 +42,7 @@ namespace CrownlessWarband.Presentation.BattleView
         private float _camShakeTimer;
         private float _camShakeDuration;
         private float _camShakeMagnitude;
+        private bool _suppressFloatingText;
         private static readonly Vector3 DefaultCameraPos = new Vector3(0f, 0f, -10f);
 
         private void Awake()
@@ -294,10 +295,19 @@ namespace CrownlessWarband.Presentation.BattleView
             BattleState currentState = sandboxController.CurrentState;
             Queue<CombatEvent> queue = currentState.EventQueue;
 
-            while (queue.Count > 0)
+            floatingTextView?.ClearAll();
+            _suppressFloatingText = true;
+            try
             {
-                CombatEvent evt = queue.Dequeue();
-                PresentNextEvent(evt, currentState);
+                while (queue.Count > 0)
+                {
+                    CombatEvent evt = queue.Dequeue();
+                    PresentNextEvent(evt, currentState);
+                }
+            }
+            finally
+            {
+                _suppressFloatingText = false;
             }
 
             _stepWaitTimer = 0f;
@@ -326,7 +336,7 @@ namespace CrownlessWarband.Presentation.BattleView
             {
                 case CombatEventType.TurnStarted:
                 {
-                    if (evt.TurnNumber > 1 && floatingTextView != null)
+                    if (!_suppressFloatingText && evt.TurnNumber > 1 && floatingTextView != null)
                     {
                         floatingTextView.SpawnTacticalBanner($"=== LƯỢT {evt.TurnNumber} ===", new Color(1f, 0.92f, 0.55f, 1f), 1.4f);
                     }
@@ -340,7 +350,7 @@ namespace CrownlessWarband.Presentation.BattleView
 
                 case CombatEventType.SquadStrategyChanged:
                 {
-                    if (floatingTextView != null)
+                    if (!_suppressFloatingText && floatingTextView != null)
                     {
                         string bannerMsg = FormatSquadStrategyBanner(evt.Description, out bool isPlayerMsg);
                         Color bannerColor = isPlayerMsg
@@ -598,7 +608,7 @@ namespace CrownlessWarband.Presentation.BattleView
                             }
                         }
                         vfxManager?.SpawnVfx(CombatVfxType.EnvAcidRain, new Vector3(0f, -0.45f, 0f), null, 1.35f, false, speedMult);
-                        if (floatingTextView != null)
+                        if (!_suppressFloatingText && floatingTextView != null)
                         {
                             floatingTextView.SpawnTacticalBanner("ACID RAIN (-5% HP)", new Color(0.68f, 0.95f, 0.25f, 1f), 1.6f);
                         }
@@ -887,7 +897,7 @@ namespace CrownlessWarband.Presentation.BattleView
             float riseSpeed,
             float outwardArcSpeed = 0f)
         {
-            if (floatingTextView == null || view == null || string.IsNullOrEmpty(text)) return;
+            if (_suppressFloatingText || floatingTextView == null || view == null || string.IsNullOrEmpty(text)) return;
 
             float dirSign = view.transform.position.x >= 0f ? 1f : -1f;
             float sideSign = sideOffset > 0f ? (dirSign * sideOffset) : 0f;

@@ -37,8 +37,6 @@ namespace CrownlessWarband.Presentation.BattleView
         [SerializeField] private BattleSandboxController sandboxController;
         [SerializeField] private CombatEventPresenter eventPresenter = null;
         [SerializeField] private BattleArenaBackdropView arenaBackdrop;
-        private BattleState _lastPrepPreview;
-        private int _prepPreset;
 
         [Header("Optional Custom Sprites")]
         [SerializeField] private List<RoleSpriteEntry> roleSprites = new List<RoleSpriteEntry>();
@@ -138,19 +136,11 @@ namespace CrownlessWarband.Presentation.BattleView
             int preset = 0;
             if (isFormationPrepMode)
             {
-                // The preview has no floor. Resolve the upcoming sector only on entry.
-                if (_lastPrepPreview != activeState)
-                {
-                    _lastPrepPreview = activeState;
-                    _prepPreset = CampaignGenerator.ResolveMapPresetForRun(sandboxController.CurrentRun, out _);
-                }
-                preset = _prepPreset;
+                // Màn sắp xếp Đội Hình & Chiến Thuật luôn dùng hình nền của Map đầu tiên (Arena1).
+                currentBiome = BiomeType.RuinedCity;
+                preset = CampaignGenerator.GetMapPresetIndex(0);
             }
-            else
-            {
-                _lastPrepPreview = null;
-            }
-            if (shouldShow && !isFormationPrepMode && sandboxController.CurrentRun != null)
+            else if (shouldShow && sandboxController.CurrentRun != null)
             {
                 int floor = activeState.FloorIndex;
                 int sector = floor < 5 ? 0 : 1 + (floor - 5) / CampaignGenerator.EndlessFloorsPerMap;
